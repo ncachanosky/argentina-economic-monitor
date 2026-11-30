@@ -1749,6 +1749,8 @@ indicators:
     overlay: true
     measure: rate
     title: Expected vs. Actual Inflation
+    # The REM is fielded in the last days of each month: every handover month counts for the incoming president.
+    handover_incoming: all
     short_title: Expectations
     description: >-
       The median inflation expected for the next 12 months in the BCRA's
@@ -1785,6 +1787,7 @@ indicators:
     plain_level: true
     emphasis: median
     title: How Much Forecasters Disagree
+    handover_incoming: all   # REM, fielded at the end of the month
     short_title: Expectations range
     description: >-
       The spread of inflation expected over the next 12 months among the
@@ -6671,6 +6674,9 @@ indicators:
     overlay_default: [general]
     emphasis: general
     title: Confidence in Government
+    # Fieldwork Dec 11-15, 2023, after the Dec 10 inauguration: December 2023 counts for Milei (earlier
+    # handovers were fielded before the inauguration and stay with the outgoing president).
+    handover_incoming: ["2023-12"]
     short_title: Confidence in government
     headline: {variant: general, transform: level, label: "Confidence in government", sub: "index, 0 to 5 (UTDT)", digits: 2, good: up}
     description: >-
@@ -6709,6 +6715,8 @@ indicators:
     overlay_default: [national]
     emphasis: national
     title: Consumer Confidence
+    # Same UTDT survey as the ICG: December 2023 fielded Dec 11-15, after the inauguration.
+    handover_incoming: ["2023-12"]
     short_title: Consumer confidence
     headline: {variant: national, transform: level, label: "Consumer confidence", sub: "index, 0 to 100 (UTDT)", good: up}
     description: >-

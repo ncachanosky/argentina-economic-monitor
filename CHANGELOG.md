@@ -102,6 +102,10 @@ section becomes its notes.
   economies, any country addable); the choice applies to every card. A snapshot table at the top;
   each card also ranks the group for a chosen year. New sources: IMF SDMX API, World Bank API;
   the EFW, V-Dem and SMI adapters also write all-country tables.
+- Presidential terms on survey charts: a handover month counts for the incoming president when the
+  survey was fielded after the inauguration (registry `handover_incoming`). UTDT confidence in
+  government and consumer confidence: December 2023 (fielded Dec 11-15) now counts for Milei, not
+  Alberto Fernández; REM expectations: every handover month counts for the incoming president.
 - Prices: goods and services. INDEC's national CPI for goods and for services (inflation, with a
   switch to the price of services relative to goods, a rough inside-the-basket gauge of the real
   exchange rate that also moves with regulated tariffs). New series from datos.gob.ar.

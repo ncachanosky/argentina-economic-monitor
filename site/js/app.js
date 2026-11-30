@@ -458,7 +458,12 @@
   // quarter belongs to the outgoing president (Milei: base Q4 2023 = 100).
   const quarterOf = (iso) => { const [y, m] = iso.split("-").map(Number); return `${y}-${String(Math.floor((m - 1) / 3) * 3 + 1).padStart(2, "0")}-01`; };
   const isoAddDays = (iso, k) => new Date(isoMs(iso) + k * dayMs).toISOString().slice(0, 10);
-  function termWindow(p, freq) {
+  // The handover month belongs to the outgoing president, except where a card's registry
+  // `handover_incoming` lists it (or says "all"): surveys fielded after the inauguration, such as
+  // UTDT's in December 2023 (fieldwork Dec 11-15) or the BCRA's REM (last days of the month).
+  const handoverOf = (ind) => (ind && ind.handover_incoming ? [].concat(ind.handover_incoming).map(String) : null);
+  const toIncoming = (ho, iso) => !!ho && (ho.includes("all") || ho.includes(iso.slice(0, 7)));
+  function termWindow(p, freq, ho) {
     // Daily data: the inauguration day starts the term; the day before is its base.
     if (freq === "D") return { first: p.start, base: isoAddDays(p.start, -1), last: p.end ? isoAddDays(p.end, -1) : null };
     if (freq === "Q") {
@@ -467,13 +472,14 @@
       return { first, base: addMonths(first, -3), last: p.end ? quarterOf(p.end) : null };
     }
     const startDay = Number(p.start.slice(8, 10));
-    const first = startDay === 1 ? monthOf(p.start) : addMonths(monthOf(p.start), 1);
-    return { first, base: addMonths(first, -1), last: p.end ? monthOf(p.end) : null };
+    const first = startDay === 1 || (freq === "M" && toIncoming(ho, p.start)) ? monthOf(p.start) : addMonths(monthOf(p.start), 1);
+    const last = !p.end ? null : freq === "M" && Number(p.end.slice(8, 10)) !== 1 && toIncoming(ho, p.end) ? addMonths(monthOf(p.end), -1) : monthOf(p.end);
+    return { first, base: addMonths(first, -1), last };
   }
 
-  function termOf(iso, freq) {
+  function termOf(iso, freq, ho) {
     for (const p of PRESIDENCIES) {
-      const w = termWindow(p, freq);
+      const w = termWindow(p, freq, ho);
       if (iso >= w.first && (!w.last || iso <= w.last)) return p;
     }
     return null;
@@ -486,11 +492,11 @@
   // For y/y views of an index, the term's "average" is its annualized change:
   // (level_end / level_base)^(12 / months) - 1, which needs the levels.
   const isAnnualized = (kind, measure) => kind === "yoy" && measure !== "rate";
-  function termStats(dates, y, isLevel, measure, freq, kind, levels) {
+  function termStats(dates, y, isLevel, measure, freq, kind, levels, ho) {
     const idx = new Map(dates.map((d, i) => [d, i]));
     const out = [];
     for (const p of PRESIDENCIES) {
-      const w = termWindow(p, freq);
+      const w = termWindow(p, freq, ho);
       const pts = [];
       for (let i = 0; i < dates.length; i++) {
         const d = dates[i];
@@ -942,7 +948,7 @@
       h("option", { value: "published" }, `As published (${ind.units.replace(/^Index,?\s*/i, "") || "source base"})`),
       PRESIDENCIES.length ? h("optgroup", { label: "Start of presidential term" },
         PRESIDENCIES.slice().reverse().map((p) => {
-          const w = termWindow(p, ind.frequency);
+          const w = termWindow(p, ind.frequency, handoverOf(ind));
           return h("option", { value: `term:${p.id}`, disabled: w.base < firstDate ? true : null }, `${p.short} (${fmtPeriod(w.base, ind.frequency)} = 100)`);
         })) : null,
       h("option", { value: "custom" }, "Custom month…"));
@@ -1134,7 +1140,7 @@
       if (state.transform !== "level" || state.base === "published") return null;
       if (state.base === "custom") return state.customBase;
       const p = PRESIDENCIES.find((q) => `term:${q.id}` === state.base);
-      return p ? termWindow(p, ind.frequency).base : null;
+      return p ? termWindow(p, ind.frequency, handoverOf(ind)).base : null;
     }
 
     // Full transformed (and rebased) series for a variant, plus its label/units.
@@ -1376,7 +1382,7 @@
           const marks = ind.frequency === "S" || ind.frequency === "Y";
           if (emph && TC() && state.transform !== "mom") {
             // The emphasized series (e.g. Argentina) colored by presidency; before December 1983 in ink.
-            const at = (d) => termOf(ind.frequency === "Y" ? d.slice(0, 4) + "-07-01" : d, ind.frequency === "Y" ? "M" : ind.frequency);
+            const at = (d) => termOf(ind.frequency === "Y" ? d.slice(0, 4) + "-07-01" : d, ind.frequency === "Y" ? "M" : ind.frequency, handoverOf(ind));
             const segs = [];
             let brk = false;   // a missing stretch (break_gaps): no connector across it
             xx.forEach((d, j) => { if (yy[j] === null) { brk = true; return; } const p = at(d); const last = segs[segs.length - 1];
@@ -1428,7 +1434,7 @@
             hovertemplate: `%{x|${DF}}: <b>%{y:${SB.fmt || ",.0f"}}${SB.suffix || ""}</b>${vo ? " of %{customdata:,.0f}" : ""}<extra>${sbName}</extra>` });
         }
       } else if (state.transform === "mom") {
-        const terms = x.map((d) => termOf(d, ind.frequency));
+        const terms = x.map((d) => termOf(d, ind.frequency, handoverOf(ind)));
         traces.push({
           type: "bar", x, y, name: main.v.label,
           marker: { color: terms.map((p) => (p ? termColor(p) : cssVar("--ink-3"))) },
@@ -1437,13 +1443,13 @@
           hovertemplate: `%{x|${DF}}: <b>%{y:,.1f}${sfx}</b><extra>%{customdata}</extra>`,
         });
       } else {
-        const stats = new Map(termStats(ind.dates, main.y, state.transform === "level", ind.measure, ind.frequency, state.transform, main.v.values).map((s) => [s.p.id, s]));
+        const stats = new Map(termStats(ind.dates, main.y, state.transform === "level", ind.measure, ind.frequency, state.transform, main.v.values, handoverOf(ind)).map((s) => [s.p.id, s]));
         const visible = new Set(x);
         // Faint dashed original series behind a seasonally adjusted / trend view, as context.
         const bg = state.variant !== "original" && ind.variants.original ? series("original") : null;
         const segments = (yy, faint) => {
           for (const p of PRESIDENCIES) {
-            const w = termWindow(p, ind.frequency);
+            const w = termWindow(p, ind.frequency, handoverOf(ind));
             const ii = idx.filter((i) => ind.dates[i] >= w.first && (!w.last || ind.dates[i] <= w.last) && yy[i] !== null);
             if (!ii.length) continue;
             const color = termColor(p);
@@ -1471,7 +1477,7 @@
 
         // Term boundaries and labels.
         for (const p of PRESIDENCIES) {
-          const w = termWindow(p, ind.frequency);
+          const w = termWindow(p, ind.frequency, handoverOf(ind));
           if (x.length && w.base > x[0] && w.base <= x[x.length - 1]) {
             shapes.push({ type: "line", xref: "x", yref: "paper", x0: w.base, x1: w.base, y0: 0, y1: 1, line: { color: cssVar("--rule"), width: 1, dash: "dot", _light: "#C9CED3" } });
           }
@@ -1565,8 +1571,8 @@
       if (ind.pres_view === "shaded" && ind.overlay) {
         // Several lines: one column per line, its average over each term.
         const ks = overlayKeys();
-        const per = ks.map((k) => new Map(termStats(ind.dates, (k === state.variant ? main : series(k)).y, state.transform === "level", ind.measure, ind.frequency, state.transform, ind.variants[k].values).map((r) => [r.p.id, r])));
-        const terms = termStats(ind.dates, main.y, state.transform === "level", ind.measure, ind.frequency, state.transform, main.v.values).filter((r) => r.first !== r.last).slice().reverse();   // skip a term the data barely touch
+        const per = ks.map((k) => new Map(termStats(ind.dates, (k === state.variant ? main : series(k)).y, state.transform === "level", ind.measure, ind.frequency, state.transform, ind.variants[k].values, handoverOf(ind)).map((r) => [r.p.id, r])));
+        const terms = termStats(ind.dates, main.y, state.transform === "level", ind.measure, ind.frequency, state.transform, main.v.values, handoverOf(ind)).filter((r) => r.first !== r.last).slice().reverse();   // skip a term the data barely touch
         const f = (v) => (v === null || v === undefined ? "–" : fmtNum(v, t));
         const tbody = h("tbody", {}, terms.map((r) => {
           const sw = h("span", { class: "sw" }); sw.style.background = termColor(r.p);
@@ -1580,10 +1586,10 @@
         return;
       }
       const isLevel = state.transform === "level";
-      const rows = termStats(ind.dates, main.y, isLevel, ind.measure, ind.frequency, state.transform, main.v.values);
+      const rows = termStats(ind.dates, main.y, isLevel, ind.measure, ind.frequency, state.transform, main.v.values, handoverOf(ind));
       // With episodes on, m/m averages also shown without the episode months.
       const exEp = state.episodes && EP.length && state.transform === "mom";
-      const exRows = exEp ? new Map(termStats(ind.dates, main.y.map((v, i) => (inEpisode(ind.dates[i]) ? null : v)), false, ind.measure, ind.frequency, state.transform).map((r) => [r.p.id, r])) : null;
+      const exRows = exEp ? new Map(termStats(ind.dates, main.y.map((v, i) => (inEpisode(ind.dates[i]) ? null : v)), false, ind.measure, ind.frequency, state.transform, undefined, handoverOf(ind)).map((r) => [r.p.id, r])) : null;
       const geo = isGeometric(state.transform, ind.measure), ann = isAnnualized(state.transform, ind.measure);
       const f = (v) => fmtNum(v, t);
       const fc = (v) => fmtNum(v, isRate ? RATE_TRANSFORMS.yoy : INDEX_TRANSFORMS.yoy);
@@ -1747,7 +1753,7 @@
       const rows = x.map((d, i) => {
         const j = ind.dates.indexOf(d);
         const r = [d, ...ys.map((yy) => (yy[j] === null || yy[j] === undefined ? "" : +yy[j].toPrecision(8)))];
-        if (state.byPres) { const p = termOf(d, ind.frequency); r.push(p ? p.name : ""); }
+        if (state.byPres) { const p = termOf(d, ind.frequency, handoverOf(ind)); r.push(p ? p.name : ""); }
         return r;
       });
       downloadBlob(toCSV(header, rows), `${fileTag()}.csv`, "text/csv");
@@ -4213,7 +4219,7 @@
     const PRES_T = { label: "By presidency", short: "Change over the term, %", suffix: "%", signed: true, change: true };
     const barKinds = (ind.bar_transforms && ind.bar_transforms.length ? ind.bar_transforms : [baseKind]).filter((k) => T[k] || INDEX_TRANSFORMS[k] || (k === "pres" && PRESIDENCIES.length));
     const specFor = (k) => (k === "pres" ? PRES_T : T[k] || INDEX_TRANSFORMS[k]);
-    const presTerms = PRESIDENCIES.filter((p) => { const w = termWindow(p, ind.frequency); return ind.dates.includes(w.base); });
+    const presTerms = PRESIDENCIES.filter((p) => { const w = termWindow(p, ind.frequency, handoverOf(ind)); return ind.dates.includes(w.base); });
     let presPick = presTerms.length ? presTerms[presTerms.length - 1].id : null;
     const bstate = { kind: barKinds.includes(baseKind) ? baseKind : barKinds[0], inc: false };
     let barSpec = specFor(bstate.kind);
@@ -4227,7 +4233,7 @@
       if (!CPI || i < 0) return null;
       if (kind === "pres") {
         const p = presTerms.find((q) => q.id === presPick); if (!p) return null;
-        const b = ind.dates.indexOf(termWindow(p, ind.frequency).base);
+        const b = ind.dates.indexOf(termWindow(p, ind.frequency, handoverOf(ind)).base);
         return b >= 0 && CPI[b] && CPI[i] !== null ? (CPI[i] / CPI[b] - 1) * 100 : null;
       }
       const s = transform(ind.dates, CPI, kind, undefined, ind.frequency);
@@ -4275,7 +4281,7 @@
     function presMetric() {
       const p = presTerms.find((q) => q.id === presPick); const out = Object.fromEntries(keys.map((k) => [k, ind.dates.map(() => null)]));
       if (!p) return out;
-      const w = termWindow(p, ind.frequency), b = ind.dates.indexOf(w.base);
+      const w = termWindow(p, ind.frequency, handoverOf(ind)), b = ind.dates.indexOf(w.base);
       let e = w.last ? ind.dates.indexOf(w.last) : -1;
       if (e < 0) { e = ind.dates.length - 1; while (e > b && keys.some((k) => ind.variants[k].values[e] === null)) e--; }
       for (const k of keys) { const v = ind.variants[k].values; if (b >= 0 && v[b] && v[e] !== null) out[k][e] = (v[e] / v[b] - 1) * 100; }
@@ -4303,7 +4309,7 @@
     const ytdNote = () => (bstate.kind === "ytd" ? ` (since Dec ${Number(refDate.slice(0, 4)) - 1})` : "");
     const barTitleFor = () => isRate ? `${ind.units}, ${fmtRef(refDate)}`
       : bstate.inc ? `Incidence (contribution to total ${WORDS[bstate.kind][1]} change${ytdNote()}), ${fmtRef(refDate)}; total ${(totalInc() > 0 ? "+" : "") + fx(totalInc(), 2)} pp`
-      : bstate.kind === "pres" ? (() => { const p = presTerms.find((q) => q.id === presPick); return p ? `Change over ${p.name}'s term, ${fmtRef(termWindow(p, ind.frequency).base)} to ${fmtRef(refDate)}` : ""; })()
+      : bstate.kind === "pres" ? (() => { const p = presTerms.find((q) => q.id === presPick); return p ? `Change over ${p.name}'s term, ${fmtRef(termWindow(p, ind.frequency, handoverOf(ind)).base)} to ${fmtRef(refDate)}` : ""; })()
       : `${WORDS[bstate.kind][0]}${ytdNote()}, ${fmtRef(refDate)}`;
     let barTitle = barTitleFor();
     const barTitleEl = h("span", {}, `${barTitle}. `);
@@ -4942,8 +4948,8 @@
         items.push({ big: fmt(y[A]), small: L_(`a year earlier (${per(dates[A])}); change ${signed(dpp, 1, unit)}`, `un año antes (${per(dates[A])}); variación ${signed(dpp, 1, unit)}`) });
       }
       if (term) {
-        const row = termStats(dates, y, false, ind.measure, freq, o.tkey || "level", lv).find((r) => r.p.id === term.id);
-        const w = termWindow(term, freq);
+        const row = termStats(dates, y, false, ind.measure, freq, o.tkey || "level", lv, handoverOf(ind)).find((r) => r.p.id === term.id);
+        const w = termWindow(term, freq, handoverOf(ind));
         if (row && row.avg !== null && row.avg !== undefined && (!brk || w.first >= brk)) {
           const geo = isGeometric(o.tkey, ind.measure), ann = isAnnualized(o.tkey, ind.measure);
           const f = ann ? (v) => fmtNum(v, INDEX_TRANSFORMS.yoy).replace(/^-/, "−") : fmt;
@@ -4968,7 +4974,7 @@
         : L_(`since ${per(dates[s0])} (${fmt(y[s0])})`, `desde ${freq === "D" ? "el " : ""}${per(dates[s0])} (${fmt(y[s0])})`) });
     }
     if (term) {
-      const w = termWindow(term, freq);
+      const w = termWindow(term, freq, handoverOf(ind));
       let b = dates.indexOf(w.base);
       if (b < 0 && (freq === "D" || freq === "W")) b = lastOnOrBefore(dates.map(isoMs), isoMs(w.base));
       if (freq === "D") while (b > 0 && !ok(b)) b--;   // overlays share one calendar: the last day this series has

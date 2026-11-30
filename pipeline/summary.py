@@ -66,8 +66,11 @@ def view_start(payload: dict, rng: str | None = None) -> pd.Timestamp | None:
     return pd.Timestamp(t.year - yrs, t.month, 1)
 
 
-def term_window(p: dict, freq: str) -> dict:
-    """First, base and last period of a presidential term (as termWindow in app.js)."""
+def term_window(p: dict, freq: str, ho=None) -> dict:
+    """First, base and last period of a presidential term (as termWindow in app.js). ho: the card's
+    handover_incoming (handover months, "YYYY-MM", or "all", that count for the incoming president)."""
+    hos = [str(x) for x in ([ho] if isinstance(ho, str) else ho or [])]
+    inc = lambda t: "all" in hos or t.strftime("%Y-%m") in hos
     start = pd.Timestamp(p["start"])
     end = pd.Timestamp(p["end"]) if p.get("end") else None
     if freq == "D":
@@ -76,8 +79,11 @@ def term_window(p: dict, freq: str) -> dict:
         q0 = pd.Timestamp(start.year, (start.month - 1) // 3 * 3 + 1, 1)
         first = q0 if start == q0 else add_months(q0, 3)
         return {"first": first, "base": add_months(first, -3), "last": pd.Timestamp(end.year, (end.month - 1) // 3 * 3 + 1, 1) if end is not None else None}
-    first = pd.Timestamp(start.year, start.month, 1) if start.day == 1 else add_months(start, 1)
-    return {"first": first, "base": add_months(first, -1), "last": pd.Timestamp(end.year, end.month, 1) if end is not None else None}
+    first = pd.Timestamp(start.year, start.month, 1) if start.day == 1 or (freq == "M" and inc(start)) else add_months(start, 1)
+    last = None if end is None else add_months(end, -1) if freq == "M" and end.day != 1 and inc(end) else pd.Timestamp(end.year, end.month, 1)
+    if last is not None:
+        last = pd.Timestamp(last.year, last.month, 1)
+    return {"first": first, "base": add_months(first, -1), "last": last}
 
 
 # ── formatting ─────────────────────────────────────────────────────────────
@@ -272,7 +278,7 @@ def summarize(payload: dict, y: pd.Series, *, units: str, tkey: str = "level", c
         elif ok(A) and (brk is None or dates[A] >= brk):
             items.append(Item(fmt(y.iloc[A]), f"a year earlier ({per(dates[A])}); change {signed(y.iloc[L] - y.iloc[A], 1, ' pp')}"))
         if term:
-            w = term_window(term, freq)
+            w = term_window(term, freq, payload.get("handover_incoming"))
             vals = [(d, y.iloc[i]) for i, d in enumerate(dates) if d >= w["first"] and (w["last"] is None or d <= w["last"]) and ok(i)]
             if vals and (brk is None or w["first"] >= brk):
                 if tkey == "mom" and payload.get("measure") != "rate":
@@ -305,7 +311,7 @@ def summarize(payload: dict, y: pd.Series, *, units: str, tkey: str = "level", c
             items.append(Item(c, f"since {brk_label} ({fmt(y.iloc[s0])} {on} {per(dates[s0])})" if from_break
                               else f"since {per(dates[s0])} ({fmt(y.iloc[s0])})"))
     if term:
-        w = term_window(term, freq)
+        w = term_window(term, freq, payload.get("handover_incoming"))
         js = [j for j, d in enumerate(dates) if d <= w["base"]] if freq in ("D", "W") else ([dates.index(w["base"])] if w["base"] in dates else [])
         b = js[-1] if js else None
         if freq == "D":

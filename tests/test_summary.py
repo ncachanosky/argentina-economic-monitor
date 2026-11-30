@@ -66,3 +66,11 @@ def test_compare_methods_table():
     assert rows["bb"]["agree"] == 100.0
     assert rows["calendar"]["dated_found"] == 1 and rows["markov"]["dated_found"] == 1
     assert rows["markov"]["median_start"] == 0.0
+
+
+def test_handover_month_to_incoming_for_surveys():
+    p = PRES[1]   # B: inaugurated 2023-12-10
+    assert sm.term_window(p, "M")["first"] == pd.Timestamp("2024-01-01")
+    assert sm.term_window(p, "M", ["2023-12"])["first"] == pd.Timestamp("2023-12-01")
+    assert sm.term_window(PRES[0], "M", "all")["last"] == pd.Timestamp("2023-11-01")
+    assert sm.term_window(PRES[0], "M")["last"] == pd.Timestamp("2023-12-01")
