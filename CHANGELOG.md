@@ -235,6 +235,12 @@ section becomes its notes.
 - Economic freedom and V-Dem cards: Argentina's line in one color by default; "Color by president" turns the
   presidency colors on (and stays on across the card's views). Registry option `term_toggle`.
 
+### Fixed
+
+- Radar view: it drew empty axes on the live site, because the site loads Plotly's basic bundle,
+  which has no polar charts. The web is now drawn on plain axes (spokes, rings and labels drawn
+  by the Monitor), so it works with the basic bundle, in dark mode and in the PNG.
+
 ## 1.2.0 (2026-11-12)
 
 ### Added

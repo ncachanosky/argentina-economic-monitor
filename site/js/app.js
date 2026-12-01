@@ -969,25 +969,45 @@
       const v = which === "cmp" ? (q ? (q.values[RD.summary] || [])[state.rdA] : ind.variants[RD.summary].values[state.rdB]) : ind.variants[RD.summary].values[state.rdA];
       return v === null || v === undefined ? null : v; };
     const rdAxis = (k) => tr((RD.labels || {})[k] || ind.variants[k].label) + ((RD.invert || []).includes(k) ? (LANG === "es" ? " (invertido)" : " (inverted)") : "");
+    // The site loads Plotly's basic bundle, which has no polar charts: the web is drawn on plain
+    // x/y axes (one spoke per component, clockwise from the top; rings as shapes, labels as annotations).
+    const rdAng = (j) => Math.PI / 2 - (2 * Math.PI * j) / RD.axes.length;
+    const rdXY = (r, j) => [r * Math.cos(rdAng(j)), r * Math.sin(rdAng(j))];
     function radarTraces(light) {
-      const theta = RD.axes.map(rdAxis), close = (a) => [...a, a[0]];
+      const names = RD.axes.map(rdAxis);
       const one = (main) => {
         const r = RD.axes.map((k) => (main ? rdVal(k, state.rdA) : cmpVal(k))), c = main ? (light ? "#B87333" : cssVar("--accent")) : (light ? "#5A6872" : cssVar("--ink-2"));
         const lab = main ? mainLab() : cmpLab(), sv = sumOf(main ? "main" : "cmp");
-        return { type: "scatterpolar", r: close(r), theta: close(theta), name: lab + (sv !== null ? ` (${L_("summary", "general")} ${fx(sv, 2)})` : ""), mode: "lines+markers",
-          line: { color: c, width: main ? 2.6 : 1.8, dash: main ? "solid" : "dash" }, marker: { size: main ? 6 : 5, color: c },
+        const pts = [...r.map((v, j) => rdXY(v, j)), rdXY(r[0], 0)];
+        return { type: "scatter", x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), name: lab + (sv !== null ? ` (${L_("summary", "general")} ${fx(sv, 2)})` : ""), mode: "lines+markers",
+          line: { color: c, width: main ? 2.6 : 1.8, dash: main ? "solid" : "dash" }, marker: { size: main ? 7 : 6, color: c },
           fill: main ? "toself" : "none", fillcolor: main ? alpha(light ? "#B87333" : cssVar("--accent"), 0.15) : undefined,
-          hovertemplate: `%{theta}: <b>%{r:.2f}</b><extra>${lab}</extra>` };
+          customdata: [...r, r[0]].map((v, j) => [names[j % names.length], v]),
+          hovertemplate: `%{customdata[0]}: <b>%{customdata[1]:.2f}</b><extra>${lab}</extra>` };
       };
       return [...(cmpOk() ? [one(false)] : []), one(true)];
     }
     function radarLayout(light) {
       const ink = light ? "#36454F" : cssVar("--ink"), grid = light ? "#E3E1DA" : cssVar("--grid"), ink2 = light ? "#5A6872" : cssVar("--ink-2");
-      return { polar: { domain: { x: [0, 1], y: [0, 0.9] }, bgcolor: "rgba(0,0,0,0)", radialaxis: { range: [0, RD.max || 1], gridcolor: grid, linecolor: grid, tickfont: { size: 10, color: ink2 }, angle: 90, tickangle: 90 },
-          angularaxis: { gridcolor: grid, linecolor: grid, tickfont: { size: 12, color: ink }, direction: "clockwise", rotation: 90 } },
+      const M = RD.max || 1, N = RD.axes.length, step = M / 5;
+      const rings = [1, 2, 3, 4, 5].map((q) => q * step);
+      const shapes = [
+        ...rings.map((rr) => ({ type: "circle", xref: "x", yref: "y", x0: -rr, y0: -rr, x1: rr, y1: rr, line: { color: grid, width: 1 }, layer: "below" })),
+        ...RD.axes.map((k, j) => { const [x, y] = rdXY(M, j); return { type: "line", xref: "x", yref: "y", x0: 0, y0: 0, x1: x, y1: y, line: { color: grid, width: 1 }, layer: "below" }; }),
+      ];
+      const ticks = [0, ...rings].map((rr) => ({ x: 0, y: rr, text: fx(rr, M >= 5 ? 0 : 1), showarrow: false, xanchor: "left", xshift: 4, font: { size: 10, color: ink2 } }));
+      const labels = RD.axes.map((k, j) => {
+        const [x, y] = rdXY(M * 1.08, j), c = Math.cos(rdAng(j)), sn = Math.sin(rdAng(j));
+        return { x, y, text: rdAxis(k), showarrow: false, font: { size: 12, color: ink },
+          xanchor: Math.abs(c) < 0.2 ? "center" : c > 0 ? "left" : "right", yanchor: Math.abs(sn) < 0.2 ? "middle" : sn > 0 ? "bottom" : "top" };
+      });
+      const R = M * 1.2;
+      return { xaxis: { visible: false, range: [-R * 1.45, R * 1.45], fixedrange: true }, yaxis: { visible: false, range: [-R * 1.12, R], scaleanchor: "x", scaleratio: 1, fixedrange: true },
+        shapes, annotations: [...ticks, ...labels], hovermode: "closest",
+        hoverlabel: { bgcolor: light ? "#FFFFFF" : cssVar("--surface"), font: { color: ink } },
         showlegend: true, legend: { orientation: "h", x: 0, xanchor: "left", y: 1.06, font: { color: ink } },
-        margin: { l: 90, r: 90, t: 40, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-        font: { family: cssVar("--font-ui"), color: ink }, height: 460 };
+        margin: { l: 10, r: 10, t: 40, b: 10 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+        font: { family: cssVar("--font-ui"), color: ink }, height: 480 };
     }
     function radarItems() {
       // The summary rating, and the rank where the source has one (registry `radar.rank`).
@@ -1906,10 +1926,9 @@
       if (state.radar) {
         const RK = ind.radar_rank || {}, rk = RK.rank && RK.rank[state.rdA];
         const lay = { ...radarLayout(true), paper_bgcolor: "#FFFFFF", width: 900, height: 660, margin: { l: 120, r: 120, t: 90, b: 110 },
-          polar: { ...radarLayout(true).polar, domain: { x: [0, 1], y: [0, 1] } },
           legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.06, yanchor: "top", font: { color: "#36454F" } },
           title: { text: `<b>${tr(ind.title)}</b><br><span style="font-size:12px">${tr(ind.units)}${rk ? ` · ${mainLab()}: ${L_("rank", "puesto")} ${rk} ${L_("of", "de")} ${RK.count[state.rdA]}` : ""}</span>`, x: 0.02, xanchor: "left", font: { size: 18, color: "#36454F" } },
-          annotations: [{ text: `${L_("Source", "Fuente")}: ${tr(ind.source_label || "")} · ${L_("Argentina Economic Monitor", "Monitor de la Economía Argentina")}`, xref: "paper", yref: "paper", x: 0, y: -0.17, showarrow: false, xanchor: "left", font: { size: 10, color: "#5A6872" } }] };
+          annotations: [...radarLayout(true).annotations, { text: `${L_("Source", "Fuente")}: ${tr(ind.source_label || "")} · ${L_("Argentina Economic Monitor", "Monitor de la Economía Argentina")}`, xref: "paper", yref: "paper", x: 0, y: -0.17, showarrow: false, xanchor: "left", font: { size: 10, color: "#5A6872" } }] };
         return Plotly.toImage({ data: radarTraces(true), layout: lay }, { format: "png", width: 900, height: 660, scale: 2 })
           .then((url) => { const a = h("a", { href: url, download: `${ind.id}_radar_${ind.dates[state.rdA].slice(0, 7)}.png` }); document.body.append(a); a.click(); a.remove(); });
       }
