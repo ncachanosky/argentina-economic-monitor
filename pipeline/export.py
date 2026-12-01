@@ -678,6 +678,25 @@ def export(out: Path) -> None:
                 payload["variant_notes"] = {"trend": tn, "trend_link": "ind-emae_turns"}
         if ind.source == "recession":
             payload.update(recession_extras(ind))
+        rd = (ind.display or {}).get("radar") or {}
+        if rd.get("peers") or rd.get("rank"):
+            # Radar comparisons: the same components for other countries (registry `radar.peers`), and
+            # a rank for the summary line (`radar.rank`), on the card's dates.
+            idx = pd.to_datetime(payload["dates"])
+            def _on(sid):
+                try:
+                    v = store.as_of(sid).reindex(idx)
+                except Exception:
+                    return None
+                return None if v.isna().all() else [None if pd.isna(x) else round(float(x), 4) for x in v.values]
+            peers = []
+            for pr in rd.get("peers") or []:
+                vals = {k: _on(f"{pr['prefix']}:{k}") for k in rd["axes"] + ([rd["summary"]] if rd.get("summary") else [])}
+                if all(vals[k] for k in rd["axes"]):
+                    peers.append({"key": pr["key"], "label": pr["label"], "values": vals})
+            payload["radar_peers"] = peers
+            if rd.get("rank"):
+                payload["radar_rank"] = {k: _on(v) for k, v in rd["rank"].items()}
         if (ind.display or {}).get("revisions"):
             # Earlier versions of the series and how its first prints were revised (pipeline/revisions.py).
             try:

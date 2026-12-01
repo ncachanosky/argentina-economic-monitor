@@ -942,45 +942,73 @@
       const back = ind.frequency === "Y" ? 10 : ind.frequency === "Q" ? 40 : 120;
       return rdOk[Math.max(0, rdOk.length - 1 - back)];
     };
-    if (RD && rdOk.length) { state.rdA = rdOk[rdOk.length - 1]; state.rdB = rdDefaultCmp(); }
+    // Other countries on the same axes, same year (registry `radar.peers`; export.py `radar_peers`).
+    const PEERS = (ind.radar_peers || []);
+    const peerOf = (b) => (typeof b === "string" ? PEERS.find((q) => `peer:${q.key}` === b) : null);
+    if (RD && rdOk.length) { state.rdA = rdOk[rdOk.length - 1]; state.rdB = RD.default_compare && peerOf(`peer:${RD.default_compare}`) ? `peer:${RD.default_compare}` : rdDefaultCmp(); }
     const rdSelect = (key, label, none) => {
-      const sel = h("select", { "aria-label": label, onchange: () => { state[key] = sel.value === "" ? null : +sel.value; draw(); } },
-        ...(none ? [h("option", { value: "" }, "None")] : []), ...rdOpts.map(([v, l]) => h("option", { value: v }, l)));
+      const sel = h("select", { "aria-label": label, onchange: () => { state[key] = sel.value === "" ? null : sel.value.startsWith("peer:") ? sel.value : +sel.value; draw(); } },
+        ...(none ? [h("option", { value: "" }, "None")] : []),
+        ...(none && PEERS.length ? [h("optgroup", { label: L_("Same year", "Mismo año") }, ...PEERS.map((q) => h("option", { value: `peer:${q.key}` }, tr(q.label)))),
+          h("optgroup", { label: L_(`${RD.name || ""} in another year`.trim(), `${RD.name || ""} en otro año`.trim()) }, ...rdOpts.map(([v, l]) => h("option", { value: v }, l)))]
+          : rdOpts.map(([v, l]) => h("option", { value: v }, l))));
       return sel;
     };
     const rdSelA = RD ? rdSelect("rdA", "Date shown") : null, rdSelB = RD ? rdSelect("rdB", "Compared with", true) : null;
     const rdWrap = RD ? h("div", { class: "controls rd-controls", hidden: true },
       h("label", { class: "base-pick" }, h("span", { class: "no-tr" }, LANG === "es" ? "Mostrar " : "Show "), rdSelA), h("label", { class: "base-pick" }, h("span", { class: "no-tr" }, LANG === "es" ? "frente a " : "against "), rdSelB)) : null;
-    const rdVal = (k, i) => { const v = ind.variants[k].values[i]; return (RD.invert || []).includes(k) ? (RD.max || 1) - v : v; };
+    const inv = (k, v) => (v === null || v === undefined ? null : (RD.invert || []).includes(k) ? (RD.max || 1) - v : v);
+    const rdVal = (k, i) => inv(k, ind.variants[k].values[i]);
+    // The comparison: an earlier date (index) or another country in the year shown ("peer:key").
+    const hasCmp = () => state.rdB !== null && state.rdB !== undefined && state.rdB !== state.rdA;
+    const cmpVal = (k) => { const q = peerOf(state.rdB); return q ? inv(k, (q.values[k] || [])[state.rdA]) : rdVal(k, state.rdB); };
+    const cmpOk = () => hasCmp() && RD.axes.every((k) => cmpVal(k) !== null);
+    const mainLab = () => `${RD.name ? tr(RD.name) + " " : ""}${rdLab(state.rdA)}`;
+    const cmpLab = () => { const q = peerOf(state.rdB); return q ? `${tr(q.label)} ${rdLab(state.rdA)}` : `${RD.name ? tr(RD.name) + " " : ""}${rdLab(state.rdB)}`; };
+    const sumOf = (which) => { if (!RD.summary) return null; const q = which === "cmp" ? peerOf(state.rdB) : null;
+      const v = which === "cmp" ? (q ? (q.values[RD.summary] || [])[state.rdA] : ind.variants[RD.summary].values[state.rdB]) : ind.variants[RD.summary].values[state.rdA];
+      return v === null || v === undefined ? null : v; };
     const rdAxis = (k) => tr((RD.labels || {})[k] || ind.variants[k].label) + ((RD.invert || []).includes(k) ? (LANG === "es" ? " (invertido)" : " (inverted)") : "");
     function radarTraces(light) {
       const theta = RD.axes.map(rdAxis), close = (a) => [...a, a[0]];
-      const one = (i, main) => {
-        const r = RD.axes.map((k) => rdVal(k, i)), c = main ? (light ? "#B87333" : cssVar("--accent")) : (light ? "#5A6872" : cssVar("--ink-2"));
-        return { type: "scatterpolar", r: close(r), theta: close(theta), name: rdLab(i), mode: "lines+markers",
+      const one = (main) => {
+        const r = RD.axes.map((k) => (main ? rdVal(k, state.rdA) : cmpVal(k))), c = main ? (light ? "#B87333" : cssVar("--accent")) : (light ? "#5A6872" : cssVar("--ink-2"));
+        const lab = main ? mainLab() : cmpLab(), sv = sumOf(main ? "main" : "cmp");
+        return { type: "scatterpolar", r: close(r), theta: close(theta), name: lab + (sv !== null ? ` (${L_("summary", "general")} ${fx(sv, 2)})` : ""), mode: "lines+markers",
           line: { color: c, width: main ? 2.6 : 1.8, dash: main ? "solid" : "dash" }, marker: { size: main ? 6 : 5, color: c },
           fill: main ? "toself" : "none", fillcolor: main ? alpha(light ? "#B87333" : cssVar("--accent"), 0.15) : undefined,
-          hovertemplate: `%{theta}: <b>%{r:.2f}</b><extra>${rdLab(i)}</extra>` };
+          hovertemplate: `%{theta}: <b>%{r:.2f}</b><extra>${lab}</extra>` };
       };
-      return [...(state.rdB !== null && state.rdB !== undefined && state.rdB !== state.rdA ? [one(state.rdB, false)] : []), one(state.rdA, true)];
+      return [...(cmpOk() ? [one(false)] : []), one(true)];
     }
     function radarLayout(light) {
       const ink = light ? "#36454F" : cssVar("--ink"), grid = light ? "#E3E1DA" : cssVar("--grid"), ink2 = light ? "#5A6872" : cssVar("--ink-2");
-      return { polar: { bgcolor: "rgba(0,0,0,0)", radialaxis: { range: [0, RD.max || 1], gridcolor: grid, linecolor: grid, tickfont: { size: 10, color: ink2 }, angle: 90, tickangle: 90 },
+      return { polar: { domain: { x: [0, 1], y: [0, 0.9] }, bgcolor: "rgba(0,0,0,0)", radialaxis: { range: [0, RD.max || 1], gridcolor: grid, linecolor: grid, tickfont: { size: 10, color: ink2 }, angle: 90, tickangle: 90 },
           angularaxis: { gridcolor: grid, linecolor: grid, tickfont: { size: 12, color: ink }, direction: "clockwise", rotation: 90 } },
-        showlegend: true, legend: { orientation: "h", x: 0, xanchor: "left", y: 1.1, font: { color: ink } },
-        margin: { l: 90, r: 90, t: 30, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+        showlegend: true, legend: { orientation: "h", x: 0, xanchor: "left", y: 1.06, font: { color: ink } },
+        margin: { l: 90, r: 90, t: 40, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
         font: { family: cssVar("--font-ui"), color: ink }, height: 460 };
     }
     function radarItems() {
-      if (state.rdB === null || state.rdB === undefined || state.rdB === state.rdA) return [{ big: rdLab(state.rdA), small: L_("the date shown", "la fecha que se muestra") }];
+      // The summary rating, and the rank where the source has one (registry `radar.rank`).
+      const RK = ind.radar_rank || {};
+      const rk = RK.rank && RK.rank[state.rdA], cnt = RK.count && RK.count[state.rdA];
+      const sv = sumOf("main"), sc = hasCmp() ? sumOf("cmp") : null;
+      const head = sv === null ? [] : [{ big: fx(sv, 2), small: `${L_("summary rating", "calificación general")}, ${mainLab()}` + (rk ? ` · ${L_("rank", "puesto")} ${rk} ${L_("of", "de")} ${cnt}` : "") + (sc !== null ? ` · ${cmpLab()}: ${fx(sc, 2)}` : "") }];
+      if (!hasCmp()) return [...head, { big: rdLab(state.rdA), small: L_("the date shown", "la fecha que se muestra") }];
+      if (!cmpOk()) return [...head, { big: "–", small: L_(`no ratings for ${cmpLab()}`, `sin calificaciones para ${cmpLab()}`) }];
+      const q = peerOf(state.rdB);
       // Changes that round to zero at the display precision count as unchanged.
       const eps = (RD.max || 1) > 1 ? 0.05 : 0.005;
-      const d = RD.axes.map((k) => ({ k, d: rdVal(k, state.rdA) - rdVal(k, state.rdB) })).sort((a, b) => b.d - a.d);
+      const d = RD.axes.map((k) => ({ k, d: rdVal(k, state.rdA) - cmpVal(k) })).sort((a, b) => b.d - a.d);
       const f = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${fx(Math.abs(x), (RD.max || 1) > 1 ? 1 : 2)}`;
-      const span = `${rdLab(state.rdB)}–${rdLab(state.rdA)}`;
+      const span = q ? "" : `${rdLab(state.rdB)}–${rdLab(state.rdA)}`;
       const up = d.filter((x) => x.d >= eps), dn = d.filter((x) => x.d <= -eps).reverse();
-      return [
+      if (q) return [...head,
+        ...(up.length ? [{ big: f(up[0].d), small: `${rdAxis(up[0].k)}, ${L_(`the widest lead over ${tr(q.label)}`, `la mayor ventaja sobre ${tr(q.label)}`)}` }] : []),
+        ...(dn.length ? [{ big: f(dn[0].d), small: `${rdAxis(dn[0].k)}, ${L_(`the widest gap behind ${tr(q.label)}`, `la mayor distancia detrás de ${tr(q.label)}`)}` }] : []),
+        { big: `${up.length} ${L_("ahead", "arriba")}, ${dn.length} ${L_("behind", "abajo")}`, small: L_(`of ${d.length} areas`, `de ${d.length} áreas`) }];
+      return [...head,
         ...(up.length ? [{ big: f(up[0].d), small: `${rdAxis(up[0].k)}, ${L_("the largest gain", "la mayor mejora")} (${span})` }] : []),
         ...(dn.length ? [{ big: f(dn[0].d), small: `${rdAxis(dn[0].k)}, ${L_("the largest loss", "la mayor caída")}` }] : []),
         { big: `${up.length} ${L_("up", "arriba")}, ${dn.length} ${L_("down", "abajo")}`, small: L_(`of ${d.length} components${d.length - up.length - dn.length ? ` (${d.length - up.length - dn.length} unchanged)` : ""}`, `de ${d.length} componentes${d.length - up.length - dn.length ? ` (${d.length - up.length - dn.length} sin cambios)` : ""}`) },
@@ -988,6 +1016,7 @@
     }
     function drawRadar() {
       rdSelA.value = String(state.rdA); rdSelB.value = state.rdB === null || state.rdB === undefined ? "" : String(state.rdB);
+      if (hasCmp() && !cmpOk()) hint.textContent = "";
       hint.textContent = tr(RD.note || "") || "";
       statsEl.hidden = true;
       Plotly.react(chartEl, radarTraces(false), radarLayout(false), PLOT_CONFIG);
@@ -1875,11 +1904,13 @@
     const fileTag = () => `${ind.id}_${state.variant}_${state.transform}${baseMonth() ? "_base" + baseMonth().slice(0, 7) : ""}${state.byPres ? "_presidencies" : ""}`;
     const onPNG = () => {
       if (state.radar) {
-        const lay = { ...radarLayout(true), paper_bgcolor: "#FFFFFF", width: 900, height: 620, margin: { l: 120, r: 120, t: 110, b: 60 },
-          legend: { orientation: "h", x: 0.02, xanchor: "left", y: 1.12, font: { color: "#36454F" } },
-          title: { text: `<b>${tr(ind.title)}</b><br><span style="font-size:12px">${radarTraces(true).map((q) => q.name).reverse().join(L_(" vs. ", " frente a "))} · ${tr(ind.units)}</span>`, x: 0.02, xanchor: "left", font: { size: 18, color: "#36454F" } },
-          annotations: [{ text: `${L_("Source", "Fuente")}: ${tr(ind.source_label || "")} · ${L_("Argentina Economic Monitor", "Monitor de la Economía Argentina")}`, xref: "paper", yref: "paper", x: 0, y: -0.09, showarrow: false, xanchor: "left", font: { size: 10, color: "#5A6872" } }] };
-        return Plotly.toImage({ data: radarTraces(true), layout: lay }, { format: "png", width: 900, height: 620, scale: 2 })
+        const RK = ind.radar_rank || {}, rk = RK.rank && RK.rank[state.rdA];
+        const lay = { ...radarLayout(true), paper_bgcolor: "#FFFFFF", width: 900, height: 660, margin: { l: 120, r: 120, t: 90, b: 110 },
+          polar: { ...radarLayout(true).polar, domain: { x: [0, 1], y: [0, 1] } },
+          legend: { orientation: "h", x: 0.5, xanchor: "center", y: -0.06, yanchor: "top", font: { color: "#36454F" } },
+          title: { text: `<b>${tr(ind.title)}</b><br><span style="font-size:12px">${tr(ind.units)}${rk ? ` · ${mainLab()}: ${L_("rank", "puesto")} ${rk} ${L_("of", "de")} ${RK.count[state.rdA]}` : ""}</span>`, x: 0.02, xanchor: "left", font: { size: 18, color: "#36454F" } },
+          annotations: [{ text: `${L_("Source", "Fuente")}: ${tr(ind.source_label || "")} · ${L_("Argentina Economic Monitor", "Monitor de la Economía Argentina")}`, xref: "paper", yref: "paper", x: 0, y: -0.17, showarrow: false, xanchor: "left", font: { size: 10, color: "#5A6872" } }] };
+        return Plotly.toImage({ data: radarTraces(true), layout: lay }, { format: "png", width: 900, height: 660, scale: 2 })
           .then((url) => { const a = h("a", { href: url, download: `${ind.id}_radar_${ind.dates[state.rdA].slice(0, 7)}.png` }); document.body.append(a); a.click(); a.remove(); });
       }
       if (state.yearly) {
@@ -1892,9 +1923,10 @@
     };
     const onCSV = () => {
       if (state.radar) {
-        const cols = [state.rdA, ...(state.rdB !== null && state.rdB !== undefined && state.rdB !== state.rdA ? [state.rdB] : [])];
-        const rows = RD.axes.map((k) => [ind.variants[k].label, ...cols.map((i) => +ind.variants[k].values[i].toPrecision(8))]);
-        return downloadBlob(toCSV(["component", ...cols.map((i) => `${ind.dates[i]} — ${unitsOf(ind)}`)], rows), `${ind.id}_radar.csv`, "text/csv");
+        const ks = [...RD.axes, ...(RD.summary ? [RD.summary] : [])], two = cmpOk();
+        const raw = (k, main) => { const q = peerOf(state.rdB); const v = main ? ind.variants[k].values[state.rdA] : q ? (q.values[k] || [])[state.rdA] : ind.variants[k].values[state.rdB]; return v === null || v === undefined ? "" : +v.toPrecision(8); };
+        const rows = ks.map((k) => [ind.variants[k].label, raw(k, true), ...(two ? [raw(k, false)] : [])]);
+        return downloadBlob(toCSV(["component", `${mainLab()} — ${unitsOf(ind)}`, ...(two ? [`${cmpLab()} — ${unitsOf(ind)}`] : [])], rows), `${ind.id}_radar.csv`, "text/csv");
       }
       if (state.yearly) {
         const yb = buildYearly();

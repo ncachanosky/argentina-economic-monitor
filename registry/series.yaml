@@ -7122,7 +7122,26 @@ indicators:
       axes: [a1, a2, a3, a4, a5]
       max: 10
       labels: {a1: "Size of government", a2: "Legal system and property rights", a3: "Sound money", a4: "Freedom to trade", a5: "Regulation"}
-      note: "The five areas, 0 to 10; the summary rating is their average. Farther out is freer."
+      note: "The five areas, 0 to 10; the summary rating is their average. Farther out is freer. Against other countries: the same year. The Latin American median is taken area by area, so its web is not any one country's."
+      name: Argentina
+      summary: summary
+      rank: {rank: "efw:ARG:rank", count: "efw:ALL:count"}
+      peers:
+        - {key: latam, label: "Latin America (median)", prefix: "efw:LATAM"}
+        - {key: chl, label: "Chile", prefix: "efw:CHL"}
+        - {key: ury, label: "Uruguay", prefix: "efw:URY"}
+        - {key: bra, label: "Brazil", prefix: "efw:BRA"}
+        - {key: mex, label: "Mexico", prefix: "efw:MEX"}
+        - {key: col, label: "Colombia", prefix: "efw:COL"}
+        - {key: per, label: "Peru", prefix: "efw:PER"}
+        - {key: ecu, label: "Ecuador", prefix: "efw:ECU"}
+        - {key: pan, label: "Panama", prefix: "efw:PAN"}
+        - {key: slv, label: "El Salvador", prefix: "efw:SLV"}
+        - {key: ven, label: "Venezuela", prefix: "efw:VEN"}
+        - {key: aus, label: "Australia", prefix: "efw:AUS"}
+        - {key: can, label: "Canada", prefix: "efw:CAN"}
+        - {key: esp, label: "Spain", prefix: "efw:ESP"}
+      default_compare: latam
 
   - id: inst_efw_a1
     topic: institutions

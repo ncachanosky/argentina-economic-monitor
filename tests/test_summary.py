@@ -74,3 +74,12 @@ def test_handover_month_to_incoming_for_surveys():
     assert sm.term_window(p, "M", ["2023-12"])["first"] == pd.Timestamp("2023-12-01")
     assert sm.term_window(PRES[0], "M", "all")["last"] == pd.Timestamp("2023-11-01")
     assert sm.term_window(PRES[0], "M")["last"] == pd.Timestamp("2023-12-01")
+
+
+def test_radar_peers_exported():
+    import json
+    from pipeline import registry
+    ind = next(i for i in registry.load().indicators if i.id == "inst_efw_areas")
+    rd = ind.display["radar"]
+    assert rd["default_compare"] == "latam" and {p["key"] for p in rd["peers"]} >= {"latam", "chl", "ury", "bra"}
+    assert set(rd["axes"]) == {"a1", "a2", "a3", "a4", "a5"} and rd["summary"] == "summary"

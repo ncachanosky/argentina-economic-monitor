@@ -12,6 +12,12 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- Economic Freedom radar: compare Argentina with another country or the Latin American median in
+  the same year (14 countries and the median; the default), as well as with another year. The
+  summary line gives Argentina's summary rating and world rank and the areas with the widest
+  lead and gap; the legend shows each summary rating. Registry `radar.peers`, `radar.rank`,
+  `radar.summary`; export adds `radar_peers` and `radar_rank`. The radar PNG puts the legend
+  under the web.
 - Treasury Auctions and Placements: an "Auction by auction" view, the new default. From the
   Finance Secretariat's results announcement of each cash auction (new parser
   `pipeline/sources/auctions.py`; history kept in `data/tables/finanzas/auctions.json`, from
