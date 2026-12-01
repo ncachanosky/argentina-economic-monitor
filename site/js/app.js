@@ -4305,8 +4305,9 @@
     const n1 = (v, d = 1) => (v === null || v === undefined ? "–" : v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
     const KCOL = { fixed: "copper", cer: "gold", floating: "sage", dual: "lavender", dlinked: "teal", usd: "sky" };
     let view = null;
+    const isPrelim = (d) => (index.prelim || []).includes(d);
     function fillDates() {
-      dSel.replaceChildren(...index.years[state.year].slice().reverse().map((d) => h("option", { value: d }, fmtDay(d))));
+      dSel.replaceChildren(...index.years[state.year].slice().reverse().map((d) => h("option", { value: d }, isPrelim(d) ? `${fmtDay(d)} ${L_("(auction, preliminary)", "(licitación, preliminar)")}` : fmtDay(d))));
     }
     async function render() {
       const t = await load(state.year);
@@ -4322,7 +4323,8 @@
       const usd = rows.filter((r) => r.currency === "USD").reduce((a, r) => a + (r.ve || 0), 0);
       tableEl.replaceChildren(h("table", { class: "data plc" }, h("thead", {}, head), h("tbody", {}, body)));
       hint.textContent = `${fmtDay(state.date)}: ${rows.length} placement${rows.length === 1 ? "" : "s"}; cash raised ${n0(ars)} million pesos` +
-        (usd ? ` and US$ ${n0(usd)} million (dollar and dollar-linked)` : "") + ". Amounts in millions of the instrument's currency; hover an instrument for its terms.";
+        (usd ? ` and US$ ${n0(usd)} million (dollar and dollar-linked)` : "") + ". Amounts in millions of the instrument's currency; hover an instrument for its terms." +
+        (isPrelim(state.date) ? ` Preliminary: the auction's results announcement, by auction date (the Finanzas file, through ${fmtDay(index.file_latest)}, lists placements by settlement date and will replace it). TEA: the announcement's TIREA.` : "");
       view = { header: ["settlement", "instrument", "type", "issue", "maturity", "terms", "currency", "face_value", "cash_value", "price_per_1000", "life_years", "tem_pct", "tea_pct", "real_yield_pct"],
         rows: rows.map((r) => [state.date, r.name, r.kind, r.issue, r.maturity, r.coupon, r.currency, r.vn, r.ve, r.price, r.life, r.tem, r.tea, r.real]) };
     }
@@ -4332,14 +4334,93 @@
       const rows = Object.entries(t.auctions).flatMap(([d, rs]) => rs.map((r) => [d, r.name, r.kind, r.issue, r.maturity, r.coupon, r.currency, r.vn, r.ve, r.price, r.life, r.tem, r.tea, r.real]));
       downloadBlob(toCSV(view.header, rows), `${ind.id}_${state.year}.csv`, "text/csv");
     };
-    appendAll(card, h("div", { class: "controls" }, h("label", { class: "base-pick" }, h("span", {}, "Year:"), ySel),
-      h("label", { class: "base-pick" }, h("span", {}, "Settlement date:"), dSel)), hint, tableEl,
+    // ----- Auction by auction (results announcements: data/tables/finanzas/auctions.json) -----
+    let AUC = null;
+    const av = { n: 12, focus: null, curve: "fixed" };
+    const aucFocus = h("select", { class: "select", "aria-label": "Auction" });
+    aucFocus.addEventListener("change", () => { av.focus = aucFocus.value; renderAuctions(); });
+    const curveSeg = segmented([["fixed", "Fixed rate"], ["cer", "CER (real)"], ["floating", "TAMAR"], ["dlinked", "Dollar-linked"]], "fixed", (k) => { av.curve = k; curveSeg.update(k); renderAuctions(); }, "Curve");
+    const sumA = h("p", { class: "summary-line stats-line" });
+    const mixEl = h("div", { class: "chart", role: "img", "aria-label": "Cash value awarded by auction and type" });
+    const curveEl = h("div", { class: "chart", role: "img", "aria-label": "Yield by days to maturity, this auction and the previous one" });
+    const daysEl = h("div", { class: "chart auc-small", role: "img", "aria-label": "Weighted days to maturity by auction" });
+    const accEl = h("div", { class: "chart auc-small", role: "img", "aria-label": "Share of offers accepted by auction" });
+    const aHint = h("p", { class: "hint" });
+    const errEl = h("div");
+    const tn = (v) => (v / 1e6).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const dShort = (d) => { const [y, m, dd] = d.split("-"); return `${+dd}/${+m}/${y.slice(2)}`; };
+    async function renderAuctions() {
+      if (!AUC) {
+        try { AUC = await getJSON(`${DATA}${T.path}auctions.json`); } catch (e) { errEl.replaceChildren(h("div", { class: "error-box" }, "The auction results could not be loaded.")); return; }
+        const S0 = AUC.summary;
+        aucFocus.replaceChildren(...S0.slice().reverse().map((x) => h("option", { value: x.date }, fmtDay(x.date))));
+        av.focus = S0[S0.length - 1].date;
+      }
+      const S = AUC.summary, fi = S.findIndex((x) => x.date === av.focus);
+      const cur = S[fi], prev = fi > 0 ? S[fi - 1] : null;
+      const win = S.slice(Math.max(0, fi - av.n + 1), fi + 1);
+      const xs = win.map((x) => dShort(x.date));
+      const hl = (x) => x.date === cur.date;
+      const ink = cssVar("--ink"), ink2 = cssVar("--ink-2"), acc = cssVar("--accent");
+      const bp = (a, b) => `${a - b >= 0 ? "+" : "−"}${Math.round(Math.abs(a - b) * 100)} ${L_("bp", "pb")}`;
+      statsLine(sumA, [
+        { big: `$ ${tn(cur.awarded)} ${L_("tn", "billones")}`, small: L_("cash value awarded", "valor efectivo adjudicado") + (prev ? ` · ${fx(cur.awarded / prev.awarded, 1)}× ${L_("the previous auction", "la licitación anterior")} ($ ${tn(prev.awarded)})` : "") },
+        ...(cur.accepted !== null ? [{ big: `${fx(cur.accepted, 0)}%`, small: L_("of the cash offered was accepted", "de lo ofertado fue aceptado") + (prev && prev.accepted !== null ? ` · ${fx(prev.accepted, 0)}% ${L_("before", "antes")}` : "") }] : []),
+        ...(cur.days !== null ? [{ big: `${cur.days} ${L_("days", "días")}`, small: L_("to maturity, weighted by cash value", "al vencimiento, ponderado por valor efectivo") + ` · ${fx(cur.over_1y, 0)}% ${L_("beyond a year", "a más de un año")}` + (prev && prev.days !== null ? ` · ${prev.days} ${L_("before", "antes")}` : "") }] : []),
+        ...(cur.fixed_tirea !== null ? [{ big: `${fx(cur.fixed_tirea, 1)}%`, small: L_("fixed-rate yield (TIREA), weighted", "TIREA de la tasa fija, ponderada") + (prev && prev.fixed_tirea !== null ? ` · ${fx(prev.fixed_tirea, 1)}% ${L_("before", "antes")}, ${bp(cur.fixed_tirea, prev.fixed_tirea)}` : "") }] : []),
+      ]);
+      // What was placed, by type
+      const kinds = Object.keys(KCOL).filter((k) => win.some((x) => x.by_kind[k]));
+      const kl = (k) => tr((AUC.kinds || {})[k] || k);
+      const traces = kinds.map((k) => ({ type: "bar", name: kl(k), x: xs, y: win.map((x) => (x.by_kind[k] || 0) / 1e6),
+        marker: { color: groupColor(KCOL[k]), opacity: win.map((x) => (hl(x) ? 1 : 0.6)) },
+        hovertemplate: `%{x}: <b>$ %{y:,.2f} ${L_("tn", "billones")}</b><extra>${kl(k)}</extra>` }));
+      Plotly.react(mixEl, traces, baseLayout({ xaxis: { type: "category" }, yaxis: { title: { text: L_("$ trillion", "$ billones"), font: { size: 11 } } },
+        extra: { barmode: "stack", bargap: 0.3, hovermode: "closest", showlegend: true, legend: { orientation: "h", x: 0, y: 1.14, font: { color: ink } }, margin: { l: 52, r: 16, t: 40, b: 36 },
+          annotations: win.map((x, i) => ({ x: xs[i], y: x.awarded / 1e6, text: `<b>${tn(x.awarded)}</b>`, showarrow: false, yanchor: "bottom", font: { size: 11, color: hl(x) ? acc : ink } })) } }), PLOT_CONFIG);
+      // Yields by maturity: this auction against the previous one
+      const pts = (x) => (x ? x.rows.filter((r) => r.kind === av.curve && r.tirea !== null && r.days > 0).sort((a, b) => a.days - b.days) : []);
+      const ct = [[prev, false], [cur, true]].filter(([x]) => x && pts(x).length).map(([x, main]) => ({
+        type: "scatter", mode: "lines+markers+text", name: fmtDay(x.date), x: pts(x).map((r) => r.days), y: pts(x).map((r) => r.tirea),
+        text: pts(x).map((r) => r.code || ""), textposition: main ? "top center" : "bottom center", textfont: { size: 10, color: main ? acc : ink2 },
+        line: { color: main ? acc : ink2, width: main ? 2.4 : 1.6, dash: main ? "solid" : "dash" }, marker: { size: main ? 8 : 6, color: main ? acc : ink2 },
+        customdata: pts(x).map((r) => [r.name, (r.ve_ars || 0) / 1e3]),
+        hovertemplate: `%{customdata[0]}<br>%{x} ${L_("days", "días")}: <b>%{y:.2f}%</b> · $ %{customdata[1]:,.0f} ${L_("bn", "mil millones")}<extra>${fmtDay(x.date)}</extra>` }));
+      Plotly.react(curveEl, ct, baseLayout({ xaxis: { type: "linear", title: { text: L_("days to maturity", "días al vencimiento"), font: { size: 11 } }, rangemode: "tozero" },
+        yaxis: { ticksuffix: "%" }, extra: { hovermode: "closest", showlegend: true, legend: { orientation: "h", x: 0, y: 1.14, font: { color: ink } }, margin: { l: 52, r: 16, t: 40, b: 44 },
+          annotations: ct.length ? [] : [{ text: L_("No instruments of this type in these two auctions.", "Sin instrumentos de este tipo en estas dos licitaciones."), showarrow: false, xref: "paper", yref: "paper", x: 0.5, y: 0.5, font: { color: ink2 } }] } }), PLOT_CONFIG);
+      // Weighted maturity and acceptance, auction by auction
+      const bar = (el, vals, title, suffix) => Plotly.react(el, [{ type: "bar", x: xs, y: vals, marker: { color: win.map((x) => (hl(x) ? acc : alpha(ink2, 0.45))) },
+        text: vals.map((v) => (v === null ? "" : fx(v, 0) + suffix)), textposition: "outside", cliponaxis: false, textfont: { size: 10, color: ink },
+        hovertemplate: `%{x}: <b>%{y:,.0f}${suffix}</b><extra></extra>` }],
+        baseLayout({ xaxis: { type: "category", tickfont: { size: 10 } }, yaxis: { ticksuffix: suffix, rangemode: "tozero" }, extra: { hovermode: "closest", bargap: 0.3, margin: { l: 44, r: 8, t: 34, b: 36 },
+          title: { text: title, x: 0, xanchor: "left", font: { size: 13, color: ink } } } }), PLOT_CONFIG);
+      bar(daysEl, win.map((x) => x.days), L_("Days to maturity, weighted by cash value", "Días al vencimiento, ponderados por valor efectivo"), "");
+      bar(accEl, win.map((x) => x.accepted), L_("Share of the cash offered that was accepted", "Proporción de lo ofertado que se aceptó"), "%");
+      aHint.textContent = L_(`From the Finance Secretariat's results announcement of each cash auction, by auction date: the ${win.length} auctions to ${fmtDay(cur.date)}. Dollar instruments in pesos at the reference rate the announcement uses; a hard-dollar BONAR auction held the same day counts in the amounts, not in the share accepted. The curve compares this auction's yields (TIREA; for CER, the real yield; for dollar-linked, the yield in dollars) with the previous auction's; instruments of different maturities, not the same instrument. Amounts against what fell due: see Rollover of Peso Debt.`,
+        `Del comunicado de resultados de cada licitación por efectivo de la Secretaría de Finanzas, por fecha de licitación: las ${win.length} licitaciones hasta el ${fmtDay(cur.date)}. Los instrumentos en dólares, en pesos al tipo de cambio de referencia del comunicado; una licitación de BONAR en dólares del mismo día cuenta en los montos, no en la proporción aceptada. La curva compara las tasas de esta licitación (TIREA; para CER, la tasa real; para dólar linked, la tasa en dólares) con las de la anterior: instrumentos de distintos plazos, no el mismo instrumento. Los montos frente a los vencimientos: ver Rollover de la deuda en pesos.`);
+    }
+    const auctionWrap = h("div", {},
+      h("div", { class: "controls" }, h("label", { class: "base-pick" }, h("span", {}, "Auction:"), aucFocus)), errEl, sumA,
+      h("h4", { class: "auc-h" }, "What was placed: amount and composition"), mixEl,
+      h("div", { class: "controls" }, h("h4", { class: "auc-h" }, "Yields by maturity: this auction against the previous one"), h("span", { class: "spacer" }), curveSeg), curveEl,
+      h("div", { class: "auc-grid" }, daysEl, accEl), aHint);
+    const tableWrap = h("div", { hidden: true });
+    const viewSeg = segmented([["auctions", "Auction by auction"], ["table", "Placements table"]], "auctions", (k) => {
+      viewSeg.update(k); auctionWrap.hidden = k !== "auctions"; tableWrap.hidden = k !== "table";
+      if (k === "auctions") renderAuctions().then(() => [mixEl, curveEl, daysEl, accEl].forEach((el) => { try { Plotly.Plots.resize(el); } catch (e) {} }));
+    }, "View");
+    viewSeg.classList.add("card-switch");
+    tableWrap.append(h("div", { class: "controls" }, h("label", { class: "base-pick" }, h("span", {}, "Year:"), ySel),
+      h("label", { class: "base-pick" }, h("span", {}, "Settlement date:"), dSel)), hint, tableEl);
+    appendAll(card, viewSeg, methodLine(ind), auctionWrap, tableWrap,
       ind.note ? h("p", { class: "chips-note" }, ind.note) : null,
       h("div", { class: "card-foot" },
         h("span", {}, "Source: ", T.source_url ? h("a", { href: T.source_url, target: "_blank", rel: "noopener" }, ind.source_label) : ind.source_label,
           ` · Latest: ${ind.last_obs ? fmtDay(ind.last_obs) : "–"}`, ...srcTail(ind)),
         h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: onCSV, title: "Download the year's placements as CSV" }, "CSV (year)"))));
     card.draw = async () => {
+      if (!auctionWrap.hidden) renderAuctions();
       if (!index) {
         try { index = await getJSON(`${DATA}${T.path}${T.file}`); } catch (e) { console.error(e); tableEl.replaceChildren(h("div", { class: "error-box" }, "The placements could not be loaded.")); return; }
         const ys = Object.keys(index.years).sort();

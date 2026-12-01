@@ -563,5 +563,18 @@
  "The six indices, 0 to 1. Political corruption is drawn as 1 minus the index, so that farther out is better on every axis. Years without a legislature (no legislative constraints) cannot be drawn.": "Los seis índices, de 0 a 1. La corrupción política se dibuja como 1 menos el índice, para que más afuera sea mejor en todos los ejes. Los años sin Congreso (sin límites legislativos) no se pueden dibujar.",
  "General interest": "Interés general",
  "Capacity": "Capacidad",
- "The five dimensions, 0 to 5; the general index is their average. Farther out is more confidence.": "Las cinco dimensiones, de 0 a 5; el índice general es su promedio. Más afuera es más confianza."
+ "The five dimensions, 0 to 5; the general index is their average. Farther out is more confidence.": "Las cinco dimensiones, de 0 a 5; el índice general es su promedio. Más afuera es más confianza.",
+ "Auction by auction: what the Treasury placed and in which instruments, the yields by maturity against the previous auction, the weighted maturity and the share of offers accepted. And every bond and letter placed on each settlement date since January 2021, with its price and implied yield.": "Licitación por licitación: qué colocó el Tesoro y en qué instrumentos, las tasas por plazo frente a la licitación anterior, el plazo promedio ponderado y la proporción de lo ofertado que se aceptó. Y cada bono y letra colocados en cada fecha de liquidación desde enero de 2021, con su precio y su tasa implícita.",
+ "Auction by auction": "Licitación por licitación",
+ "Placements table": "Tabla de colocaciones",
+ "Auction:": "Licitación:",
+ "Auction": "Licitación",
+ "What was placed: amount and composition": "Qué se colocó: monto y composición",
+ "Yields by maturity: this auction against the previous one": "Tasas por plazo: esta licitación frente a la anterior",
+ "Fixed rate": "Tasa fija",
+ "CER (real)": "CER (real)",
+ "TAMAR": "TAMAR",
+ "Curve": "Curva",
+ "View": "Vista",
+ "Settlement date:": "Fecha de liquidación:"
 }

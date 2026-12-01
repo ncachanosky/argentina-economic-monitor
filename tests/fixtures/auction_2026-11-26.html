@@ -1,0 +1,446 @@
+<html><body><h1 class="sr-only"><small>Presidencia de la Nación</small></h1>
+  <div id="skip-link">
+    <a href="#main-content" class="element-invisible element-focusable">Pasar al contenido principal</a>
+  </div>
+    
+<header>
+    <nav class="navbar navbar-top navbar-default border-bottom-amarillo">
+      <div class="container">
+        <div>
+          <div class="navbar-header">
+            <a class="navbar-brand" href="/" id="navbar-brand" aria-label="Argentina.gob.ar Presidencia de la Nación">
+                              <img src="/profiles/argentinagobar/themes/argentinagobar/argentinagobar_theme/logo_argentina-azul.svg" alt="Argentina.gob.ar" height="50" width="254" />
+                                                      </a>
+              <a class="btn btn-mi-argentina btn-login visible-xs bg-miarg-azul" href="https://mi.argentina.gob.ar" title="Ingresar a Mi Argentina">
+                  <i class="icono-arg-mi-argentina text-white"></i><span class="sr-only">Ir a Mi Argentina</span></a>
+                                      <button onclick="jQuery('.navbar.navbar-top').addClass('state-search');" class="btn btn-mi-argentina btn-login visible-xs" aria-labelledby="edit-keys"><span class="fa fa-search fa-fw"></span><span class="sr-only">Buscar</span></button>       
+                            </div>
+
+                                          <div class="nav navbar-nav navbar-right hidden-xs">
+    <button onclick="jQuery('.navbar.navbar-top').removeClass('state-search');" class="btn btn-link btn-search-reset visible-xs"> <i class="fa fa-times"><span class="sr-only">Cerrar el buscador</span></i></button>
+    <div id="cd-login">
+      
+  <a href="https://mi.argentina.gob.ar/" id="btn-mi-argentina" class="btn hidden-xs p-l-1  btn-login bg-miarg-azul" aria-label="Ingresar a Mi Argentina">
+<i class=" fa-3x fa icono-arg-mi-argentina-extended text-white p-t-0"><span class="sr-only">Mi Argentina</span></i></a>
+</div>
+<!-- <section id="block-argentinagobar-search-apache-solr-search-navbar" class="block block-argentinagobar-search clearfix"> -->
+
+      
+  <div class="pull-left">
+  <form class="main-form" role="search" action="/noticias/resultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18" method="post" id="apachesolr-search-custom-page-search-form" accept-charset="UTF-8"><div><input type="hidden" name="form_build_id" value="form-XcEbBEME_V3hZJgdE-yAAryjGbebZ6bWyC5rFTtCqBk" />
+<input type="hidden" name="form_id" value="apachesolr_search_custom_page_search_form" />
+<div style="display:none;"><div class="form-item form-item-tarro-de-miel form-type-textfield form-group"> <label class="control-label" for="edit-tarro-de-miel-apachesolr-search-custom-page-search-form">Dejar en blanco</label>
+<input id="edit-tarro-de-miel-apachesolr-search-custom-page-search-form" class="form-control form-text" type="text" name="tarro_de_miel" value="" size="60" maxlength="128" /></div></div><div class="input-group">
+  <label class="sr-only" for="edit-keys">Buscar en el sitio</label><input placeholder="Buscá en el sitio" id="edit-keys" class="input-search form-control form-text" aria-label="Buscá en el sitio" type="text" name="keys" value="" size="20" maxlength="255" /><span class="input-group-btn"><button class="bg-white btn-search-reset btn btn-primary form-submit" aria-labelledby="edit-keys" aria-label="Buscar" type="submit" id="edit-submit" name="op" value="&lt;i class=&quot;fa fa-search text-primary&quot;&gt;&lt;/i&gt;&lt;span class=&quot;sr-only&quot;&gt;Buscar en el sitio&lt;/span&gt;"><i class="fa fa-search text-primary"></i><span class="sr-only">Buscar en el sitio</span></button>
+</span></div>
+</div></form></div>
+
+<!-- </section> -->
+</div>
+                        
+        </div>
+      </div>
+    </nav>
+  </header>
+
+<!-- style -->
+<style>
+@media (max-width: 992px) {
+    .txtdato {
+        font-size: calc(1.375rem + 4vw);
+    }
+}
+
+#campaign .bg-warning { background: var(--vatican-gold) !important;}
+
+</style>
+<!-- / style -->
+<!-- script -->
+<script>
+/**
+ * @param {string} eventDate    Fecha en formato yyyy-mm-dd.
+ * @param {string} eventLabel   Leyenda
+ * @returns {undefined}
+ */
+function updateCountdown(eventDate, eventLabel) {
+    const now = new Date();
+
+    // Normalizar la fecha actual a medianoche (00:00:00)
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    // Normalizar la fecha del evento a medianoche por seguridad
+    const eventMidnight = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate());
+
+    const timeDiff = eventMidnight - todayMidnight;
+    const daysDiff = Math.round(timeDiff / (1000 * 60 * 60 * 24));
+
+    let countdownText;
+    let textoCampana;
+    if (daysDiff > 0) {
+	countdownText = `${daysDiff}`;
+        let texto = `${eventLabel}`;
+        const parent = document.getElementById("campaign02");
+        while (parent.firstChild) {
+          parent.firstChild.remove();
+        }
+        if (daysDiff === 1) textoCampana = '<span><i class="fa icono-arg-calendario-2"></i><span> Falta </span><strong class="fw-black">' + countdownText + '<span> día</span></strong> para ' + texto + '</span>';
+        else textoCampana = '<span><i class="fa icono-arg-calendario-2"></i><span> Faltan </span><strong class="fw-black">' + countdownText + '<span> días</span></strong> para ' + texto + '</span>';
+        document.querySelector('#campaign02').innerHTML = textoCampana;
+    } else {
+	countdownText = `${eventLabel}`;
+        const parent = document.getElementById("campaign02");
+        while (parent.firstChild) {
+          parent.firstChild.remove();
+        }
+        let textoCampana = '<span><i class="fa icono-arg-calendario-2"></i><strong class="fw-black"> Hoy es </strong>' + countdownText + '</span>';
+        document.querySelector('#campaign02').innerHTML = textoCampana;
+    } 
+}
+
+document.addEventListener('DOMContentLoaded', (event) => {
+   // Confirmar que la campaña existe
+   if (!document.querySelector('#campaign02')) return;
+
+   //chequeo descripcion de la campaña
+   const spanByClass = document.querySelector('.c_bajada');
+   if (spanByClass != null && spanByClass.textContent != 'Descripción visita del Papa') return;
+
+    const eventDate = new Date(2026, 10, 8); // 8 de noviembre de 2026
+    const eventLabel = " la llegada del Papa León XIV a la Argentina.";
+
+    updateCountdown(eventDate, eventLabel);
+    setInterval(() => updateCountdown(eventDate, eventLabel), 1000 * 60 * 60 * 24);
+});
+</script>
+<!-- / script -->
+
+<main>
+
+    
+            <span id="main-content"></span>
+      <div class="container">
+                        </div>
+        <div class="region region-content">
+     <div id="block-system-main" class="block block-system clearfix">
+
+      
+  <article>
+    <header>
+          <div class="panel-pane pane-imagen-destacada"  >
+  
+  
+  <div class="pane-content">
+     <!-- breadcrumbs -->
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <ol class="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" ><a itemprop="item" href="/"><span itemprop="name">Inicio</span></a><meta itemprop="position" content="1" /></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" ><a itemprop="item" href="/economia"><span itemprop="name">Ministerio de Economía</span></a><meta itemprop="position" content="2" /></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" ><a itemprop="item" href="/economia/finanzas"><span itemprop="name">Finanzas</span></a><meta itemprop="position" content="3" /></li>
+<li class="active" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" ><span itemprop="name">Resultado de la licitación por efectivo de instrumentos del Tesoro Nacional denominados en pesos y dólares estadounidenses </span><meta itemprop="position" content="4" /></li>
+</ol>            </div>
+        </div>
+    </div>
+    <!-- / breadcrumbs -->
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- titulo -->
+                <div class="title-description">
+                    <h1>Resultado de la licitación por efectivo de instrumentos del Tesoro Nacional denominados en pesos y dólares estadounidenses </h1>
+                </div>
+                <!-- / titulo -->
+
+                <!-- resumen -->  
+                <div class="news__lead">
+                                    <p>&nbsp; &nbsp;</p>
+                                    </div>
+                <!-- / resumen -->  
+
+                <div class="row">
+                    <!-- fecha publicado -->  
+                    <div class="col-md-6 col-sm-6 small news__time">
+                        <time 
+                            class="text-muted" 
+                            datetime='2026-11-26 17:16:14'>
+                            26 de noviembre de 2026                        </time>
+                    </div>
+                    <!-- fecha publicado -->
+                    
+                    <!-- redes sociales -->
+                    <div class="section-actions col-md-6 social-share news__social-share">
+      <ul class="list-inline">
+        <li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.argentina.gob.ar%2Fnoticias%2Fresultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18&amp;title=Resultado+de+la+licitaci%C3%B3n+por+efectivo+de+instrumentos+del+Tesoro+Nacional+denominados+en+pesos+y+d%C3%B3lares+estadounidenses+" target="_blank" rel="noopener noreferrer"><span class="sr-only">Compartir en Facebook</span><i class="icono-arg-facebook-f-" aria-hidden="true"></i></a></li>
+        <li><a href="https://x.com/share?url=https%3A%2F%2Fwww.argentina.gob.ar%2Fnoticias%2Fresultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18&amp;title=Resultado+de+la+licitaci%C3%B3n+por+efectivo+de+instrumentos+del+Tesoro+Nacional+denominados+en+pesos+y+d%C3%B3lares+estadounidenses+" target="_blank" rel="noopener noreferrer"><span class="sr-only">Compartir en X</span><i class="icono-arg-twitter-pajaro" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwww.argentina.gob.ar%2Fnoticias%2Fresultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18" target="_blank" rel="noopener noreferrer"><span class="sr-only">Compartir en Linkedin</span><i class="icono-arg-linkedin-in" aria-hidden="true"></i></a></li>
+        <li><a href="https://web.whatsapp.com/send?text=https%3A%2F%2Fwww.argentina.gob.ar%2Fnoticias%2Fresultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18&amp;title=Resultado+de+la+licitaci%C3%B3n+por+efectivo+de+instrumentos+del+Tesoro+Nacional+denominados+en+pesos+y+d%C3%B3lares+estadounidenses+" target="_blank" id="linkWA1" rel="noopener noreferrer"><span class="sr-only">Compartir en Whatsapp</span>
+          <i class="icono-arg-whatsapp-telefono" aria-hidden="true">
+          </i></a></li>
+        <li>
+        <a href="https://t.me/share/url?url=https%3A%2F%2Fwww.argentina.gob.ar%2Fnoticias%2Fresultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18&text=Resultado+de+la+licitaci%C3%B3n+por+efectivo+de+instrumentos+del+Tesoro+Nacional+denominados+en+pesos+y+d%C3%B3lares+estadounidenses+" target="_blank" id="linkTG1" rel="noopener noreferrer">
+        <span class="sr-only">Compartir en Telegram</span>
+        <i class="icono-arg-telegram-avion" aria-hidden="true"></i></a>
+        </li>
+      </ul>
+    </div>
+
+  <script>
+      var userAgent = navigator.userAgent || navigator.vendor || window.opera;
+      if (/android/i.test(userAgent) || ((/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream))) {
+        document.getElementById("linkWA1").href = "whatsapp://send?text=https://www.argentina.gob.ar/noticias/resultado-de-la-licitacion-por-efectivo-de-instrumentos-del-tesoro-nacional-denominados-18"
+      }
+  </script>                    <!-- / redes sociales -->
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Imagen destacada -->
+<div class="container">
+    <div class="news__main-image-container" 
+        style="background-image:url(/sites/default/files/styles/jumbotron/public/resultado_de_licitacion_2026.jpg)">
+    </div>
+</div>
+<!-- / Imagen destacada --> 
+  </div>
+
+  
+  </div>
+        <div class="container">
+      <div class="row">
+        <div class="col-sm-6">
+                  </div>
+        <div class="col-sm-6">
+                  </div>
+      </div>
+    </div>
+  </header>
+  <section class="content_format">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="panel-pane pane-texto"  >
+  
+  
+  <div class="pane-content">
+    <div class=""><p>La Secretaría de Finanzas anuncia los resultados de la licitación del día de la fecha.</p>
+<p>Se recibieron ofertas por un total de valor efectivo de $ 29,16 billones y se adjudicó un total de valor efectivo $ 26,71 billones.</p>
+<p>A continuación, se resumen los totales:</p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th></th>
+<th>Resultados de la Licitación por instrumentos denominados en pesos</th>
+<th>Resultado de la Licitación por instrumentos denominados en Dólares Estadounidenses</th>
+<th>TOTAL (El VE de los títulos denominados en Dólares Estadounidenses se expresan en pesos al tipo de cambio "T-1" de la Com. "A" 3500)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=>Cantidad de Ofertas Recibidas</td>
+<td data-label=Resultados&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;pesos>4.629</td>
+<td data-label=Resultado&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses>1.258</td>
+<td data-label=TOTAL&nbsp;(El&nbsp;VE&nbsp;de&nbsp;los&nbsp;títulos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses&nbsp;se&nbsp;expresan&nbsp;en&nbsp;pesos&nbsp;al&nbsp;tipo&nbsp;de&nbsp;cambio&nbsp;"T-1"&nbsp;de&nbsp;la&nbsp;Com.&nbsp;"A"&nbsp;3500)&nbsp;>5.887</td>
+</tr>
+<tr>
+<td data-label=>Total VNO Ofertado (*)</td>
+<td data-label=Resultados&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;pesos>$ 21.022.074</td>
+<td data-label=Resultado&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses>USD 2.384</td>
+<td data-label=TOTAL&nbsp;(El&nbsp;VE&nbsp;de&nbsp;los&nbsp;títulos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses&nbsp;se&nbsp;expresan&nbsp;en&nbsp;pesos&nbsp;al&nbsp;tipo&nbsp;de&nbsp;cambio&nbsp;"T-1"&nbsp;de&nbsp;la&nbsp;Com.&nbsp;"A"&nbsp;3500)&nbsp;>$ 24.857.735</td>
+</tr>
+<tr>
+<td data-label=>Total VE Ofertado (*)</td>
+<td data-label=Resultados&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;pesos>$ 25.511.756</td>
+<td data-label=Resultado&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses>$ 3.648.028</td>
+<td data-label=TOTAL&nbsp;(El&nbsp;VE&nbsp;de&nbsp;los&nbsp;títulos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses&nbsp;se&nbsp;expresan&nbsp;en&nbsp;pesos&nbsp;al&nbsp;tipo&nbsp;de&nbsp;cambio&nbsp;"T-1"&nbsp;de&nbsp;la&nbsp;Com.&nbsp;"A"&nbsp;3500)&nbsp;>$ 29.159.783</td>
+</tr>
+<tr>
+<td data-label=>Total VNO Adjudicado (*)</td>
+<td data-label=Resultados&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;pesos>$ 19.298.106</td>
+<td data-label=Resultado&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses>USD 2.000</td>
+<td data-label=TOTAL&nbsp;(El&nbsp;VE&nbsp;de&nbsp;los&nbsp;títulos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses&nbsp;se&nbsp;expresan&nbsp;en&nbsp;pesos&nbsp;al&nbsp;tipo&nbsp;de&nbsp;cambio&nbsp;"T-1"&nbsp;de&nbsp;la&nbsp;Com.&nbsp;"A"&nbsp;3500)&nbsp;>$ 22.516.007</td>
+</tr>
+<tr>
+<td data-label=>Total Valor Efectivo Adjudicado (*)</td>
+<td data-label=Resultados&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;pesos>$ 23.665.315</td>
+<td data-label=Resultado&nbsp;de&nbsp;la&nbsp;Licitación&nbsp;por&nbsp;instrumentos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses>$ 3.048.293</td>
+<td data-label=TOTAL&nbsp;(El&nbsp;VE&nbsp;de&nbsp;los&nbsp;títulos&nbsp;denominados&nbsp;en&nbsp;Dólares&nbsp;Estadounidenses&nbsp;se&nbsp;expresan&nbsp;en&nbsp;pesos&nbsp;al&nbsp;tipo&nbsp;de&nbsp;cambio&nbsp;"T-1"&nbsp;de&nbsp;la&nbsp;Com.&nbsp;"A"&nbsp;3500)&nbsp;>$ 26.713.608</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em><br />
+<em>(**) Montos expresados en millones de Pesos al Tipo de Cambio de Referencia del día 25 de noviembre de 2026 de la Comunicación “A” 3.500 publicado por el BCRA (Pesos / USD 1.608,6204).</em></p>
+<p>Seguidamente, se resumen por instrumento los valores nominales ofertados y adjudicados con sus respectivos valores efectivos, TEM, precios y margen de corte, TIREAS asociadas y los nuevos VNO en circulación:</p>
+<p><strong>a)    Instrumentos licitados en pesos a tasa fija:</strong></p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th>TITULOS</th>
+<th>VNO Ofertado (*)</th>
+<th>VNO Adjudicado (*)</th>
+<th>Valor Efectivo Adjudicado (*)</th>
+<th>TEM de corte por cada VNO $ 1.000 (**)</th>
+<th>TIREA</th>
+<th>VNO Total en Circulación (*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=&nbsp;TITULOS>LETRA DEL TESORO NACIONAL CAPITALIZABLE EN PESOS CON VENCIMIENTO 16 DE FEBRERO DE 2027 (S16F7 - nueva) (***)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>$ 7.701.785</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>$ 7.000.000</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 7.000.000</td>
+<td data-label=TEM&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;$&nbsp;1.000&nbsp;(**)>2,20%</td>
+<td data-label=TIREA>29,84%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>$ 7.000.000</td>
+</tr>
+<tr>
+<td data-label=&nbsp;TITULOS>LETRA DEL TESORO NACIONAL CAPITALIZABLE EN PESOS CON VENCIMIENTO 16 DE JULIO DE 2027 (S16L7 - nueva)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>$ 3.969.263</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>$ 3.795.267</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 3.795.267</td>
+<td data-label=TEM&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;$&nbsp;1.000&nbsp;(**)>2,50%</td>
+<td data-label=TIREA>34,49%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>$ 3.795.267</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em><br />
+<em>(**) Representa la tasa efectiva mensual capitalizable desde la fecha de emisión hasta el vencimiento.</em><br />
+<em>(***) Al total de las ofertas recibidas al precio de corte se aplicó un factor de prorrateo de 89,5910412688064%</em></p>
+<p><strong>b)    Instrumentos licitados en pesos con ajuste por CER:</strong></p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th>TITULOS</th>
+<th>VNO Ofertado (*)</th>
+<th>VNO Adjudicado (*)</th>
+<th>Valor Efectivo Adjudicado (*)</th>
+<th>Precio de corte por cada VNO $ 1.000</th>
+<th>TIREA</th>
+<th>VNO Total en Circulación (*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=&nbsp;TITULOS>BONO DEL TESORO NACIONAL EN PESOS CERO CUPÓN CON AJUSTE POR CER VENCIMIENTO 31 DE MAYO DE 2027 (TZXY7 - reapertura)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>$ 826.348</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>$ 816.088</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 1.050.306</td>
+<td data-label=Precio&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;$&nbsp;1.000>$ 1.287,00</td>
+<td data-label=TIREA>4,92%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>$ 5.021.688</td>
+</tr>
+<tr>
+<td data-label=&nbsp;TITULOS>BONO DEL TESORO NACIONAL EN PESOS CERO CUPÓN CON AJUSTE POR CER VENCIMIENTO 30 DE JUNIO DE 2028 (TZX28 - reapertura)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>$ 1.611.642</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>$ 1.585.952</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 5.718.944</td>
+<td data-label=Precio&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;$&nbsp;1.000>$ 3.606,00</td>
+<td data-label=TIREA>12,41%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>$ 7.009.135</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em></p>
+<p><strong>c)    Instrumento licitado en pesos a tasa variable:</strong></p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th>TITULO</th>
+<th>VNO Ofertado (*)</th>
+<th>VNO Adjudicado (*)</th>
+<th>Valor Efectivo Adjudicado (*)</th>
+<th>Margen de corte s/ TAMAR</th>
+<th>TIREA</th>
+<th>VNO Total en Circulación (*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=&nbsp;TITULO>LETRA DEL TESORO NACIONAL EN PESOS A TASA TAMAR CON VENCIMIENTO 10 DE MAYO DE 2027 (M10Y7 - nueva)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>$ 6.913.037</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>$ 6.100.799</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 6.100.799</td>
+<td data-label=Margen&nbsp;de&nbsp;corte&nbsp;s/&nbsp;TAMAR>4,00%</td>
+<td data-label=TIREA>31,43%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>$ 6.100.799,11</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em></p>
+<p><strong>d)    Instrumento licitado en moneda dual TAMAR / DL:</strong></p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th>TITULO</th>
+<th>VNO Ofertado (*)</th>
+<th>VNO Adjudicado (*)</th>
+<th>Valor Efectivo Adjudicado (*)(**)</th>
+<th>Precio de corte por cada VNO USD 1.000</th>
+<th>TIREA (PATA DL)</th>
+<th>VNO Total en Circulación (*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=&nbsp;TITULO>BONO DEL TESORO NACIONAL EN MONEDA DUAL TAMAR / DÓLAR LINKED CON VENCIMIENTO 31 DE ENERO DE 2028 (TMVE8 – reapertura)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>USD 1.307</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>USD 1.047</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)(**)>$ 1.546.715</td>
+<td data-label=Precio&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;USD&nbsp;1.000>USD 918,00</td>
+<td data-label=TIREA&nbsp;(PATA&nbsp;DL)>7,61%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>USD 5.241</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em><br />
+<em>(**) Montos expresados en millones de Pesos al Tipo de Cambio de Referencia del día 25 de noviembre de 2026 de la Comunicación “A” 3.500 publicado por el BCRA (Pesos / USD 1.608,6204).</em></p>
+<p><strong>e)    Instrumentos licitados Dólar Linked:</strong></p>
+<table class="table table-responsive-poncho">
+<thead>
+<tr>
+<th>TITULOS</th>
+<th>VNO Ofertado (*)</th>
+<th>VNO Adjudicado (*)</th>
+<th>Valor Efectivo Adjudicado (*)</th>
+<th>Precio de corte por cada VNO USD 1.000</th>
+<th>TIREA</th>
+<th>VNO Total en Circulación (*)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label=&nbsp;TITULOS>LETRA DEL TESORO NACIONAL VINCULADA AL DÓLAR ESTADOUNIDENSE CERO CUPÓN CON VENCIMIENTO 12 DE MARZO DE 2027 (D12M7 - nueva)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>USD 394</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>USD 317</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 502.760</td>
+<td data-label=Precio&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;USD&nbsp;1.000>USD 985,15</td>
+<td data-label=TIREA>5,42%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>USD 317</td>
+</tr>
+<tr>
+<td data-label=&nbsp;TITULOS>LETRA DEL TESORO NACIONAL VINCULADA AL DÓLAR ESTADOUNIDENSE CERO CUPÓN CON VENCIMIENTO 10 DE MAYO DE 2027 (D10Y7 - reapertura)</td>
+<td data-label=VNO&nbsp;Ofertado&nbsp;(*)>USD 684</td>
+<td data-label=VNO&nbsp;Adjudicado&nbsp;(*)>USD 636</td>
+<td data-label=Valor&nbsp;Efectivo&nbsp;Adjudicado&nbsp;(*)>$ 998.818</td>
+<td data-label=Precio&nbsp;de&nbsp;corte&nbsp;por&nbsp;cada&nbsp;VNO&nbsp;USD&nbsp;1.000>USD 976,66</td>
+<td data-label=TIREA>5,46%</td>
+<td data-label=VNO&nbsp;Total&nbsp;en&nbsp;Circulación&nbsp;(*)&nbsp;>USD 1.239</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*) Montos expresados en millones.</em><br />
+<em>(**) Montos expresados en millones de Pesos al Tipo de Cambio de Referencia del día 25 de noviembre de 2026 de la Comunicación “A” 3.500 publicado por el BCRA (Pesos / USD 1.608,6204).</em></p>
+</div>
+  </div>
+
+  
+  </div>
+<div class="panel-separator"></div><div class="panel-pane pane-campo"  >
+  
+  
+  <div class="pane-content">
+    <div class="downloads">
+  <hr>
+  <h4></body></html>

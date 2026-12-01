@@ -693,6 +693,69 @@ def placements_tables(placements: list[dict]) -> dict:
     return by_year
 
 
+# ---------- auction results (announcements; pipeline/sources/auctions.py) ----------
+
+AUCTIONS_FILE = Path(__file__).resolve().parents[2] / "data" / "tables" / "finanzas" / "auctions.json"
+
+
+def auction_summary(a: dict) -> dict:
+    """Per auction: amounts, acceptance, composition by kind, weighted maturity and the
+    average fixed-rate yield. Amounts in millions of pesos (dollar instruments at the
+    reference rate the announcement uses)."""
+    day = dt.date.fromisoformat(a["date"])
+    rows = [r for r in a["rows"] if r.get("ve_ars")]
+    by_kind: dict[str, float] = {}
+    for r in rows:
+        by_kind[r["kind"]] = by_kind.get(r["kind"], 0.0) + r["ve_ars"]
+    tot = sum(by_kind.values())
+    mats = [((dt.date.fromisoformat(r["maturity"]) - day).days, r["ve_ars"]) for r in rows if r.get("maturity")]
+    wm = sum(d * w for d, w in mats) / sum(w for _, w in mats) if mats else None
+    long = sum(w for d, w in mats if d > 365) / sum(w for _, w in mats) * 100 if mats else None
+    fx = [(r["tirea"], r["ve_ars"]) for r in rows if r["kind"] == "fixed" and r.get("tirea") is not None]
+    usd_off = (a.get("usd") or {}).get("offered_ve")
+    usd_aw = (a.get("usd") or {}).get("awarded_ve")
+    return {
+        "date": a["date"], "awarded": round(tot, 1),
+        # Acceptance: the peso-and-linked auction's own totals (a hard-dollar BONAR auction the same
+        # day is announced apart).
+        "accepted": round(a["awarded_ve"] / a["offered_ve"] * 100, 1) if a.get("offered_ve") else None,
+        "offered": a.get("offered_ve"), "offers": a.get("n_offers"),
+        "by_kind": {k: round(v, 1) for k, v in by_kind.items()},
+        "days": round(wm) if wm is not None else None, "over_1y": round(long, 1) if long is not None else None,
+        "fixed_tirea": round(sum(t * w for t, w in fx) / sum(w for _, w in fx), 2) if fx else None,
+        "usd_offered": usd_off, "usd_awarded": usd_aw, "fx": a.get("fx"), "url": a.get("url"),
+        "rows": [{k: r.get(k) for k in ("code", "name", "kind", "status", "maturity", "currency", "vn_offered", "vn", "ve_ars",
+                                         "price", "tem", "margin", "tirea")} | {"days": (dt.date.fromisoformat(r["maturity"]) - day).days if r.get("maturity") else None}
+                 for r in a["rows"]],
+    }
+
+
+def prelim_placements(auction: dict) -> list[dict]:
+    """An auction's results in the placements table's shape, until the yearly file has them."""
+    day = dt.date.fromisoformat(auction["date"])
+    out = []
+    for r in auction["rows"]:
+        usd = r.get("currency") == "USD"
+        ve = r.get("ve_ars")
+        if usd and ve is not None and auction.get("fx"):
+            ve = ve / auction["fx"]
+        mat = dt.date.fromisoformat(r["maturity"]) if r.get("maturity") else None
+        terms = (f"TEM {str(r['tem']).replace('.', ',')}%" if r.get("tem") is not None else
+                 f"TAMAR + {str(r['margin']).replace('.', ',')}%" if r.get("margin") is not None else "")
+        # A short name in the yearly file's style (LECAP/$/16-02-2027), with the ticker; the full name on hover.
+        pn = r["name"].upper()
+        fam = ("LECAP" if pn.startswith("LETRA") else "BONCAP") if r["kind"] == "fixed" else {
+            "cer": "BONCER", "floating": "TAMAR", "dual": "DUAL", "dlinked": "LELINK" if pn.startswith("LETRA") else "BONTE DL", "usd": "BONAR"}.get(r["kind"], "")
+        cur = "U$D" if r.get("currency") == "USD" else "$"
+        short = f"{fam}/{cur}/{mat.strftime('%d-%m-%Y')}" if mat else r["name"]
+        out.append({"name": f"{r['code']} ({short})" if r.get("code") else short, "kind": r["kind"], "sheet": None,
+                    "issue": None, "maturity": mat.isoformat() if mat else None, "coupon": (terms + " · " if terms else "") + r["name"], "currency": r.get("currency", "ARS"),
+                    "vn": r.get("vn"), "ve": ve, "price": r.get("price"), "life": round((mat - day).days / 365, 3) if mat else None,
+                    "tem": r.get("tem"), "tea": r.get("tirea") if r["kind"] in ("fixed", "floating") else None,
+                    "real": r.get("tirea") if r["kind"] == "cer" else None, "prelim": True})
+    return out
+
+
 # ---------- fetch ----------
 
 def collect() -> dict:
@@ -739,6 +802,11 @@ def collect() -> dict:
         parsed["series"].update(placement_series(pl))
     except Exception as exc:
         parsed["errors"]["placements"] = f"placements: {exc}"
+    try:
+        from . import auctions as AU
+        parsed["auctions"] = AU.collect(_get, AU.load(AUCTIONS_FILE))
+    except Exception as exc:
+        parsed["errors"]["auctions"] = f"auction results: {exc}"
     try:
         parsed["series"].update(collect_holders())
     except Exception as exc:
@@ -816,11 +884,22 @@ def write_tables(directory) -> list[str]:
         t = schedule_table(LAST["quarterly"], LAST.get("monthly"))
         t["source_file"] = LAST.get("quarterly_url")
         put("schedule.json", t)
+    auctions = LAST.get("auctions") or []
+    if auctions:
+        put("auctions.json", {"auctions": auctions, "summary": [auction_summary(a) for a in auctions], "kinds": dict(KINDS)})
     if LAST.get("placements"):
         years = placements_tables(LAST["placements"])
+        file_last = max(dd for ds in years.values() for dd in ds)
+        # Auctions after the file's last settlement date: preliminary rows from the announcements,
+        # keyed by the auction date, until Finanzas posts the next file.
+        prelim = []
+        for a in auctions:
+            if a["date"] > file_last and a.get("rows"):
+                years.setdefault(a["date"][:4], {})[a["date"]] = prelim_placements(a)
+                prelim.append(a["date"])
         for y, dates in years.items():
             put(f"placements/{y}.json", {"year": y, "auctions": dates})
         alld = sorted(dd for ds in years.values() for dd in ds)
-        put("placements/index.json", {"latest": alld[-1], "years": {y: sorted(ds) for y, ds in years.items()},
-                                      "kinds": dict(KINDS)})
+        put("placements/index.json", {"latest": alld[-1], "file_latest": file_last, "prelim": prelim,
+                                      "years": {y: sorted(ds) for y, ds in years.items()}, "kinds": dict(KINDS)})
     return written

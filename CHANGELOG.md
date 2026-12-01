@@ -12,6 +12,15 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- Treasury Auctions and Placements: an "Auction by auction" view, the new default. From the
+  Finance Secretariat's results announcement of each cash auction (new parser
+  `pipeline/sources/auctions.py`; history kept in `data/tables/finanzas/auctions.json`, from
+  April 2026): the last twelve auctions by type of instrument, the yields by maturity against
+  the previous auction (fixed rate, CER, TAMAR, dollar-linked), the weighted maturity, the share
+  of offers accepted, and tiles for the auction chosen. The announcements also fill the
+  placements table, marked preliminary and dated by auction, until Finanzas posts the next
+  yearly file (November was missing: the file runs to October 30). Methodology section
+  `#treasury-auctions`.
 - Long Run page: GDP per capita since 1820, Argentina and the world, from the Maddison Project
   Database (releases 2023, 2020, 2018 and 2013, the latest by default; a second release can be
   drawn for comparison). Views: level (log scale), world percentile (share of countries or of

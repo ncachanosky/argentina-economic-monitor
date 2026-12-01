@@ -6321,10 +6321,11 @@ indicators:
     title: Treasury Auctions and Placements
     short_title: Auction results
     description: >-
-      Every bond and letter placed on each settlement date: instrument, type,
-      amounts, issue price and the yield implied by the price (nominal for
-      fixed-rate letters and bonds, real for CER-linked ones). Since January
-      2021.
+      Auction by auction: what the Treasury placed and in which instruments,
+      the yields by maturity against the previous auction, the weighted
+      maturity and the share of offers accepted. And every bond and letter
+      placed on each settlement date since January 2021, with its price and
+      implied yield.
     source: table
     source_label: Secretaría de Finanzas (colocaciones de deuda)
     frequency: D
@@ -6335,6 +6336,7 @@ indicators:
       file: placements/index.json
       status_id: "fin:col|fixed"
       source_url: https://www.argentina.gob.ar/economia/finanzas/deudapublica/colocacionesdedeuda
+    method_links: [{anchor: treasury-auctions, label: "About this chart"}]
     note: >-
       One settlement date usually is one auction (with its second round a
       day later). The file lists what was placed, not what was offered or
