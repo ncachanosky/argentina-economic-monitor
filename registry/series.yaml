@@ -2493,6 +2493,7 @@ indicators:
     kind: contributions
     measure: flow
     title: "BCRA Balance Sheet: Assets"
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: BCRA assets
     description: >-
       What backs the central bank's liabilities, as a share of the total:
@@ -2540,6 +2541,7 @@ indicators:
     kind: contributions
     measure: flow
     title: "BCRA Balance Sheet: Liabilities"
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: BCRA liabilities
     description: >-
       What the central bank owes, as a share of the total: base money, its own
@@ -2652,6 +2654,7 @@ indicators:
     measure: rate
     emphasis: total
     title: Banks' Exposure to the Public Sector
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Public-sector exposure
     switch: {group: bank_exposure, label: "Whole system"}
     description: >-
@@ -2699,6 +2702,7 @@ indicators:
     overlay: true
     measure: rate
     title: Public-Sector Exposure by Bank Group
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Exposure by group
     switch: {group: bank_exposure, label: "By bank group"}
     description: >-
@@ -2748,6 +2752,7 @@ indicators:
     kind: contributions
     measure: flow
     title: "Who Holds the Banks' Claims on the Treasury and Provinces"
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: "Holders: Treasury"
     description: >-
       Each bank's share of the financial system's government securities and loans to the non-financial public sector (national, provincial and municipal). Monthly, since June 1996.
@@ -2791,6 +2796,7 @@ indicators:
     kind: contributions
     measure: flow
     title: "Who Holds the Banks' Claims on the BCRA"
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: "Holders: BCRA"
     description: >-
       Each bank's share of the financial system's holdings of BCRA notes (LEBAC, LELIQ, NOTALIQ and others) and repos with the BCRA. Monthly, since June 1996.
@@ -2834,6 +2840,7 @@ indicators:
     overlay: true
     measure: rate
     title: Exposure to the State Relative to Capital
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Exposure / capital
     description: >-
       Banks' claims on the Treasury, the rest of the public sector and the
@@ -2890,6 +2897,7 @@ indicators:
     kind: contributions
     measure: flow
     title: "Bank Liquidity: What Backs Deposits"
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Liquidity
     description: >-
       Banks' liquid assets as a share of their deposits, by type: cash and
@@ -2945,6 +2953,7 @@ indicators:
     overlay: true
     measure: rate
     title: Where Dollar Deposits Go
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Dollar deposits
     description: >-
       Banks' dollars held as cash or at the BCRA, and dollar loans, as a
@@ -2982,6 +2991,7 @@ indicators:
     overlay: true
     measure: rate
     title: Non-Performing Loans
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Non-performing loans
     headline: {variant: total, transform: level, label: "Non-performing loans", sub: "% of loans to the private sector", good: none}
     description: >-
@@ -3013,6 +3023,7 @@ indicators:
     overlay: true
     measure: rate
     title: Bank Capital
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Capital
     headline: {variant: system, transform: level, label: "Capital", sub: "% of risk-weighted assets", good: none}
     description: >-
@@ -3149,6 +3160,7 @@ indicators:
     overlay: true
     measure: rate
     title: Concentration of the Financial System
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Concentration
     switch: {group: bank_conc, label: "Ten largest"}
     description: >-
@@ -3180,6 +3192,7 @@ indicators:
     kind: variants
     overlay: true
     title: Concentration Index and Number of Institutions
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: HHI
     switch: {group: bank_conc, label: "HHI and number of institutions"}
     description: >-
@@ -3315,6 +3328,7 @@ indicators:
     kind: contributions
     measure: flow
     title: What Banks Lend For
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Credit by type
     description: >-
       Financing to the private sector by type, as a share of the total, in
@@ -3373,6 +3387,7 @@ indicators:
     overlay: true
     measure: rate
     title: Inflation-Indexed (UVA) Lending
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: UVA lending
     description: >-
       Loans in UVA (units indexed to the CPI) as a share of financing to the
@@ -5615,6 +5630,7 @@ indicators:
     kind: contributions
     measure: flow
     title: Gross Debt by Currency
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     stats: {sum_groups: true, kind: level, label: "Total debt"}
     short_title: Debt by currency
     description: >-
@@ -5732,6 +5748,7 @@ indicators:
     kind: contributions
     measure: flow
     title: Gross Debt as a Share of GDP
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Debt / GDP
     switch: {group: debt_gdp, label: "Ratio"}
     description: >-
@@ -5909,6 +5926,7 @@ indicators:
     measure: flow
     plain_level: true
     title: Treasury Deposits at the BCRA
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     stats: {kind: level}
     short_title: Treasury deposits
     description: >-
@@ -7666,6 +7684,7 @@ indicators:
     overlay: true
     measure: rate
     title: Central Bank Financing of the Government
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Government financing
     switch: {group: bcra_gov, label: "Share of assets"}
     emphasis: total                       # drawn as a thick dark line
@@ -7703,6 +7722,7 @@ indicators:
     kind: variants
     overlay: true
     title: Is the Central Bank Lending More or Less to the Government?
+    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Government financing, real
     switch: {group: bcra_gov, label: "In real pesos"}
     emphasis: total
