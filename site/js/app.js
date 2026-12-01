@@ -5395,6 +5395,7 @@
     let manifest;
     try {
       manifest = await getJSON(DATA + "manifest.json");
+      for (const m of manifest.indicators) IND_META.set(m.id, { frequency: m.frequency, units: m.units });
     } catch (e) {
       topicsEl.replaceChildren(h("div", { class: "error-box" }, "Data could not be loaded. Please try again later."));
       console.error(e);
@@ -5726,12 +5727,62 @@
     });
   }
 
+  // Frequency and units by card id (from the manifest), for the code snippets.
+  const IND_META = new Map();
+  // "Code": lines that load the card's "All data" file in Python (pandas) or Stata.
+  function codeSnippets(id, href) {
+    const url = new URL(href, location.href).href;
+    const meta = IND_META.get(id) || {}, f = meta.frequency || "M";
+    const json = /\.json$/.test(url);
+    if (json) return {
+      python: `import json, urllib.request\n\nurl = "${url}"\nwith urllib.request.urlopen(url) as r:\n    data = json.load(r)\nprint(data.keys())`,
+      stata: `* This chart's data come as JSON; read them in Python (above) and save a CSV,\n* or open them in a browser: ${url}`,
+    };
+    const tsfmt = { M: ["mofd", "%tm"], Q: ["qofd", "%tq"], S: ["hofd", "%th"], Y: ["yofd", "%ty"], D: ["", "%td"] }[f] || ["mofd", "%tm"];
+    const per = { M: "monthly", Q: "quarterly", S: "half-yearly", Y: "yearly", D: "daily" }[f] || "";
+    const pyFreq = { M: "MS", Q: "QS", Y: "YS" }[f];
+    return {
+      python: `import pandas as pd\n\n# ${per} data${meta.units ? `; units: ${meta.units}` : ""}\nurl = "${url}"\ndf = pd.read_csv(url, parse_dates=["date"], index_col="date")${pyFreq ? `\ndf = df.asfreq("${pyFreq}")` : ""}\nprint(df.tail())`,
+      stata: `* ${per} data${meta.units ? `; units: ${meta.units}` : ""}\nimport delimited "${url}", varnames(1) clear\ngen t = ${tsfmt[0] ? `${tsfmt[0]}(date(date, "YMD"))` : `date(date, "YMD")`}\nformat t ${tsfmt[1]}\ndrop date\norder t\ntsset t${f === "D" ? ", daily" : ""}\n* Variable names come from the column headers; see -describe-.`,
+    };
+  }
+  function codeDialog(card, id, href) {
+    const C = codeSnippets(id, href);
+    const ta = h("textarea", { class: "embed-code", readonly: true, rows: 9, wrap: "off", "aria-label": "Code", spellcheck: "false" });
+    let lang = "python";
+    const status = h("span", { class: "embed-status", role: "status" });
+    const seg = segmented([["python", "Python"], ["stata", "Stata"]], lang, (k) => { lang = k; seg.update(k); ta.value = C[k]; status.textContent = ""; }, "Language");
+    ta.value = C[lang];
+    const close = () => dlg.remove();
+    const dlg = h("div", { class: "embed-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Load this chart's data" },
+      h("div", { class: "embed-box" },
+        h("h4", {}, "Load this chart's data"),
+        h("p", {}, "Code that reads the chart's \"All data\" file straight from the Monitor: every series of the card, as published, refreshed with each update."),
+        seg, ta,
+        h("div", { class: "embed-actions" },
+          h("button", { class: "btn btn-primary", type: "button", onclick: async () => {
+            try { await navigator.clipboard.writeText(ta.value); status.textContent = "Copied."; } catch (e) { ta.select(); status.textContent = "Press Ctrl+C to copy."; } } }, "Copy code"),
+          status,
+          h("button", { class: "btn", type: "button", onclick: close }, "Close"))));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+    document.body.append(dlg);
+    ta.focus();
+  }
+
   // Each card gets an "Embed" button: an iframe of /embed/?id=<card> to paste into another site.
   function addEmbedButtons(container, topic) {
     container.querySelectorAll(".card").forEach((card) => {
       const id = card.id.replace(/^ind-/, "");
       if (!id) return;
       card.querySelectorAll(".card-foot .actions").forEach((actions) => actions.append(
+        ...(() => {
+          // The card's own "All data" file (a CSV, or JSON for a few cards).
+          const all = actions.querySelector('a.btn[href$=".csv"], a.btn[href$=".json"]');
+          if (!all) return [];
+          const href = all.getAttribute("href").replace(/\.es\.csv$/, ".csv");   // English headers: stable variable names
+          return [h("button", { class: "btn", type: "button", title: "Code to load this chart's data in Python or Stata", onclick: () => codeDialog(card, id, href) }, "Code")];
+        })(),
         h("button", { class: "btn", type: "button", title: "Copy a link to this chart (with a preview for social media)", onclick: (e) => shareCard(card, id, e.currentTarget) }, "Share"),
         h("button", { class: "btn", type: "button", title: "Embed this chart in another page", onclick: () => embedDialog(card, id) }, "Embed"),
         h("button", { class: "btn", type: "button", title: "Copy a citation for this chart", onclick: (e) => citeCard(card, id, e.currentTarget) }, "Cite")));

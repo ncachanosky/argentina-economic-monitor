@@ -711,7 +711,7 @@ def export(out: Path) -> None:
         manifest_inds.append({
             "id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title,
             "short_title": ind.short_title, "status": worst, "last_obs": payload["last_obs"],
-            "headline": bool(ind.headline),
+            "headline": bool(ind.headline), "frequency": ind.frequency, "units": ind.units,
             **({"also_on": ind.display["also_on"]} if ind.display and ind.display.get("also_on") else {}),
         })
 

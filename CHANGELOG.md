@@ -81,6 +81,10 @@ section becomes its notes.
   groups and classes in INDEC's regional breakdown, `serie_ipc_aperturas.csv`) whose monthly
   inflation is above their own previous-twelve-month average, above 2%, or above zero, monthly
   since 2017. New source adapter `ipc_diffusion`. Methodology section `#inflation-diffusion`.
+- "Code" button on every card with an "All data" file: Python (pandas) and Stata lines that
+  load the file straight from the site, with the date parsed and, in Stata, set as a monthly,
+  quarterly, yearly or daily time variable (`tsset`). Spanish pages load the English file, so
+  variable names stay the same. The manifest now lists each card's frequency and units.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,

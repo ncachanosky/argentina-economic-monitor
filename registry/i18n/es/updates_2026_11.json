@@ -535,5 +535,14 @@
  "% of items": "% de los rubros",
  "Speeding up": "Acelerándose",
  "Above 2% a month": "Más de 2% mensual",
- "Rising": "En alza"
+ "Rising": "En alza",
+ "Code": "Código",
+ "Code to load this chart's data in Python or Stata": "Código para cargar los datos de este gráfico en Python o Stata",
+ "Load this chart's data": "Cargar los datos de este gráfico",
+ "Code that reads the chart's \"All data\" file straight from the Monitor: every series of the card, as published, refreshed with each update.": "Código que lee el archivo \"Todos los datos\" del gráfico directamente del Monitor: todas las series de la tarjeta, tal como se publican, renovadas en cada actualización.",
+ "Language": "Lenguaje",
+ "Copy code": "Copiar código",
+ "Close": "Cerrar",
+ "Copied.": "Copiado.",
+ "Press Ctrl+C to copy.": "Presioná Ctrl+C para copiar."
 }
