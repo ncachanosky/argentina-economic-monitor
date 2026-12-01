@@ -6924,6 +6924,11 @@ indicators:
       honesty:    {label: "Honesty",                          id: 370.3_HONESTIDADDAD_0_0_10_58}
       capacity:   {label: "Capacity to solve problems",       id: 370.3_CAPACIDADDAD_0_0_9_83}
     default: {variant: general, transform: level, range: Max, rebase: false}
+    radar:
+      axes: [evaluation, interest, efficiency, honesty, capacity]
+      max: 5
+      labels: {interest: "General interest", capacity: "Capacity"}
+      note: "The five dimensions, 0 to 5; the general index is their average. Farther out is more confidence."
 
   - id: inst_icc
     topic: institutions
@@ -7111,6 +7116,11 @@ indicators:
       a4: {label: "Area 4: Freedom to trade internationally", id: "efw:ARG:a4"}
       a5: {label: "Area 5: Regulation", id: "efw:ARG:a5"}
     default: {variant: summary, transform: level, range: Max}
+    radar:
+      axes: [a1, a2, a3, a4, a5]
+      max: 10
+      labels: {a1: "Size of government", a2: "Legal system and property rights", a3: "Sound money", a4: "Freedom to trade", a5: "Regulation"}
+      note: "The five areas, 0 to 10; the summary rating is their average. Farther out is freer."
 
   - id: inst_efw_a1
     topic: institutions
@@ -7443,6 +7453,12 @@ indicators:
       rol: {label: "Rule of law", id: "vdem:rol:ARG"}
       corruption: {label: "Political corruption", id: "vdem:corruption:ARG"}
     default: {variant: libdem, transform: level, range: Since 1946}
+    radar:
+      axes: [libdem, electdem, judicial, legislative, rol, corruption]
+      max: 1
+      invert: [corruption]
+      labels: {judicial: "Judicial constraints", legislative: "Legislative constraints"}
+      note: "The six indices, 0 to 1. Political corruption is drawn as 1 minus the index, so that farther out is better on every axis. Years without a legislature (no legislative constraints) cannot be drawn."
 
   - id: inst_vdem_libdem
     topic: institutions

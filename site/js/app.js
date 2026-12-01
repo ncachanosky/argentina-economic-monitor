@@ -927,6 +927,71 @@
     const card = cardFrame(ind, !!wide);
     const Y = ind.yearly;
     const ySeg = Y ? segmented([["monthly", ind.frequency === "D" ? "Daily" : ind.frequency === "Q" ? "Quarterly" : "Monthly"], ["yearly", "Yearly"]], "monthly", (k) => { state.yearly = k === "yearly"; ySeg.update(k); draw(); }, "Frequency") : null;
+    // Radar view (registry `radar`): the components of an index on one web, for one date against
+    // another, instead of a line per component over time.
+    const RD = ind.radar && ind.radar.axes ? ind.radar : null;
+    state.radar = false;
+    const rdSeg = RD ? segmented([["lines", "Lines"], ["radar", "Radar"]], "lines", (k) => { state.radar = k === "radar"; rdSeg.update(k); draw(); }, "Chart") : null;
+    const rdOk = RD ? ind.dates.map((d, i) => i).filter((i) => RD.axes.every((k) => ind.variants[k] && ind.variants[k].values[i] !== null && ind.variants[k].values[i] !== undefined)) : [];
+    const rdLab = (i) => fmtPeriod(ind.dates[i], ind.frequency);
+    const rdOpts = rdOk.slice().reverse().map((i) => [String(i), rdLab(i)]);
+    // Default comparison: the last date of the previous presidency (or ten years earlier without terms).
+    const rdDefaultCmp = () => {
+      const L = rdOk[rdOk.length - 1], cur = termOf(ind.dates[L], ind.frequency, handoverOf(ind));
+      if (cur) { const j = rdOk.filter((i) => { const p = termOf(ind.dates[i], ind.frequency, handoverOf(ind)); return p && p.id !== cur.id; }).pop(); if (j !== undefined) return j; }
+      const back = ind.frequency === "Y" ? 10 : ind.frequency === "Q" ? 40 : 120;
+      return rdOk[Math.max(0, rdOk.length - 1 - back)];
+    };
+    if (RD && rdOk.length) { state.rdA = rdOk[rdOk.length - 1]; state.rdB = rdDefaultCmp(); }
+    const rdSelect = (key, label, none) => {
+      const sel = h("select", { "aria-label": label, onchange: () => { state[key] = sel.value === "" ? null : +sel.value; draw(); } },
+        ...(none ? [h("option", { value: "" }, "None")] : []), ...rdOpts.map(([v, l]) => h("option", { value: v }, l)));
+      return sel;
+    };
+    const rdSelA = RD ? rdSelect("rdA", "Date shown") : null, rdSelB = RD ? rdSelect("rdB", "Compared with", true) : null;
+    const rdWrap = RD ? h("div", { class: "controls rd-controls", hidden: true },
+      h("label", { class: "base-pick" }, h("span", { class: "no-tr" }, LANG === "es" ? "Mostrar " : "Show "), rdSelA), h("label", { class: "base-pick" }, h("span", { class: "no-tr" }, LANG === "es" ? "frente a " : "against "), rdSelB)) : null;
+    const rdVal = (k, i) => { const v = ind.variants[k].values[i]; return (RD.invert || []).includes(k) ? (RD.max || 1) - v : v; };
+    const rdAxis = (k) => tr((RD.labels || {})[k] || ind.variants[k].label) + ((RD.invert || []).includes(k) ? (LANG === "es" ? " (invertido)" : " (inverted)") : "");
+    function radarTraces(light) {
+      const theta = RD.axes.map(rdAxis), close = (a) => [...a, a[0]];
+      const one = (i, main) => {
+        const r = RD.axes.map((k) => rdVal(k, i)), c = main ? (light ? "#B87333" : cssVar("--accent")) : (light ? "#5A6872" : cssVar("--ink-2"));
+        return { type: "scatterpolar", r: close(r), theta: close(theta), name: rdLab(i), mode: "lines+markers",
+          line: { color: c, width: main ? 2.6 : 1.8, dash: main ? "solid" : "dash" }, marker: { size: main ? 6 : 5, color: c },
+          fill: main ? "toself" : "none", fillcolor: main ? alpha(light ? "#B87333" : cssVar("--accent"), 0.15) : undefined,
+          hovertemplate: `%{theta}: <b>%{r:.2f}</b><extra>${rdLab(i)}</extra>` };
+      };
+      return [...(state.rdB !== null && state.rdB !== undefined && state.rdB !== state.rdA ? [one(state.rdB, false)] : []), one(state.rdA, true)];
+    }
+    function radarLayout(light) {
+      const ink = light ? "#36454F" : cssVar("--ink"), grid = light ? "#E3E1DA" : cssVar("--grid"), ink2 = light ? "#5A6872" : cssVar("--ink-2");
+      return { polar: { bgcolor: "rgba(0,0,0,0)", radialaxis: { range: [0, RD.max || 1], gridcolor: grid, linecolor: grid, tickfont: { size: 10, color: ink2 }, angle: 90, tickangle: 90 },
+          angularaxis: { gridcolor: grid, linecolor: grid, tickfont: { size: 12, color: ink }, direction: "clockwise", rotation: 90 } },
+        showlegend: true, legend: { orientation: "h", x: 0, xanchor: "left", y: 1.1, font: { color: ink } },
+        margin: { l: 90, r: 90, t: 30, b: 40 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+        font: { family: cssVar("--font-ui"), color: ink }, height: 460 };
+    }
+    function radarItems() {
+      if (state.rdB === null || state.rdB === undefined || state.rdB === state.rdA) return [{ big: rdLab(state.rdA), small: L_("the date shown", "la fecha que se muestra") }];
+      // Changes that round to zero at the display precision count as unchanged.
+      const eps = (RD.max || 1) > 1 ? 0.05 : 0.005;
+      const d = RD.axes.map((k) => ({ k, d: rdVal(k, state.rdA) - rdVal(k, state.rdB) })).sort((a, b) => b.d - a.d);
+      const f = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${fx(Math.abs(x), (RD.max || 1) > 1 ? 1 : 2)}`;
+      const span = `${rdLab(state.rdB)}–${rdLab(state.rdA)}`;
+      const up = d.filter((x) => x.d >= eps), dn = d.filter((x) => x.d <= -eps).reverse();
+      return [
+        ...(up.length ? [{ big: f(up[0].d), small: `${rdAxis(up[0].k)}, ${L_("the largest gain", "la mayor mejora")} (${span})` }] : []),
+        ...(dn.length ? [{ big: f(dn[0].d), small: `${rdAxis(dn[0].k)}, ${L_("the largest loss", "la mayor caída")}` }] : []),
+        { big: `${up.length} ${L_("up", "arriba")}, ${dn.length} ${L_("down", "abajo")}`, small: L_(`of ${d.length} components${d.length - up.length - dn.length ? ` (${d.length - up.length - dn.length} unchanged)` : ""}`, `de ${d.length} componentes${d.length - up.length - dn.length ? ` (${d.length - up.length - dn.length} sin cambios)` : ""}`) },
+      ];
+    }
+    function drawRadar() {
+      rdSelA.value = String(state.rdA); rdSelB.value = state.rdB === null || state.rdB === undefined ? "" : String(state.rdB);
+      hint.textContent = tr(RD.note || "") || "";
+      statsEl.hidden = true;
+      Plotly.react(chartEl, radarTraces(false), radarLayout(false), PLOT_CONFIG);
+    }
     const chartEl = h("div", { class: "chart" + (wide ? " tall-ish" : ""), role: "img", "aria-label": `${ind.title} chart` });
     const hint = h("p", { class: "hint" });
     const statsEl = h("div", { class: "term-stats", hidden: true });
@@ -1705,7 +1770,13 @@
         hide(tSeg, true); hide(presBtn, true); hide(baseWrap, true); hide(vSeg, !!Y.variants);
         drawYearly(); statsLine(sumEl, []); return;
       }
-      for (const el of [tSeg, presBtn, baseWrap, vSeg]) if (el) el.style.display = "";
+      if (rdWrap) rdWrap.hidden = !state.radar;
+      if (state.radar) {
+        // Line controls do not apply to the web.
+        for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn]) if (el) el.style.display = "none";
+        drawRadar(); statsLine(sumEl, radarItems()); return;
+      }
+      for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn]) if (el) el.style.display = "";
 
       const { traces, shapes, annotations, main, t, x, y } = build();
       const ends = endLabels(traces, t, isLog());
@@ -1803,6 +1874,14 @@
       + (RR && state.rr !== "off" ? (LANG === "es" ? ` · sombreado: dos o más trimestres de caída (${RQ ? "PIB trimestral" : state.rr === "calendar" ? "trimestres calendario" : "trimestres móviles mensuales"})` : ` · shaded: two or more quarters of decline (${RQ ? "quarterly GDP" : state.rr === "calendar" ? "calendar quarters" : "monthly rolling quarters"})`) : "");
     const fileTag = () => `${ind.id}_${state.variant}_${state.transform}${baseMonth() ? "_base" + baseMonth().slice(0, 7) : ""}${state.byPres ? "_presidencies" : ""}`;
     const onPNG = () => {
+      if (state.radar) {
+        const lay = { ...radarLayout(true), paper_bgcolor: "#FFFFFF", width: 900, height: 620, margin: { l: 120, r: 120, t: 110, b: 60 },
+          legend: { orientation: "h", x: 0.02, xanchor: "left", y: 1.12, font: { color: "#36454F" } },
+          title: { text: `<b>${tr(ind.title)}</b><br><span style="font-size:12px">${radarTraces(true).map((q) => q.name).reverse().join(L_(" vs. ", " frente a "))} · ${tr(ind.units)}</span>`, x: 0.02, xanchor: "left", font: { size: 18, color: "#36454F" } },
+          annotations: [{ text: `${L_("Source", "Fuente")}: ${tr(ind.source_label || "")} · ${L_("Argentina Economic Monitor", "Monitor de la Economía Argentina")}`, xref: "paper", yref: "paper", x: 0, y: -0.09, showarrow: false, xanchor: "left", font: { size: 10, color: "#5A6872" } }] };
+        return Plotly.toImage({ data: radarTraces(true), layout: lay }, { format: "png", width: 900, height: 620, scale: 2 })
+          .then((url) => { const a = h("a", { href: url, download: `${ind.id}_radar_${ind.dates[state.rdA].slice(0, 7)}.png` }); document.body.append(a); a.click(); a.remove(); });
+      }
       if (state.yearly) {
         const yb = buildYearly();
         return exportPNG(ind, yb.traces, `${yb.traces.map((tr) => tr.name).join(" vs. ")} · yearly${yb.partial ? " · " + yearlyNote(Y.how, yb.partial) : ""}`, yb.t, `${ind.id}_yearly.png`, { shapes: yb.shapes, barmode: "group", xcategory: true });
@@ -1812,6 +1891,11 @@
       exportPNG(ind, traces, subtitle(main, t), t, `${fileTag()}.png`, { shapes, annotations: [...annotations, ...ends], tiles: state.transform === "share" ? [] : sumItems, ylog: isLog(), barmode: state.transform === "share" ? "stack" : "group", ...(SB ? { yaxis2: y2Axis(true) } : {}) });
     };
     const onCSV = () => {
+      if (state.radar) {
+        const cols = [state.rdA, ...(state.rdB !== null && state.rdB !== undefined && state.rdB !== state.rdA ? [state.rdB] : [])];
+        const rows = RD.axes.map((k) => [ind.variants[k].label, ...cols.map((i) => +ind.variants[k].values[i].toPrecision(8))]);
+        return downloadBlob(toCSV(["component", ...cols.map((i) => `${ind.dates[i]} — ${unitsOf(ind)}`)], rows), `${ind.id}_radar.csv`, "text/csv");
+      }
       if (state.yearly) {
         const yb = buildYearly();
         const rows = yb.labels.map((l) => [l, ...yb.traces.map((tr) => { const j = tr.x.indexOf(l); return j < 0 ? "" : +tr.y[j].toPrecision(8); })]);
@@ -1832,7 +1916,7 @@
     };
 
     appendAll(card, 
-      h("div", { class: "controls" }, ySeg, vSeg, tSeg, h("span", { class: "spacer" }), ind.view_start ? null : rSeg),
+      h("div", { class: "controls" }, ySeg, rdSeg, vSeg, tSeg, h("span", { class: "spacer" }), ind.view_start ? null : rSeg), rdWrap,
       // A short fixed window (view_start) has no use for rebasing or presidencies.
       ind.view_start ? (remBtn ? h("div", { class: "controls" }, remBtn) : null) : h("div", { class: "controls" }, realSeg, baseWrap, presBtn, epBtn, remBtn, termBtn, revBtn),
       rrWrap ? h("div", { class: "controls" }, rrWrap) : null, methWrap, lagWrap,

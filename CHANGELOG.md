@@ -85,6 +85,11 @@ section becomes its notes.
   load the file straight from the site, with the date parsed and, in Stata, set as a monthly,
   quarterly, yearly or daily time variable (`tsset`). Spanish pages load the English file, so
   variable names stay the same. The manifest now lists each card's frequency and units.
+- Radar view on Economic Freedom by area, V-Dem (six indices) and Confidence in Government
+  (five dimensions): a Lines/Radar switch draws the components on one web for a chosen date
+  against a comparison date, by default the last observation of the previous presidency, with
+  the largest gain and loss in the summary line; PNG and CSV export the web. Registry `radar`
+  (axes, scale, short labels, inverted axes). Methodology section `#radar`.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,
