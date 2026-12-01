@@ -1654,6 +1654,42 @@ indicators:
       regulated: {label: Regulated, id: 148.3_IREGULANAL_DICI_M_22}
       seasonal:  {label: Seasonal,  id: 148.3_IESTACINAL_DICI_M_25}
     default: {variant: headline, transform: level}
+
+  - id: cpi_surprise
+    topic: prices
+    wide: true
+    kind: variants
+    measure: rate
+    transforms: [level]
+    title: Inflation Surprises
+    short_title: Inflation surprises
+    description: >-
+      Monthly inflation minus what forecasters expected for the same month:
+      the median of the Central Bank's market expectations survey (REM),
+      taken in the last days of the month, before INDEC publishes. Above zero,
+      inflation came in higher than expected.
+    source: derived
+    source_label: INDEC, BCRA (REM); monitor's calculations
+    frequency: M
+    timing: flow
+    units: Percentage points
+    level_bars: true
+    no_presidency: true
+    default: {variant: headline, transform: level, range: 5Y}
+    note: >-
+      Inflation: the m/m change of the CPI index, at one decimal as INDEC
+      publishes it. Expectation: the REM median for the month in which the
+      survey is taken (the survey closes in the month's last days; INDEC
+      publishes that month's CPI around the middle of the next). Both at one
+      decimal, so a 0.1-point surprise can be rounding.
+    method_links: [{anchor: inflation-surprises, label: "About this chart"}]
+    derive:
+      method: formula
+      anchor: p
+      vars: {p: "@cpi:headline", c: "@cpi:core", e: "rem:cpi_m0", f: "rem:core_m0"}
+      variants:
+        headline:          {label: "Headline", expr: "r1((p / lag(p) - 1) * 100) - r1(e)"}
+        core:              {label: "Core", expr: "r1((c / lag(c) - 1) * 100) - r1(f)"}
   - id: cpi_categories
     topic: prices
     kind: panel

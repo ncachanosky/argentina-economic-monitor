@@ -66,6 +66,11 @@ section becomes its notes.
   the growth then and now, and whether both still fall (7 of 10 tested signals for each series;
   EMAE about a month ahead of GDP). Registry `revisions`; `pipeline/revisions.py`; methodology
   section `#real-time-signals`.
+- Inflation Surprises (Prices): monthly CPI inflation, headline and core, minus the REM median
+  for the same month, both at one decimal, as bars coloured by sign, since 2019. Summary: the
+  latest surprise, the last twelve months by sign, the average surprise (bias) and its average
+  size (accuracy). Registry `level_bars`; formula function `r1` (round to one decimal);
+  methodology section `#inflation-surprises`.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,

@@ -55,6 +55,8 @@
     const all = ind.measure === "rate" ? RATE_TRANSFORMS : INDEX_TRANSFORMS;
     const keys = ind.transforms && ind.transforms.length ? ind.transforms : ["level", "yoy", "mom"];
     const out = Object.fromEntries(keys.map((k) => [k, { ...all[k] }]));
+    // A rate measured in percentage points (inflation surprises): levels too, signed.
+    if ((ind._units_en || ind.units) === "Percentage points" && out.level) Object.assign(out.level, { suffix: " pp", signed: true });
     if (ind.frequency === "Q" && out.mom) {
       out.mom.label = out.mom.label.replace("m/m", "q/q");
       out.mom.short = out.mom.short.replace("Month-over-month", "Quarter-over-quarter");
@@ -1411,7 +1413,12 @@
           state._fcNote = `Dashed: expected in the BCRA's REM survey of ${fmtMonth(FC.survey)} (median; band: middle half of forecasters).`;
         });
       };
-      if (!colorPres()) {
+      if (ind.level_bars && state.transform === "level") {
+        // Bars on the level, coloured by sign (registry `level_bars`; e.g. inflation surprises).
+        traces.push({ type: "bar", x, y, name: main.v.label,
+          marker: { color: y.map((q) => (q > 0 ? cssVar("--accent") : cssVar("--ink-2"))) }, _lightColors: y.map((q) => (q > 0 ? "#B87333" : "#36454F")),
+          hovertemplate: `%{x|${DF}}: <b>%{y:+,.1f} pp</b><extra>${main.v.label}</extra>` });
+      } else if (!colorPres()) {
         const keys = overlayKeys();
         const start = viewStart(ind, state.range);
         const FAN = ind.fan || null;
@@ -4962,6 +4969,20 @@
     const cmp = o.compare && ok(L) ? (() => { let j = L; while (j >= 0 && (o.compare.y[j] === null || o.compare.y[j] === undefined)) j--; return j >= 0 && dates[L] && isoMs(dates[L]) - isoMs(dates[j]) < 10 * dayMs ? o.compare.y[j] : null; })() : null;
     const cmpTxt = cmp === null ? "" : `; ${o.compare.label} ${fmt(cmp)}${S.ratio && cmp ? ` (${nf(y[L] / cmp, 1)}×)` : ""}`;
     const items = [];
+    if (ind.level_bars) {
+      // Surprises (registry `level_bars`): the latest, and the last twelve months' count by sign,
+      // average and average size. At one decimal, as the series is built.
+      const sv = (v) => `${v > 0.04 ? "+" : v < -0.04 ? "−" : ""}${fx(Math.abs(v), Math.abs(v) < 0.1 && v !== 0 ? 2 : 1)} pp`;
+      items.push({ big: sv(y[L]), small: `${L_("in", "en")} ${per(dates[L])}` });
+      const w = []; for (let i = L; i >= 0 && w.length < 12; i--) if (ok(i)) w.push(y[i]);
+      if (w.length === 12) {
+        const up = w.filter((v) => v > 0.05).length, dn = w.filter((v) => v < -0.05).length;
+        items.push({ big: L_(`${up} above, ${dn} below`, `${up} arriba, ${dn} abajo`), small: L_(`last 12 months (${12 - up - dn} on the median)`, `últimos 12 meses (${12 - up - dn} en la mediana)`) });
+        const m = w.reduce((a, b) => a + b, 0) / 12, ma = w.reduce((a, b) => a + Math.abs(b), 0) / 12;
+        items.push({ big: sv(m), small: L_(`average over 12 months; average size ${fx(ma, 2)} pp`, `promedio de 12 meses; tamaño promedio ${fx(ma, 2)} pp`) });
+      }
+      return items;
+    }
     const latest = { big: fmt(y[L]), small: `${L_(freq === "D" ? "on" : "in", freq === "D" ? "el" : "en")} ${per(dates[L])}${cmpTxt}` };
     if (kind === "flow") {
       const ii = []; for (let i = s0; i <= L; i++) if (ok(i)) ii.push(i);
