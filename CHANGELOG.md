@@ -71,6 +71,12 @@ section becomes its notes.
   latest surprise, the last twelve months by sign, the average surprise (bias) and its average
   size (accuracy). Registry `level_bars`; formula function `r1` (round to one decimal);
   methodology section `#inflation-surprises`.
+- What Moved the Real Exchange Rate (Exchange Rate): the twelve-month log change of the
+  multilateral real exchange rate split exactly into the peso against the dollar, US minus
+  Argentine inflation (the BCRA's US bilateral index net of the nominal rate) and the other
+  partners against the US (multilateral net of the US bilateral), monthly since 2003, as stacked
+  bars with the total as a marker. Contributions cards accept `signed` with a custom `suffix`.
+  Methodology section `#fx-rer-sources`.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,

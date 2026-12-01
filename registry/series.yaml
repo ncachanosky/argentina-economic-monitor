@@ -6473,6 +6473,61 @@ indicators:
         cn:  {label: China,                        expr: "cn"}
         eu:  {label: Euro area,                    expr: "eu"}
 
+  - id: fx_rer_sources
+    topic: fx
+    wide: true
+    kind: contributions
+    measure: flow
+    title: What Moved the Real Exchange Rate
+    short_title: Real exchange rate, sources
+    description: >-
+      The twelve-month change in the multilateral real exchange rate split in
+      three: the peso against the dollar, inflation in the US minus inflation
+      in Argentina, and Argentina's other trading partners against the US
+      (their currencies against the dollar and their inflation against US
+      inflation). The bars add up to the change (the marker). Above zero, the
+      peso got weaker in real terms.
+    source: derived
+    source_label: BCRA (ITCRM and the official rate, Com. A 3500); monitor's calculations
+    frequency: M
+    timing: average
+    units: Log points (×100, close to % for small changes)
+    stats: false
+    note: >-
+      Log changes, so the three parts add up exactly: 100 × the change in the
+      natural log over twelve months, monthly averages of daily data. Peso
+      against the dollar: the official wholesale rate. Inflation gap: the
+      BCRA's bilateral real exchange rate with the US minus the nominal rate,
+      which leaves US minus Argentine CPI inflation (for the latest months,
+      not yet covered by the CPI, the BCRA uses the inflation its REM survey
+      expects). Other partners: the multilateral index minus the bilateral
+      one with the US. At the official rate; under exchange controls most
+      private transactions used a parallel rate (see the CCL version of the
+      real exchange rate).
+    method_links: [{anchor: fx-rer-sources, label: "About this chart"}]
+    contributions:
+      precomputed: true
+      total: total
+      total_label: Real exchange rate, change over 12 months
+      suffix: "log pts"
+      signed: true
+      groups:
+        - {key: nominal,  label: Peso against the dollar,     add: [nominal],  color: copper}
+        - {key: infl,     label: US minus Argentine inflation, add: [infl],     color: sky}
+        - {key: partners, label: Other partners against the US, add: [partners], color: sage}
+    default: {variant: total, transform: level, start: "2016-01"}
+    derive:
+      method: formula
+      anchor: m
+      vars: {m: "itcrm:m", us: "itcrm:us", e: "bcra:5"}
+      vars_how: {m: mean, us: mean, e: mean}
+      start: "2003-03"
+      variants:
+        total:    {label: Real exchange rate,            expr: "100 * (ln(m) - lag(ln(m), 12))"}
+        nominal:  {label: Peso against the dollar,       expr: "100 * (ln(e) - lag(ln(e), 12))"}
+        infl:     {label: US minus Argentine inflation,  expr: "100 * (ln(us) - lag(ln(us), 12) - ln(e) + lag(ln(e), 12))"}
+        partners: {label: Other partners against the US, expr: "100 * (ln(m) - lag(ln(m), 12) - ln(us) + lag(ln(us), 12))"}
+
   - id: fx_rer_calc
     topic: fx
     wide: true

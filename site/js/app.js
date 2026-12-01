@@ -4589,7 +4589,8 @@
     const fP = (iso) => fmtPeriod(iso, ind.frequency);
     // Shares (units "%") read as percent of the total; contributions as pp.
     // Units: "%" (shares), "pp" (contributions), or a custom suffix (e.g. "% GDP", " m").
-    const pp = C.suffix ? { suffix: C.suffix.startsWith("%") || C.suffix.startsWith(" ") ? C.suffix : " " + C.suffix, signed: false }
+    const csfx = C.suffix ? tr(C.suffix) : null;
+    const pp = csfx ? { suffix: csfx.startsWith("%") || csfx.startsWith(" ") ? csfx : " " + csfx, signed: !!C.signed }
       : C.units === "%" ? { suffix: "%", signed: false } : { suffix: " pp", signed: true };
     const sfx = pp.suffix;
     const pct = INDEX_TRANSFORMS.yoy;
