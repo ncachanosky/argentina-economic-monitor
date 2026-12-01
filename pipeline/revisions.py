@@ -22,27 +22,25 @@ import math
 import pandas as pd
 
 from . import store
-from .registry import ROOT
 
-MANUAL = ROOT / "data" / "manual"
-GDP_SA = "3.2_OGP_D_2004_T_17"
-EMAE_SA = "143.3_NO_PR_2004_A_31"
+# The archives the revision trackers read (pipeline/sources/revisions.py).
+from .sources.revisions import EMAE_CSV, EMAE_SA, GDP_CSV, GDP_SA
+
 # series id -> (file, value column)
-RECONSTRUCTED = {GDP_SA: ("gdp_vintages.csv", "gdp_sa", "period"), EMAE_SA: ("emae_trend_vintages.csv", "sa", "period")}
+RECONSTRUCTED = {GDP_SA: (GDP_CSV, "gdp_sa"), EMAE_SA: (EMAE_CSV, "sa")}
 
 
 def load_hist(sid: str) -> list[tuple[str, pd.Series]]:
     """Versions read from INDEC's earlier publications, labelled by release date."""
     if sid not in RECONSTRUCTED:
         return []
-    f, col, per = RECONSTRUCTED[sid]
-    p = MANUAL / f
+    p, col = RECONSTRUCTED[sid]
     if not p.exists():
         return []
-    df = pd.read_csv(p, parse_dates=[per])
+    df = pd.read_csv(p, parse_dates=["period"])
     out = []
     for rel, g in df.groupby("release", sort=True):
-        s = g.set_index(per)[col].dropna().sort_index()
+        s = g.set_index("period")[col].dropna().sort_index()
         s = s[~s.index.duplicated(keep="last")]
         out.append((str(rel)[:10], s))
     return out
