@@ -977,6 +977,65 @@
     // Two-quarter rule (registry `recession_rule`): shade spells of two or more consecutive quarters
     // of falling activity, on calendar quarters (as GDP is published) or on rolling three-month
     // averages (each month against the three before). A rule of thumb, not a dating committee.
+    // Earlier versions of the series (registry `revisions`; pipeline/revisions.py): faint lines, and
+    // how first prints were revised.
+    const RV = ind.revisions && ind.revisions.versions ? ind.revisions : null;
+    const RVK = RV ? ((ind.display_revisions || {}).variant || "sa") : null;
+    state.revisions = false;
+    const revBtn = RV ? h("button", { class: "btn toggle", type: "button", "aria-pressed": "false",
+      title: "Show earlier published versions of the seasonally adjusted series and the two-quarter rule in real time",
+      onclick: () => { state.revisions = !state.revisions; draw(); } }, "Revisions") : null;
+    const revEl = RV ? h("div", { class: "rr-stats rev-stats", hidden: true }) : null;
+    function drawRevisions() {
+      if (!RV) return;
+      revBtn.setAttribute("aria-pressed", String(state.revisions));
+      revEl.hidden = !state.revisions;
+      if (!state.revisions) return;
+      const ES = LANG === "es", Q = ind.frequency === "Q";
+      const per = (iso) => fmtPeriod(iso, ind.frequency);
+      const vlab = (v) => (/^\d{4}-\d{2}$/.test(v) ? fmtShortMonth(`${v}-01`) : fmtDay(v));
+      // Sign from the rounded value, so that −0.04 prints as 0.0, not −0.0.
+      const sgn = (x) => { const r = Math.round(x * 10) / 10; return `${r > 0 ? "+" : r < 0 ? "−" : ""}${fx(Math.abs(r), 1)}`; };
+      const sg = (x) => (x === null || x === undefined ? "–" : `${sgn(x)}%`);
+      const tracker = ind.id === "gdp" ? ["gdp_revisions", ES ? "Cuánto se revisa el PIB" : "How Much GDP Gets Revised"] : ["emae_revisions", ES ? "Cuánto se revisa el EMAE" : "How Much EMAE Gets Revised"];
+      const lead = h("p", { class: "summary-line stats-line no-tr" },
+        h("span", { class: "stat" }, h("b", {}, String(RV.n_versions)), ES ? ` versiones desde ${vlab(RV.first_version)}` : ` versions since ${vlab(RV.first_version)}`),
+        h("span", { class: "sep" }, " · "),
+        h("span", { class: "stat" }, ES ? "primeras estimaciones contra hoy: " : "first estimates against today: ", h("a", { href: `#ind-${tracker[0]}` }, tracker[1])));
+      const sig = RV.signals || [];
+      const sigRows = sig.slice().reverse().map((x) => h("tr", {}, h("td", { class: "pres" }, `${fmtPeriod(x.quarters[0], "Q")}–${fmtPeriod(x.quarters[1], "Q")}`), h("td", {}, vlab(x.first_in)),
+        h("td", {}, `${sg(x.then[0])}, ${sg(x.then[1])}`), h("td", {}, `${sg(x.now[0])}, ${sg(x.now[1])}`),
+        h("td", {}, x.survived === null ? (ES ? "sin dato posterior" : "not yet tested") : x.survived ? (ES ? "sí" : "yes") : (ES ? "no" : "no"))));
+      const surv = sig.filter((x) => x.survived === true).length, done = sig.filter((x) => x.survived !== null).length;
+      const sigBlock = sig.length ? [h("p", { class: "summary-line stats-line no-tr" }, h("span", { class: "stat" },
+          ES ? "Dos trimestres de caída en tiempo real: " : "Two quarters of decline in real time: ", h("b", {}, `${surv} ${ES ? "de" : "of"} ${done}`),
+          ES ? " señales siguen mostrando dos caídas con los datos actuales" : " signals still show two declines in today's data")),
+        h("div", { class: "table-scroll" }, h("table", { class: "data" },
+          h("thead", {}, h("tr", {}, ...(ES ? ["Trimestres", "Primera vez en", "Variación entonces", "Variación ahora", "¿Siguen cayendo?"] : ["Quarters", "First shown in", "Growth then", "Growth now", "Still both down?"]).map((x) => h("th", {}, x)))),
+          h("tbody", {}, sigRows)))] : [];
+      const note = h("p", { class: "chips-note" }, ES
+        ? `Líneas grises (puntos en los gráficos de variación): versiones anteriores de la serie desestacionalizada, más claras cuanto más viejas. ${Q ? "Versiones: cada publicación trimestral del PIB desde septiembre de 2016." : "Versiones: el cuadro 2 de cada informe del EMAE desde agosto de 2016 (unos tres años de la serie en cada uno)."} Señal en tiempo real: una publicación cuyos dos últimos trimestres completos caen${Q ? "" : " (promedios trimestrales del índice desestacionalizado)"}. La desestacionalización se reestima en cada publicación, así que una versión nueva cambia también períodos viejos.`
+        : `Grey lines (dots on growth charts): earlier versions of the seasonally adjusted series, lighter the older. ${Q ? "Versions: every quarterly GDP release since September 2016." : "Versions: Table 2 of every EMAE report since August 2016 (about three years of the series in each)."} Real-time signal: a release whose last two complete quarters both fall${Q ? "" : " (quarterly averages of the seasonally adjusted index)"}. The seasonal adjustment is re-estimated with each release, so a new version also changes older periods.`);
+      const open = revEl.querySelector("details") && revEl.querySelector("details").open;
+      const det = h("details", { class: "rr-table term-stats" }, h("summary", {}, ES ? "Ver las señales en tiempo real" : "Show the real-time signals"), ...sigBlock, note);
+      if (open) det.open = true;
+      revEl.replaceChildren(lead, det);
+    }
+    function revisionTraces(bars) {
+      if (!RV || !state.revisions || state.variant !== RVK || state.transform === "share") return [];
+      const vs = RV.versions.slice(0, -1), n = vs.length;
+      const start = viewStart(ind, state.range);
+      return vs.map((ver, k) => {
+        let y = transform(ind.dates, ver.values, state.transform, ind.measure, ind.frequency);
+        const bm = baseMonth();
+        if (bm) { const bi = ind.dates.indexOf(bm), b = bi >= 0 ? ver.values[bi] : null; if (b) y = y.map((q) => (q === null ? null : (q / b) * 100)); }
+        const ii = ind.dates.map((d, i) => i).filter((i) => (!start || ind.dates[i] >= start) && y[i] !== null);
+        return { type: "scatter", mode: "lines", x: ii.map((i) => ind.dates[i]), y: ii.map((i) => y[i]), name: k === n - 1 ? (LANG === "es" ? "Versiones anteriores" : "Earlier versions") : ver.label,
+          showlegend: k === n - 1, legendgroup: "versions", hoverinfo: "skip", line: { color: cssVar("--ink-3"), width: 1 }, opacity: 0.15 + 0.5 * (k + 1) / n, _light: "#85909A",
+          // Over bars (growth rates), each version's values as small dots: lines would hide the bars.
+          ...(bars ? { mode: "markers", marker: { color: cssVar("--ink-2"), size: 4 }, opacity: 0.35 } : {}) };
+      });
+    }
     // Shift some lines forward in time (registry `lag_shift`), e.g. money growth k months earlier against inflation now.
     const LSH = ind.lag_shift || null;
     state.lag = 0;
@@ -1511,6 +1570,7 @@
         tr.error_y = { type: "data", array: arr, visible: true, color: cssVar("--ink-2"), thickness: 1.5, width: 6 };
       });
       const bs = bandShapes(x);
+      if (RV && state.revisions) traces.unshift(...revisionTraces(traces.some((q) => q.type === "bar")));
       if (RR && state.rr !== "off" && x.length) {
         const { spells } = recessionSpells(state.rr);
         const x0 = x[0], x1 = x[x.length - 1];
@@ -1685,6 +1745,7 @@
       }
       drawStats(main, t);
       drawSumStats(main, t);
+      drawRevisions();
       if (rrKey) {
         rrKey.hidden = state.rr === "off";
         rrStatsEl.hidden = state.rr === "off";
@@ -1766,10 +1827,10 @@
     appendAll(card, 
       h("div", { class: "controls" }, ySeg, vSeg, tSeg, h("span", { class: "spacer" }), ind.view_start ? null : rSeg),
       // A short fixed window (view_start) has no use for rebasing or presidencies.
-      ind.view_start ? (remBtn ? h("div", { class: "controls" }, remBtn) : null) : h("div", { class: "controls" }, realSeg, baseWrap, presBtn, epBtn, remBtn, termBtn),
+      ind.view_start ? (remBtn ? h("div", { class: "controls" }, remBtn) : null) : h("div", { class: "controls" }, realSeg, baseWrap, presBtn, epBtn, remBtn, termBtn, revBtn),
       rrWrap ? h("div", { class: "controls" }, rrWrap) : null, methWrap, lagWrap,
       ind.caveat ? h("p", { class: "caveat" }, ind.caveat) : null,
-      trackerLine(), sumEl, summaryEl, hint, methodLine(ind), bandKey, termKeyEl, epKey, rrKey, rrStatsEl, chartEl, methTable(), chipRow, statsEl);
+      trackerLine(), sumEl, summaryEl, hint, methodLine(ind), bandKey, termKeyEl, epKey, rrKey, rrStatsEl, revEl, chartEl, methTable(), chipRow, statsEl);
     drawSummary();
     table = tableView([], [], false, ind.frequency, { asc: (ind.data_table || {}).order === "asc", yearMarks: !!(ind.data_table || {}).year_marks });
     appendAll(card, breakdownTable(ind), table, annualTable(ind), weightsTable(ind), ind.note ? h("p", { class: "chips-note" }, ind.note) : null,

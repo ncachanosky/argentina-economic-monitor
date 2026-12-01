@@ -942,6 +942,8 @@ indicators:
     annual_table: {accumulated: original, within_year: sa, carryover: true}
     # Toggle: shade two or more quarters in a row of falling SA activity (calendar quarters or rolling three months).
     recession_rule: {variant: sa}
+    # Toggle: earlier versions of the SA series and how first prints were revised.
+    revisions: {variant: sa}
 
   - id: emae_recession
     topic: real_sector
@@ -1298,6 +1300,8 @@ indicators:
     annual_table: {accumulated: original, within_year: sa, carryover: true}
     # Toggle: shade two or more quarters in a row of falling seasonally adjusted GDP.
     recession_rule: {variant: sa}
+    # Toggle: earlier versions of the SA series and how first prints were revised.
+    revisions: {variant: sa}
 
   - id: gdp_revisions
     topic: gdp

@@ -1,29 +1,31 @@
 import pandas as pd
 
-from pipeline.sources import revisions
+from pipeline import revisions as rv
 
 
-def test_first_print_latest_and_path():
-    idx = pd.date_range("2016-01-01", periods=8, freq="QS")
-    v1 = pd.DataFrame({"sa": [100, 101, 102, 103, 104, 105, None, None], "orig": range(8)}, index=idx).dropna()
-    v2 = pd.DataFrame({"sa": [100, 101, 102, 103, 104, 106, 107, None], "orig": range(8)}, index=idx).dropna()
-    v3 = pd.DataFrame({"sa": [100, 101, 102, 103, 104, 106, 106.5, 108], "orig": range(8)}, index=idx)
-    t = revisions.table([("2016-09", "2016-09-20", v1), ("2016-12", "2016-12-20", v2), ("2017-03", "2017-03-20", v3)], 1, 4, "gdp")
-    rows = {r["period"]: r for r in t["measures"]["short"]["rows"]}
-    q3 = rows["2017-07-01"]                      # first published in Dec 2016 at +0.9%, today +0.5%
-    assert q3["first"] == 0.9 and q3["latest"] == 0.5 and q3["first_release"] == "2016-12"
-    assert t["measures"]["short"]["paths"]["2017-07-01"] == [["2016-12-20", 0.9], ["2017-03-20", 0.5]]
-    assert t["latest"] == "2017-10-01"
+def _q(values, start="2023-01-01"):
+    return pd.Series(values, index=pd.date_range(start, periods=len(values), freq="QS"), dtype=float)
 
 
-def test_archives_load():
-    g = revisions.gdp_vintages()
-    assert len(g) >= 41 and g[0][0] == "2016-09"
-    e = revisions.emae_vintages()
-    assert len(e) >= 121
+def test_real_time_signals_and_scaling(monkeypatch):
+    # v1 shows two falling quarters (Q2, Q3 2023); v2 revises Q3 up (signal does not survive);
+    # v3 adds a quarter and shows Q3-Q4 falling (signal from the latest release: untested).
+    H = [("2023-12-01", _q([100, 99, 98])),
+         ("2024-03-01", _q([100, 99, 99.5, 99.6])),
+         ("2024-06-01", _q([100, 99, 99.5, 99.0, 98.0]))]
+    monkeypatch.setattr(rv, "history", lambda sid: H)
+    dates = [d.strftime("%Y-%m-%d") for d in _q([0] * 5).index]
+    shown = [x / 10 for x in H[-1][1].values]          # the card shows the series at a tenth
+    p = rv.payload("x", dates, "Q", shown)
+    assert p["n_versions"] == 3 and p["first_version"] == "2023-12-01"
+    assert p["versions"][0]["values"][:3] == [10.0, 9.9, 9.8] and p["versions"][0]["values"][3] is None
+    sig = {s["quarters"][1]: s for s in p["signals"]}
+    assert sig["2023-07-01"]["survived"] is False and sig["2023-07-01"]["first_in"] == "2023-12-01"
+    assert sig["2024-01-01"]["survived"] is None          # only the latest release shows it
 
 
-def test_tracker_error_band_narrows_with_months_published():
-    b = revisions.tracker_errors()
-    assert set(b) == {1, 2, 3}
-    assert b[1]["p68"] >= b[2]["p68"] > b[3]["p68"] > 0
+def test_reconstructed_versions_load():
+    H = rv.history(rv.GDP_SA)
+    assert len(H) >= 30 and H[0][0] < H[-1][0]
+    E = rv.load_hist(rv.EMAE_SA)
+    assert len(E) >= 100 and all(s.index.is_monotonic_increasing for _, s in E[:5])

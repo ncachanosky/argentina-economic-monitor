@@ -59,6 +59,13 @@ section becomes its notes.
   recession, two to signal its end; one false month since 2008) and a cross-check from a factor
   model of EMAE, industry, construction and registered employment. New methodology section.
   Re-estimated only when EMAE changes; statsmodels added to the requirements.
+- "Revisions" button on the EMAE and GDP charts: every earlier version of the seasonally
+  adjusted series as faint grey lines (dots on growth charts), from the archived releases the
+  revision trackers use (124 EMAE versions, 38 GDP) plus the versions the Monitor stores, and
+  the two-quarter rule in real time: each release whose last two complete quarters both fell,
+  the growth then and now, and whether both still fall (7 of 10 tested signals for each series;
+  EMAE about a month ahead of GDP). Registry `revisions`; `pipeline/revisions.py`; methodology
+  section `#real-time-signals`.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,

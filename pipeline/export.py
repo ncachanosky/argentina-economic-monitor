@@ -678,6 +678,17 @@ def export(out: Path) -> None:
                 payload["variant_notes"] = {"trend": tn, "trend_link": "ind-emae_turns"}
         if ind.source == "recession":
             payload.update(recession_extras(ind))
+        if (ind.display or {}).get("revisions"):
+            # Earlier versions of the series and how its first prints were revised (pipeline/revisions.py).
+            try:
+                from . import revisions
+                rv = ind.display["revisions"]
+                vid = ind.variants[rv.get("variant", "sa")].source_id
+                key = rv.get("variant", "sa")
+                shown = (payload.get("variants") or {}).get(key, {}).get("values")
+                payload["revisions"] = revisions.payload(vid, payload["dates"], ind.frequency, shown)
+            except Exception as exc:   # extra: never block the card
+                print(f"revisions for {ind.id}: {exc}")
         (out / f"{ind.id}.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
 
         # The downloadable "all data" CSV keeps the source units (e.g. millions of 2004 pesos).
