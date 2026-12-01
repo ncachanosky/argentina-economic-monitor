@@ -29,3 +29,18 @@ def test_reconstructed_versions_load():
     assert len(H) >= 30 and H[0][0] < H[-1][0]
     E = rv.load_hist(rv.EMAE_SA)
     assert len(E) >= 100 and all(s.index.is_monotonic_increasing for _, s in E[:5])
+
+
+def test_ipc_diffusion_measures():
+    from pipeline.sources import ipc_diffusion as dif
+    assert dif.leaves(["0", "01", "01.1", "01.1.1", "01.1.2", "02", "03", "03.1"]) == ["01.1.1", "01.1.2", "02", "03.1"]
+    dates = pd.date_range("2020-01-01", periods=14, freq="MS")
+    rows = []
+    for k in range(60):                       # 60 items: half at 1% a month, then the last month 3%
+        code, lvl = f"{k // 10:02d}.{k % 10}", 100.0
+        for i, d in enumerate(dates):
+            rows.append({"Codigo": code, "Region": "GBA", "date": d, "value": lvl})
+            lvl *= 1.03 if (i == 12 and k < 30) else 1.01
+    out = dif.measures(pd.DataFrame(rows))
+    last = out.iloc[-1]
+    assert last["ipcdif:accel"] == 50.0 and last["ipcdif:above2"] == 50.0 and last["ipcdif:rising"] == 100.0

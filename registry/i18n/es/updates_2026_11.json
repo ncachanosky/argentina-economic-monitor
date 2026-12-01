@@ -526,5 +526,14 @@
  "Real exchange rate, change over 12 months": "Tipo de cambio real, variación en 12 meses",
  "Peso against the dollar": "Peso frente al dólar",
  "US minus Argentine inflation": "Inflación de EE.UU. menos la argentina",
- "Other partners against the US": "Otros socios frente a EE.UU."
+ "Other partners against the US": "Otros socios frente a EE.UU.",
+ "How Broad Is Inflation": "Qué tan extendida está la inflación",
+ "Inflation diffusion": "Difusión de la inflación",
+ "The share of consumer price items whose monthly inflation is above their own average of the previous twelve months (above 50%, more items are speeding up than slowing down), above 2%, or above zero. About 160 items: the finest groups and classes INDEC publishes, in each of the six regions.": "La proporción de rubros del índice de precios al consumidor cuya inflación mensual supera su propio promedio de los doce meses anteriores (por encima de 50%, más rubros se aceleran que se desaceleran), supera el 2% o supera cero. Unos 160 rubros: los grupos y clases más finos que publica el INDEC, en cada una de las seis regiones.",
+ "Items: every class, every group without classes and every division without groups in INDEC's breakdown (29 in 2026), in each region; each item-region pair counts once, unweighted (INDEC publishes no weights at this level), so a small item weighs as much as food. Speeding up: the month's change above the item's average monthly change over the previous twelve months (from January 2018). Not seasonally adjusted: clothing, education and tourism have strong seasonal patterns.": "Rubros: cada clase, cada grupo sin clases y cada división sin grupos de la apertura del INDEC (29 en 2026), en cada región; cada par rubro-región cuenta una vez, sin ponderar (el INDEC no publica ponderaciones a este nivel), así que un rubro chico pesa lo mismo que los alimentos. Acelerándose: la variación del mes por encima de la variación mensual promedio del rubro en los doce meses anteriores (desde enero de 2018). Sin desestacionalizar: prendas, educación y turismo tienen patrones estacionales marcados.",
+ "INDEC (CPI release file serie_ipc_aperturas.csv); monitor's calculations": "INDEC (archivo del IPC serie_ipc_aperturas.csv); cálculos del monitor",
+ "% of items": "% de los rubros",
+ "Speeding up": "Acelerándose",
+ "Above 2% a month": "Más de 2% mensual",
+ "Rising": "En alza"
 }

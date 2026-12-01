@@ -77,6 +77,10 @@ section becomes its notes.
   partners against the US (multilateral net of the US bilateral), monthly since 2003, as stacked
   bars with the total as a marker. Contributions cards accept `signed` with a custom `suffix`.
   Methodology section `#fx-rer-sources`.
+- How Broad Is Inflation (Prices): the share of about 160 CPI item-region pairs (the finest
+  groups and classes in INDEC's regional breakdown, `serie_ipc_aperturas.csv`) whose monthly
+  inflation is above their own previous-twelve-month average, above 2%, or above zero, monthly
+  since 2017. New source adapter `ipc_diffusion`. Methodology section `#inflation-diffusion`.
 
 ### Changed
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,

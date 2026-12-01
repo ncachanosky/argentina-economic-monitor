@@ -314,6 +314,10 @@ inputs:
   - {id: "aif:resultados_primarios_sin_rentas", source: aif, frequency: M, measure: flow, allow_gaps: true, label: "AIF (base caja): Primary balance excluding property income"}
   - {id: "aif:gtos_corr_int_ot_ren_prop_int_pag_intra_stor_pub_2017", source: aif, frequency: M, measure: flow, allow_gaps: true, label: "AIF (base caja): Interest paid within the public sector"}
   # Real exchange rate (BCRA ITCRM workbook), daily since 1997, 17-Dec-2015 = 100; a rise is a real depreciation.
+  # Inflation diffusion: shares of CPI items by region (INDEC serie_ipc_aperturas.csv; pipeline/sources/ipc_diffusion.py).
+  - {id: "ipcdif:accel",  source: ipc_diffusion, frequency: M, measure: flow, label: "CPI items whose monthly inflation is above their own average of the previous 12 months, % of items"}
+  - {id: "ipcdif:above2", source: ipc_diffusion, frequency: M, measure: flow, label: "CPI items with monthly inflation above 2%, % of items"}
+  - {id: "ipcdif:rising", source: ipc_diffusion, frequency: M, measure: flow, label: "CPI items with rising prices in the month, % of items"}
   - {id: "itcrm:m",  source: itcrm, frequency: D, measure: index, allow_gaps: true, stale_days: 10, label: "Multilateral real exchange rate index (ITCRM)"}
   - {id: "itcrm:us", source: itcrm, frequency: D, measure: index, allow_gaps: true, stale_days: 10, label: "Bilateral real exchange rate index: United States"}
   - {id: "itcrm:br", source: itcrm, frequency: D, measure: index, allow_gaps: true, stale_days: 10, label: "Bilateral real exchange rate index: Brazil"}
@@ -1690,6 +1694,43 @@ indicators:
       variants:
         headline:          {label: "Headline", expr: "r1((p / lag(p) - 1) * 100) - r1(e)"}
         core:              {label: "Core", expr: "r1((c / lag(c) - 1) * 100) - r1(f)"}
+  - id: cpi_diffusion
+    topic: prices
+    wide: true
+    kind: variants
+    measure: rate
+    transforms: [level]
+    title: How Broad Is Inflation
+    short_title: Inflation diffusion
+    description: >-
+      The share of consumer price items whose monthly inflation is above
+      their own average of the previous twelve months (above 50%, more items
+      are speeding up than slowing down), above 2%, or above zero. About 160
+      items: the finest groups and classes INDEC publishes, in each of the six
+      regions.
+    release: ipc
+    source: ipc_diffusion
+    source_label: INDEC (CPI release file serie_ipc_aperturas.csv); monitor's calculations
+    frequency: M
+    timing: flow
+    units: "% of items"
+    ref_line: 50
+    no_presidency: true
+    variants:
+      accel:  {label: Speeding up,     id: "ipcdif:accel"}
+      above2: {label: Above 2% a month, id: "ipcdif:above2"}
+      rising: {label: Rising,          id: "ipcdif:rising"}
+    default: {variant: accel, transform: level, range: 5Y}
+    note: >-
+      Items: every class, every group without classes and every division
+      without groups in INDEC's breakdown (29 in 2026), in each region; each
+      item-region pair counts once, unweighted (INDEC publishes no weights at
+      this level), so a small item weighs as much as food. Speeding up: the
+      month's change above the item's average monthly change over the
+      previous twelve months (from January 2018). Not seasonally adjusted:
+      clothing, education and tourism have strong seasonal patterns.
+    method_links: [{anchor: inflation-diffusion, label: "About this chart"}]
+
   - id: cpi_categories
     topic: prices
     kind: panel

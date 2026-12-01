@@ -127,6 +127,10 @@ def get_adapter(name: str):
         from . import x13
 
         return x13
+    if name == "ipc_diffusion":
+        from . import ipc_diffusion
+
+        return ipc_diffusion
     if name == "manual":
         from . import manual
 
