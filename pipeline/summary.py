@@ -66,6 +66,16 @@ def view_start(payload: dict, rng: str | None = None) -> pd.Timestamp | None:
     return pd.Timestamp(t.year - yrs, t.month, 1)
 
 
+TIMINGS = ("flow", "average", "stock", "survey", "survey_end")
+
+
+def handover_of(payload: dict):
+    """Handover months that count for the incoming president (as handoverOf in app.js)."""
+    if payload.get("handover_incoming"):
+        return payload["handover_incoming"]
+    return "all" if payload.get("timing") in ("stock", "survey_end") else None
+
+
 def term_window(p: dict, freq: str, ho=None) -> dict:
     """First, base and last period of a presidential term (as termWindow in app.js). ho: the card's
     handover_incoming (handover months, "YYYY-MM", or "all", that count for the incoming president)."""
@@ -278,7 +288,7 @@ def summarize(payload: dict, y: pd.Series, *, units: str, tkey: str = "level", c
         elif ok(A) and (brk is None or dates[A] >= brk):
             items.append(Item(fmt(y.iloc[A]), f"a year earlier ({per(dates[A])}); change {signed(y.iloc[L] - y.iloc[A], 1, ' pp')}"))
         if term:
-            w = term_window(term, freq, payload.get("handover_incoming"))
+            w = term_window(term, freq, handover_of(payload))
             vals = [(d, y.iloc[i]) for i, d in enumerate(dates) if d >= w["first"] and (w["last"] is None or d <= w["last"]) and ok(i)]
             if vals and (brk is None or w["first"] >= brk):
                 if tkey == "mom" and payload.get("measure") != "rate":
@@ -311,7 +321,7 @@ def summarize(payload: dict, y: pd.Series, *, units: str, tkey: str = "level", c
             items.append(Item(c, f"since {brk_label} ({fmt(y.iloc[s0])} {on} {per(dates[s0])})" if from_break
                               else f"since {per(dates[s0])} ({fmt(y.iloc[s0])})"))
     if term:
-        w = term_window(term, freq, payload.get("handover_incoming"))
+        w = term_window(term, freq, handover_of(payload))
         js = [j for j, d in enumerate(dates) if d <= w["base"]] if freq in ("D", "W") else ([dates.index(w["base"])] if w["base"] in dates else [])
         b = js[-1] if js else None
         if freq == "D":

@@ -928,6 +928,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (sh_emae_mensual_base2004.xls)
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     variants:
       sa:       {label: Seasonally adjusted, id: 143.3_NO_PR_2004_A_31}
@@ -956,6 +957,7 @@ indicators:
     source: recession
     source_label: "Monitor estimate from INDEC's seasonally adjusted EMAE (Markov switching)"
     frequency: M
+    timing: average
     units: Probability, %
     measure: rate
     transforms: [level]
@@ -1050,6 +1052,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (sh_emae_actividad_base2004.xls)
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     variants:
       agro:          {label: Agriculture & livestock,        id: 11.3_ISOM_2004_M_39}
@@ -1100,6 +1103,7 @@ indicators:
     source: x13
     source_label: "INDEC (sh_emae_actividad_base2004.xls); seasonal adjustment: Monitor estimate (X-13ARIMA-SEATS)"
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     transforms: [level, mom, yoy]
     variants:
@@ -1150,6 +1154,7 @@ indicators:
     source_label: INDEC
     release: ipi_manufacturero
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     variants:
       ipi_sa:     {label: "Manufacturing (IPI), seasonally adjusted", id: 453.1_SERIE_DESEADA_0_0_24_58}
@@ -1174,6 +1179,7 @@ indicators:
     source: datos_gob
     source_label: INDEC, via datos.gob.ar
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     variants:
       sa:       {label: Seasonally adjusted, id: 453.1_SERIE_DESEADA_0_0_24_58}
@@ -1194,6 +1200,7 @@ indicators:
     source: datos_gob
     source_label: INDEC, via datos.gob.ar
     frequency: M
+    timing: flow
     units: Index, 2004 = 100
     variants:
       sa:       {label: Seasonally adjusted, id: 33.2_ISAC_SIN_EDAD_0_M_23_56}
@@ -1219,6 +1226,7 @@ indicators:
     source: datos_gob
     source_label: INDEC
     frequency: M
+    timing: flow
     units: "% of installed capacity"
     variants:
       total: {label: Total manufacturing, id: 31.3_UNG_2004_M_18}
@@ -1242,6 +1250,7 @@ indicators:
     source: datos_gob
     source_label: INDEC
     frequency: M
+    timing: flow
     units: "% of installed capacity"
     variants:
       food:        {label: Food & beverages,               id: 31.3_UPAB_2004_M_35}
@@ -1602,6 +1611,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (CPI release file serie_ipc_divisiones.csv)
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     variants:
       headline:  {label: Headline,  id: 148.3_INIVELNAL_DICI_M_26}
@@ -1656,6 +1666,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (CPI release file serie_ipc_divisiones.csv)
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     variants:
       core:      {label: Core,      id: 148.3_INUCLEONAL_DICI_M_19}
@@ -1682,6 +1693,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (CPI release file serie_ipc_divisiones.csv)
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     variants:
       food:       {label: Food & non-alcoholic beverages, id: 146.3_IALIMENNAL_DICI_M_45}
@@ -1717,6 +1729,7 @@ indicators:
     source: derived
     source_label: "INDEC, via datos.gob.ar; reweighting by AEM"
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     transforms: [mom, ytd]
     view_start: "2026-01"
@@ -1749,8 +1762,6 @@ indicators:
     overlay: true
     measure: rate
     title: Expected vs. Actual Inflation
-    # The REM is fielded in the last days of each month: every handover month counts for the incoming president.
-    handover_incoming: all
     short_title: Expectations
     description: >-
       The median inflation expected for the next 12 months in the BCRA's
@@ -1759,6 +1770,7 @@ indicators:
     source: derived
     source_label: BCRA (REM); INDEC
     frequency: M
+    timing: survey_end
     units: "%"
     transforms: [level]
     note: >-
@@ -1787,7 +1799,6 @@ indicators:
     plain_level: true
     emphasis: median
     title: How Much Forecasters Disagree
-    handover_incoming: all   # REM, fielded at the end of the month
     short_title: Expectations range
     description: >-
       The spread of inflation expected over the next 12 months among the
@@ -1796,6 +1807,7 @@ indicators:
     source: rem
     source_label: BCRA (REM)
     frequency: M
+    timing: survey_end
     units: "%"
     transforms: [level]
     ranges: [2Y, 5Y, Max]
@@ -1860,6 +1872,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (CPI, goods and services, national)
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     measure: index
     transforms: [yoy, mom, level]
@@ -1889,6 +1902,7 @@ indicators:
     source: derived
     source_label: INDEC (CPI, goods and services); monitor's calculations
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     measure: index
     transforms: [level, yoy]
@@ -1924,6 +1938,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (CPI release file serie_ipc_divisiones.csv)
     frequency: M
+    timing: flow
     units: Index, Dec 2016 = 100
     variants:
       gba:       {label: Greater Buenos Aires, id: 148.3_INIVELGBA_DICI_M_21}
@@ -1949,6 +1964,7 @@ indicators:
     source: datos_gob
     source_label: INDEC
     frequency: M
+    timing: flow
     units: Index, Dec 2015 = 100
     overlay: true
     emphasis: total
@@ -2018,6 +2034,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: average
     units: Millions of pesos
     log_level: true
     transforms: [yoy, mom, level]
@@ -2046,6 +2063,7 @@ indicators:
     source: derived
     source_label: BCRA (factores de explicación de la base monetaria)
     frequency: M
+    timing: flow
     units: Percentage points of base money
     note: >-
       Sterilization: repos, LEBAC, LELIQ and LEFI (negative when the BCRA
@@ -2097,6 +2115,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: average
     units: Millions of pesos
     bar_transform: yoy
     bar_transforms: [yoy, mom, ytd]
@@ -2132,6 +2151,7 @@ indicators:
     source: derived
     source_label: BCRA, INDEC (CPI corrected for 2007-2016); monitor's calculations
     frequency: M
+    timing: average
     units: Index (levels behind the growth rates)
     measure: index
     transforms: [yoy]
@@ -2178,6 +2198,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: average
     units: Millions of pesos
     bar_transform: yoy
     bar_transforms: [yoy, mom, ytd]
@@ -2204,6 +2225,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: average
     units: Millions of pesos
     bar_transform: yoy
     bar_transforms: [yoy, mom, ytd]
@@ -2233,6 +2255,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: average
     units: Millions of US dollars
     transforms: [level, yoy, mom]
     default: {variant: deposits, transform: level, start: "2016-01"}
@@ -2344,6 +2367,7 @@ indicators:
     source: derived
     source_label: BCRA; BCRA (REM)
     frequency: M
+    timing: average
     units: "% effective annual"
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -2493,7 +2517,6 @@ indicators:
     kind: contributions
     measure: flow
     title: "BCRA Balance Sheet: Assets"
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: BCRA assets
     description: >-
       What backs the central bank's liabilities, as a share of the total:
@@ -2502,6 +2525,7 @@ indicators:
     source: derived
     source_label: BCRA (Balance del Banco Central, series since 1940)
     frequency: M
+    timing: stock
     units: "% of total"
     ranges: [10Y, 25Y, 50Y, Max]
     note: >-
@@ -2541,7 +2565,6 @@ indicators:
     kind: contributions
     measure: flow
     title: "BCRA Balance Sheet: Liabilities"
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: BCRA liabilities
     description: >-
       What the central bank owes, as a share of the total: base money, its own
@@ -2550,6 +2573,7 @@ indicators:
     source: derived
     source_label: BCRA (Balance del Banco Central, series since 1940)
     frequency: M
+    timing: stock
     units: "% of total"
     ranges: [10Y, 25Y, 50Y, Max]
     note: >-
@@ -2654,7 +2678,6 @@ indicators:
     measure: rate
     emphasis: total
     title: Banks' Exposure to the Public Sector
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Public-sector exposure
     switch: {group: bank_exposure, label: "Whole system"}
     description: >-
@@ -2665,6 +2688,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of assets"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Max]
@@ -2702,7 +2726,6 @@ indicators:
     overlay: true
     measure: rate
     title: Public-Sector Exposure by Bank Group
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Exposure by group
     switch: {group: bank_exposure, label: "By bank group"}
     description: >-
@@ -2712,6 +2735,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of assets"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Max]
@@ -2752,13 +2776,13 @@ indicators:
     kind: contributions
     measure: flow
     title: "Who Holds the Banks' Claims on the Treasury and Provinces"
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: "Holders: Treasury"
     description: >-
       Each bank's share of the financial system's government securities and loans to the non-financial public sector (national, provincial and municipal). Monthly, since June 1996.
     source: bcra_entities
     source_label: BCRA (Información de Entidades Financieras, monthly data on each institution)
     frequency: M
+    timing: stock
     units: "% of the banks' total"
     ranges: [10Y, 25Y, Max]
     note: >-
@@ -2796,13 +2820,13 @@ indicators:
     kind: contributions
     measure: flow
     title: "Who Holds the Banks' Claims on the BCRA"
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: "Holders: BCRA"
     description: >-
       Each bank's share of the financial system's holdings of BCRA notes (LEBAC, LELIQ, NOTALIQ and others) and repos with the BCRA. Monthly, since June 1996.
     source: bcra_entities
     source_label: BCRA (Información de Entidades Financieras, monthly data on each institution)
     frequency: M
+    timing: stock
     units: "% of the banks' total"
     ranges: [10Y, 25Y, Max]
     note: >-
@@ -2840,7 +2864,6 @@ indicators:
     overlay: true
     measure: rate
     title: Exposure to the State Relative to Capital
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Exposure / capital
     description: >-
       Banks' claims on the Treasury, the rest of the public sector and the
@@ -2850,6 +2873,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of net equity"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Max]
@@ -2897,7 +2921,6 @@ indicators:
     kind: contributions
     measure: flow
     title: "Bank Liquidity: What Backs Deposits"
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Liquidity
     description: >-
       Banks' liquid assets as a share of their deposits, by type: cash and
@@ -2907,6 +2930,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of deposits"
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -2953,7 +2977,6 @@ indicators:
     overlay: true
     measure: rate
     title: Where Dollar Deposits Go
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Dollar deposits
     description: >-
       Banks' dollars held as cash or at the BCRA, and dollar loans, as a
@@ -2961,6 +2984,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of dollar deposits"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Max]
@@ -2991,7 +3015,6 @@ indicators:
     overlay: true
     measure: rate
     title: Non-Performing Loans
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Non-performing loans
     headline: {variant: total, transform: level, label: "Non-performing loans", sub: "% of loans to the private sector", good: none}
     description: >-
@@ -3001,6 +3024,7 @@ indicators:
     source: bcra_banks
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     validate_as: flow
     units: "% of loans"
     transforms: [level, yoy]
@@ -3023,7 +3047,6 @@ indicators:
     overlay: true
     measure: rate
     title: Bank Capital
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Capital
     headline: {variant: system, transform: level, label: "Capital", sub: "% of risk-weighted assets", good: none}
     description: >-
@@ -3032,6 +3055,7 @@ indicators:
     source: bcra_banks
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     validate_as: flow
     units: "% of risk-weighted assets"
     transforms: [level, yoy]
@@ -3059,6 +3083,7 @@ indicators:
     source: bcra_banks
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: flow
     validate_as: flow
     units: "% of equity, annualized"
     transforms: [level]
@@ -3090,6 +3115,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: flow
     units: "% of assets, annualized"
     ranges: [5Y, Max]
     note: >-
@@ -3160,7 +3186,6 @@ indicators:
     overlay: true
     measure: rate
     title: Concentration of the Financial System
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Concentration
     switch: {group: bank_conc, label: "Ten largest"}
     description: >-
@@ -3169,6 +3194,7 @@ indicators:
     source: bcra_entities
     source_label: BCRA (Información de Entidades Financieras, monthly data on each institution)
     frequency: M
+    timing: stock
     validate_as: flow
     units: "% of the system"
     plain_level: true
@@ -3192,7 +3218,6 @@ indicators:
     kind: variants
     overlay: true
     title: Concentration Index and Number of Institutions
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: HHI
     switch: {group: bank_conc, label: "HHI and number of institutions"}
     description: >-
@@ -3202,6 +3227,7 @@ indicators:
     source: bcra_entities
     source_label: BCRA (Información de Entidades Financieras, monthly data on each institution)
     frequency: M
+    timing: stock
     validate_as: flow
     plain_level: true
     units: "HHI, 0 to 10,000"
@@ -3328,7 +3354,6 @@ indicators:
     kind: contributions
     measure: flow
     title: What Banks Lend For
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Credit by type
     description: >-
       Financing to the private sector by type, as a share of the total, in
@@ -3337,6 +3362,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of private financing"
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -3387,7 +3413,6 @@ indicators:
     overlay: true
     measure: rate
     title: Inflation-Indexed (UVA) Lending
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: UVA lending
     description: >-
       Loans in UVA (units indexed to the CPI) as a share of financing to the
@@ -3395,6 +3420,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe sobre Bancos, statistical annex)
     frequency: M
+    timing: stock
     units: "% of financing"
     transforms: [level, yoy]
     ranges: [5Y, Max]
@@ -3463,6 +3489,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -3506,6 +3533,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -3554,6 +3582,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Percentage points
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -3599,6 +3628,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -3651,6 +3681,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Percentage points
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -3696,6 +3727,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio Comercial Argentino)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -3819,6 +3851,7 @@ indicators:
     source: ipmp
     source_label: "BCRA, Índice de Precios de las Materias Primas (IPMP), serie histórica (metodología 2026)"
     frequency: M
+    timing: average
     units: "Index, Dec 2001 = 100"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Since 2002, Max]
@@ -3854,6 +3887,7 @@ indicators:
     source: ipmp
     source_label: "BCRA, Índice de Precios de las Materias Primas (IPMP), serie histórica (metodología 2026)"
     frequency: M
+    timing: average
     units: "Index, Dec 2001 = 100, real"
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Since 2002, Max]
@@ -3887,6 +3921,7 @@ indicators:
     source: pcps
     source_label: "IMF, Primary Commodity Prices"
     frequency: M
+    timing: average
     units: "US dollars"
     no_presidency: true
     transforms: [level, yoy]
@@ -3954,6 +3989,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio comercial argentino and exports by country)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -4005,6 +4041,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio comercial argentino and imports by country)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -4054,6 +4091,7 @@ indicators:
     source: derived
     source_label: INDEC (Intercambio comercial argentino and trade by country)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -4123,6 +4161,7 @@ indicators:
     source: derived
     source_label: INDEC (customs), via datos.gob.ar; BCRA (balance cambiario)
     frequency: M
+    timing: flow
     units: Millions of US dollars, last 12 months
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -4695,6 +4734,7 @@ indicators:
     source: datos_gob
     source_label: Secretaría de Trabajo (SIPA, trabajo registrado)
     frequency: M
+    timing: average
     units: Thousands of workers
     transforms: [level, yoy, mom]
     ranges: [5Y, Max]
@@ -4732,6 +4772,7 @@ indicators:
     source: datos_gob
     source_label: INDEC (Índice de salarios); Secretaría de Seguridad Social (RIPTE)
     frequency: M
+    timing: flow
     units: Index and pesos
     transforms: [level, yoy, mom]
     ranges: [5Y, 10Y, Max]
@@ -4770,6 +4811,7 @@ indicators:
     source: derived
     source_label: Secretaría de Seguridad Social (RIPTE), via datos.gob.ar; BCRA; ArgentinaDatos and DolarAPI (CCL, unofficial)
     frequency: M
+    timing: flow
     units: US dollars per month
     transforms: [level]
     ranges: [10Y, Max]
@@ -4855,6 +4897,7 @@ indicators:
     source: derived
     source_label: INDEC (canastas básicas); Ministerio de Capital Humano; ANSES; via datos.gob.ar
     frequency: M
+    timing: flow
     units: Times the household poverty line
     transforms: [level]
     ranges: [5Y, Max]
@@ -4965,6 +5008,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG), via datos.gob.ar; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -5011,6 +5055,7 @@ indicators:
     source: datos_gob
     source_label: Secretaría de Hacienda (IMIG), via datos.gob.ar
     frequency: M
+    timing: flow
     units: Millions of pesos
     transforms: [level]
     plain_level: true
@@ -5204,6 +5249,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG), via datos.gob.ar; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -5238,6 +5284,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG), via datos.gob.ar; INDEC
     frequency: M
+    timing: flow
     units: Percentage points
     ranges: [2Y, 5Y, Max]
     note: >-
@@ -5305,6 +5352,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG), via datos.gob.ar; INDEC
     frequency: M
+    timing: flow
     units: Percentage points
     ranges: [2Y, 5Y, Max]
     note: >-
@@ -5380,6 +5428,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda, via datos.gob.ar; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     ranges: [5Y, 10Y, Max]
     note: >-
@@ -5427,6 +5476,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG); Secretaría de Finanzas (monthly debt bulletin); BCRA; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     ranges: [5Y, Max]
     note: >-
@@ -5492,6 +5542,7 @@ indicators:
     source: derived
     source_label: BCRA (factores de explicación de la base monetaria); Secretaría de Hacienda (IMIG); Secretaría de Finanzas; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     ranges: [5Y, Max]
     note: >-
@@ -5555,6 +5606,7 @@ indicators:
     source: derived
     source_label: Secretaría de Hacienda (IMIG); Secretaría de Finanzas; BCRA; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     transforms: [level]
     ranges: [5Y, Max]
@@ -5602,6 +5654,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin); BCRA; INDEC
     frequency: M
+    timing: flow
     units: "% of GDP, last 12 months"
     transforms: [level]
     ranges: [5Y, Max]
@@ -5630,7 +5683,6 @@ indicators:
     kind: contributions
     measure: flow
     title: Gross Debt by Currency
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     stats: {sum_groups: true, kind: level, label: "Total debt"}
     short_title: Debt by currency
     description: >-
@@ -5640,6 +5692,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin)
     frequency: M
+    timing: stock
     units: Billions of US dollars
     ranges: [5Y, Max]
     note: >-
@@ -5748,7 +5801,6 @@ indicators:
     kind: contributions
     measure: flow
     title: Gross Debt as a Share of GDP
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Debt / GDP
     switch: {group: debt_gdp, label: "Ratio"}
     description: >-
@@ -5759,6 +5811,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin); BCRA; INDEC
     frequency: M
+    timing: stock
     units: "% of GDP"
     ranges: [5Y, Max]
     note: >-
@@ -5820,6 +5873,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin); BCRA; INDEC
     frequency: M
+    timing: flow
     units: "Percentage points of GDP"
     ranges: [5Y, Max]
     note: >-
@@ -5883,6 +5937,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (quarterly debt presentation); BCRA; INDEC
     frequency: M
+    timing: stock
     units: "% of GDP"
     ranges: [5Y, Max]
     note: >-
@@ -5926,7 +5981,6 @@ indicators:
     measure: flow
     plain_level: true
     title: Treasury Deposits at the BCRA
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     stats: {kind: level}
     short_title: Treasury deposits
     description: >-
@@ -5937,6 +5991,7 @@ indicators:
     source: derived
     source_label: BCRA (balance sheet, monthly)
     frequency: M
+    timing: stock
     units: Millions of pesos
     transforms: [level]
     ranges: [2Y, 5Y, 10Y, Max]
@@ -6008,6 +6063,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, Max]
     yearly: {how: sum}
@@ -6064,6 +6120,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (monthly debt bulletin)
     frequency: M
+    timing: flow
     units: "% of maturities"
     transforms: [level]
     plain_level: true
@@ -6104,6 +6161,7 @@ indicators:
     source: finanzas
     source_label: Secretaría de Finanzas (colocaciones de deuda)
     frequency: M
+    timing: flow
     units: Years
     transforms: [level]
     plain_level: true
@@ -6130,6 +6188,7 @@ indicators:
     source: derived
     source_label: Secretaría de Finanzas (colocaciones de deuda)
     frequency: M
+    timing: flow
     units: "% of cash raised"
     ranges: [2Y, 5Y, Max]
     note: >-
@@ -6420,6 +6479,7 @@ indicators:
     source: derived
     source_label: BCRA; ArgentinaDatos and DolarAPI (MEP, unofficial)
     frequency: M
+    timing: flow
     units: "% in dollars, last 12 months"
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -6462,6 +6522,7 @@ indicators:
     source: derived
     source_label: BCRA (REM, exchange rate); Secretaría de Finanzas (placements); US Treasury; A3 Mercados (futures)
     frequency: M
+    timing: flow
     units: "% over 12 months"
     transforms: [level]
     ranges: [5Y, Max]
@@ -6602,6 +6663,7 @@ indicators:
     source: derived
     source_label: BCRA
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -6640,6 +6702,7 @@ indicators:
     source: derived
     source_label: BCRA (Informe de Evolución del Mercado de Cambios y Balance Cambiario)
     frequency: M
+    timing: flow
     units: Millions of US dollars
     ranges: [2Y, 5Y, 10Y, Max]
     note: >-
@@ -6704,6 +6767,7 @@ indicators:
     source: datos_gob
     source_label: Universidad Torcuato Di Tella (Escuela de Gobierno), via datos.gob.ar
     frequency: M
+    timing: survey
     units: Index, 0-5
     transforms: [level]
     ranges: [5Y, 10Y, Max]
@@ -6744,6 +6808,7 @@ indicators:
     source: datos_gob
     source_label: Universidad Torcuato Di Tella (Centro de Investigación en Finanzas), via datos.gob.ar
     frequency: M
+    timing: survey
     units: Index, 0-100
     transforms: [level, yoy]
     ranges: [5Y, 10Y, Max]
@@ -7632,6 +7697,7 @@ indicators:
     source: derived
     source_label: "INDEC; IPC Congreso (Jan 2007 - Apr 2016)"
     frequency: M
+    timing: flow
     units: "Index, corrected series: Dec 2016 = 100"
     transforms: [yoy, mom, level]
     ranges: [10Y, 25Y, 50Y, Max]
@@ -7684,7 +7750,6 @@ indicators:
     overlay: true
     measure: rate
     title: Central Bank Financing of the Government
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Government financing
     switch: {group: bcra_gov, label: "Share of assets"}
     emphasis: total                       # drawn as a thick dark line
@@ -7696,6 +7761,7 @@ indicators:
     source: derived
     source_label: BCRA (Balance del Banco Central, series since 1940)
     frequency: M
+    timing: stock
     units: "% of total assets"
     transforms: [level, share, yoy]
     ranges: [10Y, 25Y, 50Y, Max]
@@ -7722,7 +7788,6 @@ indicators:
     kind: variants
     overlay: true
     title: Is the Central Bank Lending More or Less to the Government?
-    handover_incoming: all   # end-of-month stock: measured after the inauguration
     short_title: Government financing, real
     switch: {group: bcra_gov, label: "In real pesos"}
     emphasis: total
@@ -7733,6 +7798,7 @@ indicators:
     source: derived
     source_label: BCRA (Balance del Banco Central); INDEC (CPI)
     frequency: M
+    timing: stock
     units: Millions of pesos
     log_level: true
     transforms: [yoy, mom, level]
@@ -7772,6 +7838,7 @@ indicators:
     source: derived
     source_label: Ministerio de Capital Humano and ANSES, via datos.gob.ar; deflated by the long-run CPI
     frequency: M
+    timing: flow
     units: Pesos per month
     transforms: [level, yoy]
     ranges: [10Y, 25Y, 50Y, Max]

@@ -461,7 +461,11 @@
   // The handover month belongs to the outgoing president, except where a card's registry
   // `handover_incoming` lists it (or says "all"): surveys fielded after the inauguration, such as
   // UTDT's in December 2023 (fieldwork Dec 11-15) or the BCRA's REM (last days of the month).
-  const handoverOf = (ind) => (ind && ind.handover_incoming ? [].concat(ind.handover_incoming).map(String) : null);
+  // Registry `timing` (every monthly chart declares one): "stock" (end-of-month balance) and "survey_end"
+  // (fielded at month end) give every handover month to the incoming president; "flow", "average" and
+  // "survey" (with explicit `handover_incoming` months) keep the general rule except where listed.
+  const handoverOf = (ind) => (!ind ? null : ind.handover_incoming ? [].concat(ind.handover_incoming).map(String)
+    : ind.timing === "stock" || ind.timing === "survey_end" ? ["all"] : null);
   const toIncoming = (ho, iso) => !!ho && (ho.includes("all") || ho.includes(iso.slice(0, 7)));
   function termWindow(p, freq, ho) {
     // Daily data: the inauguration day starts the term; the day before is its base.
@@ -5222,7 +5226,7 @@
     const SKIP = new Set(["id", "source_id", "values", "dates", "key", "kind", "topic", "measure", "frequency", "variant", "transform", "range",
       "default", "headline", "emphasis", "muted", "overlay_default", "composition", "anchor", "slug", "sign", "color", "style", "file", "path",
       "source", "status", "party", "status_id", "role", "ranges", "transforms", "bar_transforms", "bar_transform", "of", "rem", "freq", "good", "ind", "unit",
-      "line_styles", "ratio", "group", "sum_groups"]);
+      "line_styles", "ratio", "group", "sum_groups", "timing", "handover_incoming"]);
     // Summary boxes: only their label and subtitle are text.
     const box = (b) => { if (b && typeof b === "object") for (const f of ["label", "sub"]) if (typeof b[f] === "string") b[f] = walk(b[f]); return b; };
     const walk = (x) => {
