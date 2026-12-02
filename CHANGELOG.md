@@ -17,6 +17,8 @@ section becomes its notes.
   and the auction announcements after it), against the REM's twelve-month median and the
   inflation that followed. New series `fin:col|be_infl`; pairs in
   `data/tables/finanzas/breakeven_inflation.json`. Methodology section `#inflation-breakeven`.
+- Overlay charts mark the points of a series with many gaps (auction breakevens, here and on
+  Expected and Actual Devaluation), so isolated months show.
 - "Code" button: R alongside Python and Stata. Base R `read.csv` (column names kept as
   published), the date as `Date`, and for monthly, quarterly and yearly data a `ts` object with
   any missing periods filled with NA (the five-yearly EFW years before 2000, for instance);

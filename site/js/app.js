@@ -1563,7 +1563,11 @@
           const hover = `${ind.frequency === "S" ? "%{customdata}" : `%{x|${DF}}`}: <b>%{y:${yFmt()}}${sfx}</b><extra>${vlabel}</extra>`;
           const emph = ind.emphasis === k;   // e.g. a total: thick and dark
           const muted = (ind.muted || []).includes(k);   // e.g. a regional median: grey reference
-          const marks = ind.frequency === "S" || ind.frequency === "Y";
+          // Markers for yearly and half-yearly data, and for a series with many gaps (e.g. auction
+          // breakevens, observed only in some months), whose isolated points a line would not show.
+          const span = (() => { const i0 = yy.findIndex((q) => q !== null); if (i0 < 0) return [0, 0]; let i1 = yy.length - 1; while (yy[i1] === null) i1--; return [i0, i1]; })();
+          const nIn = span[1] - span[0] + 1, nObs = yy.filter((q) => q !== null).length;
+          const marks = ind.frequency === "S" || ind.frequency === "Y" || (nIn > 6 && nObs / nIn < 0.7);
           if (emph && TC() && state.transform !== "mom") {
             // The emphasized series (e.g. Argentina) colored by presidency; before December 1983 in ink.
             const at = (d) => termOf(ind.frequency === "Y" ? d.slice(0, 4) + "-07-01" : d, ind.frequency === "Y" ? "M" : ind.frequency, handoverOf(ind));
@@ -1587,7 +1591,7 @@
             ? { type: "bar", x: xx, y: yy, name: s.v.label, marker: { color }, hovertemplate: hover, _slot: slot }
             : { type: "scatter", mode: marks ? "lines+markers" : "lines", x: xx, y: yy, name: vlabel, connectgaps: false,
                 ...(ind.frequency === "S" ? { customdata: xx.map((d) => fmtPeriod(d, "S")) } : {}),
-                ...(marks ? { marker: { size: ind.frequency === "Y" ? 4 : 5, color: emph ? cssVar("--ink") : muted ? cssVar("--ink-3") : color } } : {}),
+                ...(marks ? { marker: { size: ind.frequency === "Y" ? 4 : 6, color: emph ? cssVar("--ink") : muted ? cssVar("--ink-3") : color } } : {}),
                 ...(emph ? { legendrank: 1 } : {}),
                 line: emph ? { color: cssVar("--ink"), width: 3.2 } : muted ? { color: cssVar("--ink-3"), width: 2, dash: "dot" }
                   : LS ? { color, width: LS.width || 2, dash: LS.dash || "solid" }
