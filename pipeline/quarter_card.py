@@ -9,8 +9,8 @@ quarter shaded and its first and last values labelled, and its own period, since
 releases lag the calendar. Square (1080x1080) and portrait (1080x1350), English and Spanish,
 with a post and an image description (alt text) to paste.
 
-An edition is provisional until its freeze date (the 16th of the month after the quarter, once
-the CPI for its last month is out); the first build from then on draws it one last time into
+An edition is provisional until its freeze date (the 25th of the second month after the
+quarter, once the EMAE and wages for its last month are out, about 50 days after it); the first build from then on draws it one last time into
 data/social/quarter/, which the workflow commits, and later builds serve that image unchanged.
 Frozen editions make the archive on the About page. Written to <out>/social/quarter/.
 """
@@ -327,13 +327,14 @@ def last_complete_quarter(today: pd.Timestamp | None = None) -> pd.Period:
     return today.to_period("Q") - 1
 
 
-FREEZE_DAY = 16     # of the month after the quarter: after the CPI for its last month (about the 13th-15th)
+FREEZE_DAY = 25     # of the second month after the quarter: EMAE and wages for its last month are out by then
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "social" / "quarter"
 
 
 def freeze_date(q: pd.Period) -> pd.Timestamp:
-    """The day the quarter's edition is frozen: its last month's CPI is out by then."""
-    return (q + 1).start_time.normalize() + pd.Timedelta(days=FREEZE_DAY - 1)
+    """The day the quarter's edition is frozen: the slowest monthly series (EMAE and wages, about
+    50 days after the month) cover the quarter's last month by then. Q4 2026 -> 25 Feb 2027."""
+    return ((q + 1).start_time + pd.DateOffset(months=1)).normalize() + pd.Timedelta(days=FREEZE_DAY - 1)
 
 
 def _render(out: Path, d: Path, q: pd.Period, site: str, as_of: pd.Timestamp, provisional: bool) -> list[dict]:
@@ -412,9 +413,9 @@ def about_html(made: list[dict], lang: str, root: str) -> str:
     if not c:
         return ""
     o = next((m for m in made if m["lang"] != lang and m["quarter"] == key), None)
-    T = {"en": ("The quarter in data", "Eight indicators for the last complete quarter, each with its own period (official releases lag the calendar), in one image to post. Each edition is provisional until the CPI for the quarter's last month is out, around the 15th of the next month; then it is frozen and kept below.",
+    T = {"en": ("The quarter in data", "Eight indicators for the last complete quarter, each with its own period (official releases lag the calendar), in one image to post. Each edition is provisional until the data for the quarter's last month are all out (activity and wages come last, about 50 days later), on the 25th of the second month after the quarter; then it is frozen and kept below.",
                 "square", "portrait", "Spanish", "Post", "Past quarters", "data as of", "provisional", "Image description (alt text)"),
-         "es": ("El trimestre en datos", "Ocho indicadores del último trimestre completo, cada uno con su propio período (las publicaciones oficiales llevan rezago), en una imagen para compartir. Cada edición es provisoria hasta que sale el IPC del último mes del trimestre, alrededor del 15 del mes siguiente; entonces queda fija y se guarda abajo.",
+         "es": ("El trimestre en datos", "Ocho indicadores del último trimestre completo, cada uno con su propio período (las publicaciones oficiales llevan rezago), en una imagen para compartir. Cada edición es provisoria hasta que están todos los datos del último mes del trimestre (actividad y salarios salen últimos, unos 50 días después), el 25 del segundo mes posterior al trimestre; entonces queda fija y se guarda abajo.",
                 "cuadrada", "vertical", "inglés", "Texto", "Trimestres anteriores", "datos al", "provisoria", "Descripción de la imagen (texto alternativo)")}[lang]
     v = lambda m: f'?v={m.get("as_of", "")}'
     day = lambda m: (lambda t: f"{t.day} {SHORT[lang][t.month - 1]} {t.year}")(pd.Timestamp(m["as_of"])) if m.get("as_of") else ""

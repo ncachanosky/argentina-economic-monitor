@@ -21,7 +21,8 @@ section becomes its notes.
   change and the quarter's inflation, and the CCL gap. A QR code to the site and a "data as of"
   date. Square and portrait, English and Spanish, with a post and an image description (alt
   text) (`pipeline/quarter_card.py`), listed on About. An edition is marked provisional until
-  the 16th of the month after the quarter (once the CPI for its last month is out); the first
+  the 25th of the second month after the quarter (once the EMAE and wages for its last month,
+  the slowest series, are out); the first
   build from then on freezes it in `data/social/quarter/`, which the workflow commits, and past
   editions stay on About as an archive.
 - Release cards: an image and a ready-to-paste post for the latest release of five series
