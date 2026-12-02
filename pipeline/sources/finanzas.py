@@ -480,7 +480,8 @@ def classify(name: str, coupon: str, currency_type: str, origin: str, amortizati
         return "usd"
     if o in ("USD", "U$S") or "U$S" in n or "U$D" in n:
         return "dlinked"
-    if o == "UCP" or "CER" in n or "CER" in c:
+    # "CER" but not the "CERO" of "TASA CERO" (zero-coupon fixed-rate BONCAPs have it too).
+    if o == "UCP" or re.search(r"CER(?!O)", n) or re.search(r"CER(?!O)", c):
         return "cer"
     if "TAMAR" in n or "TAMAR" in c or "BADLAR" in n or "BADLAR" in c:
         return "floating"
@@ -640,6 +641,36 @@ def breakevens(placements: list[dict], window: int = 45) -> list[tuple[str, floa
     return out
 
 
+def inflation_breakevens(placements: list[dict], window: int = 60, tenor: tuple[int, int] = (90, 540)) -> list[dict]:
+    """Inflation priced in an auction: on one date, a CER-linked instrument and a fixed-rate one
+    maturing within `window` days of each other. Annual breakeven inflation =
+    (1 + fixed-rate yield) / (1 + real yield of the CER one) - 1, %. Tenors outside `tenor`
+    (days) are left out: very short ones are dominated by the CER's indexation lag, long ones
+    are rarely matched. Real yields outside -15%..30% are taken as errors in the source."""
+    by_date: dict[str, list[dict]] = {}
+    for p in placements:
+        by_date.setdefault(p["settle"], []).append(p)
+    out = []
+    for d, ps in sorted(by_date.items()):
+        day = dt.date.fromisoformat(d)
+        fixed = [p for p in ps if p["kind"] == "fixed" and p.get("tea") is not None and p.get("maturity")]
+        for c in ps:
+            if c["kind"] != "cer" or c.get("real") is None or not c.get("maturity") or not -15 < c["real"] < 30:
+                continue
+            m = dt.date.fromisoformat(c["maturity"])
+            days = (m - day).days
+            if not tenor[0] <= days <= tenor[1]:
+                continue
+            near = sorted(fixed, key=lambda p: abs((dt.date.fromisoformat(p["maturity"]) - m).days))
+            if not near or abs((dt.date.fromisoformat(near[0]["maturity"]) - m).days) > window:
+                continue
+            be = ((1 + near[0]["tea"] / 100) / (1 + c["real"] / 100) - 1) * 100
+            if -20 < be < 500:
+                out.append({"date": d, "days": days, "be": round(be, 2), "fixed": near[0]["name"], "fixed_yield": round(near[0]["tea"], 2),
+                            "cer": c["name"], "real": round(c["real"], 2), "prelim": bool(c.get("prelim"))})
+    return out
+
+
 def placement_series(placements: list[dict]) -> dict[str, dict]:
     """Monthly cash value placed by kind (pesos kinds: millions of pesos; dollar kinds: millions of
     US$, plus "<kind>_ars" for the part the files report in pesos),
@@ -678,6 +709,10 @@ def placement_series(placements: list[dict]) -> dict[str, dict]:
     if b:
         bs = pd.Series({pd.Timestamp(k[:7] + "-01"): v for k, v in b}).groupby(level=0).mean()
         out["fin:col|breakeven"] = {d: float(v) for d, v in bs.items()}
+    bi = inflation_breakevens(placements)
+    if bi:
+        bs = pd.Series([x["be"] for x in bi], index=[pd.Timestamp(x["date"][:7] + "-01") for x in bi]).groupby(level=0).mean()
+        out["fin:col|be_infl"] = {d: float(v) for d, v in bs.items()}
     peso = df[df.kind.isin(PESO_KINDS) & df.life.notna()]
     w = peso.groupby("date").apply(lambda g: (g.life * g.ve).sum() / g.ve.sum(), include_groups=False)
     out["fin:col|life"] = {d: float(v) for d, v in w.items()}
@@ -807,6 +842,18 @@ def collect() -> dict:
         parsed["auctions"] = AU.collect(_get, AU.load(AUCTIONS_FILE))
     except Exception as exc:
         parsed["errors"]["auctions"] = f"auction results: {exc}"
+    # Inflation breakevens: the yearly file, plus the auctions announced after its last settlement date.
+    try:
+        pl = parsed.get("placements") or []
+        last = max((p["settle"] for p in pl), default="")
+        extra = [dict(r, settle=a["date"]) for a in parsed.get("auctions") or [] if a["date"] > last for r in prelim_placements(a)]
+        bi = inflation_breakevens(pl + extra)
+        if bi:
+            bs = pd.Series([x["be"] for x in bi], index=[pd.Timestamp(x["date"][:7] + "-01") for x in bi]).groupby(level=0).mean()
+            parsed["series"]["fin:col|be_infl"] = {d: float(v) for d, v in bs.items()}
+            parsed["be_infl"] = bi
+    except Exception as exc:
+        parsed["errors"]["be_infl"] = f"inflation breakevens: {exc}"
     try:
         parsed["series"].update(collect_holders())
     except Exception as exc:
@@ -884,6 +931,8 @@ def write_tables(directory) -> list[str]:
         t = schedule_table(LAST["quarterly"], LAST.get("monthly"))
         t["source_file"] = LAST.get("quarterly_url")
         put("schedule.json", t)
+    if LAST.get("be_infl"):
+        put("breakeven_inflation.json", {"pairs": LAST["be_infl"]})
     auctions = LAST.get("auctions") or []
     if auctions:
         put("auctions.json", {"auctions": auctions, "summary": [auction_summary(a) for a in auctions], "kinds": dict(KINDS)})

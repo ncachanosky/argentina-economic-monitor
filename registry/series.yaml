@@ -337,6 +337,7 @@ inputs:
   - {id: "a3:oi", source: a3, frequency: D, measure: index, allow_gaps: true, stale_days: 7, label: "Dollar futures: open interest, all contracts, millions of US dollars"}
   - {id: "ust:52w", source: ustreasury, frequency: D, measure: flow, allow_gaps: true, label: "US Treasury 52-week bill, coupon-equivalent yield, %"}
   - {id: "fin:col|tea_fixed_m", source: finanzas, frequency: M, measure: flow, allow_gaps: true, label: "Average yield (TEA, %) of the month's fixed-rate capitalizing placements"}
+  - {id: "fin:col|be_infl", source: finanzas, frequency: M, measure: flow, allow_gaps: true, label: "Breakeven inflation implied by auctions (fixed-rate vs CER-linked), annual %"}
   - {id: "fin:col|breakeven", source: finanzas, frequency: M, measure: flow, allow_gaps: true, label: "Breakeven devaluation implied by auctions (fixed-rate vs dollar-linked), annual %"}
   # International trade (INDEC, Intercambio Comercial Argentino, via datos.gob.ar), millions of US dollars.
   - {id: 74.3_IET_0_M_16, source: datos_gob, frequency: M, measure: flow, label: "Exports of goods, total (FOB)"}
@@ -1694,6 +1695,51 @@ indicators:
       variants:
         headline:          {label: "Headline", expr: "r1((p / lag(p) - 1) * 100) - r1(e)"}
         core:              {label: "Core", expr: "r1((c / lag(c) - 1) * 100) - r1(f)"}
+  - id: inflation_breakeven
+    topic: prices
+    wide: true
+    kind: variants
+    emphasis: actual
+    overlay: true
+    measure: rate
+    validate_as: flow
+    plain_level: true
+    title: Inflation Priced in Treasury Auctions
+    short_title: Breakeven inflation
+    description: >-
+      The inflation that makes a fixed-rate Treasury letter and a CER-linked
+      one of similar maturity pay the same, from the yields of each auction,
+      against what analysts expect (the BCRA's REM survey) and what then
+      happened. Annual %, monthly.
+    source: derived
+    source_label: Secretaría de Finanzas (placements and auction results); BCRA (REM); INDEC (CPI); monitor's calculations
+    frequency: M
+    timing: flow
+    units: "% over 12 months"
+    transforms: [level]
+    ranges: [5Y, Max]
+    no_presidency: true
+    note: >-
+      Auctions: on days the Treasury places a CER-linked instrument and a
+      fixed-rate one maturing within 60 days of each other, (1 + fixed-rate
+      yield) / (1 + real yield) − 1, for maturities of three to eighteen
+      months (the month's average; months without such a pair are blank).
+      It is inflation compensation, not a pure expectation: it includes an
+      inflation risk premium and any liquidity gap between the two kinds of
+      instrument, and the CER's lag of about two months. Survey: the REM
+      median for inflation over the next twelve months. Actual: CPI
+      inflation over the twelve months that followed, known only a year
+      later.
+    method_links: [{anchor: inflation-breakeven, label: "About this chart"}]
+    default: {variant: auctions, transform: level, range: 5Y}
+    derive:
+      method: formula
+      vars: {be: "fin:col|be_infl", rem: "rem:cpi12", p: "@cpi:headline"}
+      variants:
+        auctions: {label: Auctions (breakeven),   expr: "be"}
+        survey:   {label: Survey (REM),           expr: "rem"}
+        actual:   {label: "Actual, next 12 months", expr: "100 * (lag(p, -12) / p - 1)"}
+
   - id: cpi_diffusion
     topic: prices
     wide: true

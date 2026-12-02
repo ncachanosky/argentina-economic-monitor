@@ -12,6 +12,11 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- Inflation Priced in Treasury Auctions (Prices): breakeven inflation from fixed-rate and
+  CER-linked instruments of similar maturity placed on the same date (yearly placements file,
+  and the auction announcements after it), against the REM's twelve-month median and the
+  inflation that followed. New series `fin:col|be_infl`; pairs in
+  `data/tables/finanzas/breakeven_inflation.json`. Methodology section `#inflation-breakeven`.
 - "Code" button: R alongside Python and Stata. Base R `read.csv` (column names kept as
   published), the date as `Date`, and for monthly, quarterly and yearly data a `ts` object with
   any missing periods filled with NA (the five-yearly EFW years before 2000, for instance);
@@ -241,6 +246,10 @@ section becomes its notes.
 
 ### Fixed
 
+- Treasury placements: zero-coupon fixed-rate BONCAPs ("BONCAP/$/TASA CERO/…") were classed
+  as CER-linked, because "CERO" contains "CER": about $15 trillion placed in 2024–2025 now counts
+  as fixed rate in the composition, rollover and placements views, and those bonds no longer get
+  a (meaningless) real yield.
 - Radar view: it drew empty axes on the live site, because the site loads Plotly's basic bundle,
   which has no polar charts. The web is now drawn on plain axes (spokes, rings and labels drawn
   by the Monitor), so it works with the basic bundle, in dark mode and in the PNG.

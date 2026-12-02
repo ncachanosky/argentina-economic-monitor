@@ -40,3 +40,17 @@ def test_summary_and_preliminary_rows():
 def test_links_skip_conversions():
     html = '<a href="/noticias/resultado-de-la-licitacion-por-efectivo-x-18"></a><a href="/noticias/resultado-de-la-licitacion-para-la-conversion-de-la-lelink"></a>'
     assert A.links(html) == ["https://www.argentina.gob.ar/noticias/resultado-de-la-licitacion-por-efectivo-x-18"]
+
+
+def test_tasa_cero_boncap_is_fixed_rate():
+    assert F.classify("BONCAP/$/TASA CERO/17-10-2025", "Tasa efectiva mensual capitalizable 3,90%.", "", "") == "fixed"
+    assert F.classify("BONCER/$/TASA CERO/31-03-2026", "Cero cupón", "", "") == "cer"
+
+
+def test_inflation_breakeven_pairs():
+    pl = [{"settle": "2026-01-16", "kind": "fixed", "name": "LECAP", "maturity": "2026-11-30", "tea": 35.21},
+          {"settle": "2026-01-16", "kind": "cer", "name": "BONCER", "maturity": "2026-11-30", "real": 6.79},
+          {"settle": "2026-01-16", "kind": "cer", "name": "short", "maturity": "2026-02-27", "real": 1.0},     # too short
+          {"settle": "2026-01-16", "kind": "cer", "name": "bad", "maturity": "2026-10-30", "real": -38.8}]    # not a real yield
+    bi = F.inflation_breakevens(pl)
+    assert len(bi) == 1 and bi[0]["be"] == round((1.3521 / 1.0679 - 1) * 100, 2)
