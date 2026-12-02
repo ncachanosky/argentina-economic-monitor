@@ -5953,12 +5953,20 @@
     if (json) return {
       python: `import json, urllib.request\n\nurl = "${url}"\nwith urllib.request.urlopen(url) as r:\n    data = json.load(r)\nprint(data.keys())`,
       stata: `* This chart's data come as JSON; read them in Python (above) and save a CSV,\n* or open them in a browser: ${url}`,
+      r: `# install.packages("jsonlite")\nlibrary(jsonlite)\n\nurl <- "${url}"\ndata <- fromJSON(url)\nstr(data, max.level = 1)`,
     };
     const tsfmt = { M: ["mofd", "%tm"], Q: ["qofd", "%tq"], S: ["hofd", "%th"], Y: ["yofd", "%ty"], D: ["", "%td"] }[f] || ["mofd", "%tm"];
     const per = { M: "monthly", Q: "quarterly", S: "half-yearly", Y: "yearly", D: "daily" }[f] || "";
     const pyFreq = { M: "MS", Q: "QS", Y: "YS" }[f];
+    // R: a ts object for monthly, quarterly and yearly data (daily data: use zoo or xts).
+    const rStart = { M: `c(as.integer(format(df$date[1], "%Y")), as.integer(format(df$date[1], "%m")))`,
+      Q: `c(as.integer(format(df$date[1], "%Y")), (as.integer(format(df$date[1], "%m")) - 1) %/% 3 + 1)`,
+      Y: `as.integer(format(df$date[1], "%Y"))` }[f];
+    const rBy = { M: "month", Q: "quarter", Y: "year" }[f];
+    const rTs = rStart ? `\n\n# As time series (every column but the date), with any missing periods as NA:\nfull <- data.frame(date = seq(df$date[1], df$date[nrow(df)], by = "${rBy}"))\ndf_ts <- merge(full, df, all.x = TRUE)\ny <- ts(df_ts[, -1], start = ${rStart.replace(/df\$date\[1\]/g, "df_ts$date[1]")}, frequency = ${{ M: 12, Q: 4, Y: 1 }[f]})` : "";
     return {
       python: `import pandas as pd\n\n# ${per} data${meta.units ? `; units: ${meta.units}` : ""}\nurl = "${url}"\ndf = pd.read_csv(url, parse_dates=["date"], index_col="date")${pyFreq ? `\ndf = df.asfreq("${pyFreq}")` : ""}\nprint(df.tail())`,
+      r: `# ${per} data${meta.units ? `; units: ${meta.units}` : ""}\nurl <- "${url}"\ndf <- read.csv(url, check.names = FALSE)   # keep the column names as published\ndf$date <- as.Date(df$date)\nnames(df)\ntail(df)${rTs}`,
       stata: `* ${per} data${meta.units ? `; units: ${meta.units}` : ""}\nimport delimited "${url}", varnames(1) clear\ngen t = ${tsfmt[0] ? `${tsfmt[0]}(date(date, "YMD"))` : `date(date, "YMD")`}\nformat t ${tsfmt[1]}\ndrop date\norder t\ntsset t${f === "D" ? ", daily" : ""}\n* Variable names come from the column headers; see -describe-.`,
     };
   }
@@ -5967,7 +5975,7 @@
     const ta = h("textarea", { class: "embed-code", readonly: true, rows: 9, wrap: "off", "aria-label": "Code", spellcheck: "false" });
     let lang = "python";
     const status = h("span", { class: "embed-status", role: "status" });
-    const seg = segmented([["python", "Python"], ["stata", "Stata"]], lang, (k) => { lang = k; seg.update(k); ta.value = C[k]; status.textContent = ""; }, "Language");
+    const seg = segmented([["python", "Python"], ["stata", "Stata"], ["r", "R"]], lang, (k) => { lang = k; seg.update(k); ta.value = C[k]; status.textContent = ""; }, "Language");
     ta.value = C[lang];
     const close = () => dlg.remove();
     const dlg = h("div", { class: "embed-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Load this chart's data" },
@@ -5997,7 +6005,7 @@
           const all = actions.querySelector('a.btn[href$=".csv"], a.btn[href$=".json"]');
           if (!all) return [];
           const href = all.getAttribute("href").replace(/\.es\.csv$/, ".csv");   // English headers: stable variable names
-          return [h("button", { class: "btn", type: "button", title: "Code to load this chart's data in Python or Stata", onclick: () => codeDialog(card, id, href) }, "Code")];
+          return [h("button", { class: "btn", type: "button", title: "Code to load this chart's data in Python, Stata or R", onclick: () => codeDialog(card, id, href) }, "Code")];
         })(),
         h("button", { class: "btn", type: "button", title: "Copy a link to this chart (with a preview for social media)", onclick: (e) => shareCard(card, id, e.currentTarget) }, "Share"),
         h("button", { class: "btn", type: "button", title: "Embed this chart in another page", onclick: () => embedDialog(card, id) }, "Embed"),

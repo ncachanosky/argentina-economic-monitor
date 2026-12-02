@@ -12,6 +12,10 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- "Code" button: R alongside Python and Stata. Base R `read.csv` (column names kept as
+  published), the date as `Date`, and for monthly, quarterly and yearly data a `ts` object with
+  any missing periods filled with NA (the five-yearly EFW years before 2000, for instance);
+  `jsonlite` for the few cards whose data come as JSON.
 - Economic Freedom radar: compare Argentina with another country or the Latin American median in
   the same year (14 countries and the median; the default), as well as with another year. The
   summary line gives Argentina's summary rating and world rank and the areas with the widest
