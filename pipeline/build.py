@@ -281,6 +281,15 @@ def build(out: Path, tag: str, with_data: bool = True) -> None:
                 pg.write_text(pg.read_text(encoding="utf-8").replace("<!--DATA_CATALOG-->", html_list), encoding="utf-8")
         from . import social
         print(f"social: {social.build(out, reg, base)} preview images")
+        # Release cards (pipeline/release_cards.py), listed on the About page with their posts.
+        from . import release_cards
+        cards = release_cards.build(out, base)
+        print(f"release cards: {len(cards)}")
+        for lang, prefix in (("en", ""), ("es", "es/")):
+            pg = out / prefix / "about" / "index.html"
+            if pg.exists():
+                root = "../" * (1 + prefix.count("/"))
+                pg.write_text(pg.read_text(encoding="utf-8").replace("<!--RELEASE_CARDS-->", release_cards.about_html(cards, lang, root)), encoding="utf-8")
         # Plain-text latest values: a list on each topic page (read by crawlers before the charts
         # replace it) and /llms.txt for AI assistants.
         for lang, prefix in (("en", ""), ("es", "es/")):

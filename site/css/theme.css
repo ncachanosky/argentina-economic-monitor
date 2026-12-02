@@ -660,3 +660,13 @@ table.statement th.st-cur, table.statement td.st-cur { border-left: 2px solid va
 .promo-list { padding-left: 1.2em; }
 .promo-preview { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .promo-preview img { height: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); }
+
+.rc-list { display: grid; gap: 18px; margin: 10px 0 8px; }
+.rc { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+.rc img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.rc-body { min-width: 0; font-family: var(--font-ui); font-size: .92rem; }
+.rc-label { display: block; color: var(--ink-2); }
+.rc-dl { margin: 6px 0; }
+.rc-post span { display: block; font-size: .8rem; color: var(--ink-2); }
+.rc-post textarea { width: 100%; font: inherit; font-size: .85rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); resize: vertical; }
+@media (max-width: 720px) { .rc { grid-template-columns: 1fr; } }
