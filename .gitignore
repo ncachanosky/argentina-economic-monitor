@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 .DS_Store
 _report/
+tools/promo/.render/

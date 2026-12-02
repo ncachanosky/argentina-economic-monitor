@@ -12,6 +12,12 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- A flyer and images to share the Monitor, in English and Spanish, linked from About ("Share
+  the Monitor"): a one-page PDF (US Letter in English, A4 in Spanish) with what the Monitor
+  covers, what sets it apart and a QR code to the site; and post images for X (1200 × 675),
+  LinkedIn and Facebook links (1200 × 630) and feed posts (1080 × 1080, 1080 × 1350), with
+  the long-run GDP per capita chart. They describe the Monitor, not its latest figures, so
+  they do not go stale with each release. Built from HTML with `tools/promo/build.py`.
 - Inflation Priced in Treasury Auctions (Prices): breakeven inflation from fixed-rate and
   CER-linked instruments of similar maturity placed on the same date (yearly placements file,
   and the auction announcements after it), against the REM's twelve-month median and the

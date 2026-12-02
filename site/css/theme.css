@@ -655,3 +655,8 @@ table.statement th.st-cur, table.statement td.st-cur { border-left: 2px solid va
 .auc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .auc-grid .chart.auc-small { height: 240px; min-width: 0; }
 @media (max-width: 700px) { .auc-grid { grid-template-columns: 1fr; } }
+
+/* About: sharing the Monitor */
+.promo-list { padding-left: 1.2em; }
+.promo-preview { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.promo-preview img { height: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); }
