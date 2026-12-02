@@ -290,6 +290,15 @@ def build(out: Path, tag: str, with_data: bool = True) -> None:
             if pg.exists():
                 root = "../" * (1 + prefix.count("/"))
                 pg.write_text(pg.read_text(encoding="utf-8").replace("<!--RELEASE_CARDS-->", release_cards.about_html(cards, lang, root)), encoding="utf-8")
+        # The quarter in data (pipeline/quarter_card.py): the last complete quarter.
+        from . import quarter_card
+        qc = quarter_card.build(out, base)
+        print(f"quarter card: {qc[0]['quarter'] if qc else 'none'}")
+        for lang, prefix in (("en", ""), ("es", "es/")):
+            pg = out / prefix / "about" / "index.html"
+            if pg.exists():
+                root = "../" * (1 + prefix.count("/"))
+                pg.write_text(pg.read_text(encoding="utf-8").replace("<!--QUARTER_CARD-->", quarter_card.about_html(qc, lang, root)), encoding="utf-8")
         # Plain-text latest values: a list on each topic page (read by crawlers before the charts
         # replace it) and /llms.txt for AI assistants.
         for lang, prefix in (("en", ""), ("es", "es/")):

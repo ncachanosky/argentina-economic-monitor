@@ -22,3 +22,10 @@ def test_cpi_card_from_payload(tmp_path):
     c = R.cpi(tmp_path, "en")
     assert c["headline"] == "2.0%" and c["facts"][0][0] == "26.8%" and c["facts"][2][0] == "1.9%"
     assert "against 1.9% expected" in c["post"]
+
+
+def test_last_complete_quarter_and_label():
+    from pipeline import quarter_card as Q
+    q = Q.last_complete_quarter(pd.Timestamp("2026-12-02"))
+    assert str(q) == "2026Q3" and Q.q_label(q, "en") == "Q3 2026 (Jul–Sep)"
+    assert Q.last_complete_quarter(pd.Timestamp("2027-01-05")) == pd.Period("2026Q4")

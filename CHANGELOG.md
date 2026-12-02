@@ -12,6 +12,11 @@ Changes since the last release, recorded as they are made. At the next release t
 section becomes its notes.
 
 ### Added
+- The quarter in data: one image a quarter with eight tiles (inflation, EMAE, GDP, primary
+  balance, official exchange rate and CCL gap, gross reserves, country risk, real wages), each
+  with its value, change over the quarter, a two-year line with the quarter shaded and its own
+  period. Square and portrait, English and Spanish, with a post; built for the last complete
+  quarter (`pipeline/quarter_card.py`) and listed on About.
 - Release cards: an image and a ready-to-paste post for the latest release of five series
   (monthly inflation, EMAE, quarterly GDP, the Economic Freedom of the World rating and the
   national budget's monthly balance), in English and Spanish, wide (1200 × 675: X and link
