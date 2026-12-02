@@ -274,6 +274,11 @@ section becomes its notes.
 
 ### Fixed
 
+- UCA-ODSA poverty (poverty card, "UCA" variant): added the third quarter of 2025 (36.3%,
+  indigence 6.8%) and 2026 (43.4%, 9.8%, released on 2 December 2026); 2024 takes the UCA's
+  revised figure (45.6% and 11.2%, first published as 49.9% and 12.3%), and the first
+  publication is kept in the series' vintages.
+
 - Treasury placements: zero-coupon fixed-rate BONCAPs ("BONCAP/$/TASA CERO/…") were classed
   as CER-linked, because "CERO" contains "CER": about $15 trillion placed in 2024–2025 now counts
   as fixed rate in the composition, rollover and placements views, and those bonds no longer get
