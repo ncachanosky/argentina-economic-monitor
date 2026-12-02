@@ -141,12 +141,12 @@ def flyer_html(lang: str) -> str:
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>{BASE_CSS}
 @page {{ size: {size}; margin: 0; }}
 body {{ width: 100%; }}
-.page {{ height: {"11in" if lang == "en" else "297mm"}; overflow: hidden; padding: 0.55in 0.6in 0.45in; display: flex; flex-direction: column; gap: 0.17in; }}
+.page {{ height: {"11in" if lang == "en" else "297mm"}; overflow: hidden; padding: 0.6in 0.65in 0.75in; display: flex; flex-direction: column; gap: 0.15in; }}
 header {{ display: flex; align-items: center; gap: 0.2in; border-bottom: 3px solid var(--copper); padding-bottom: 0.16in; }}
 header svg {{ width: 0.78in; height: 0.78in; flex: none; }}
 .name {{ font-family: var(--sans); font-weight: 700; font-size: 26pt; line-height: 1.05; letter-spacing: .005em; }}
 .by {{ font-family: var(--sans); font-size: 10.5pt; color: var(--copper-ink); text-transform: uppercase; letter-spacing: .12em; margin-top: 4pt; }}
-.tagline {{ font-family: var(--serif); font-size: 15pt; line-height: 1.35; margin: 0; max-width: 6.6in; }}
+.tagline {{ font-family: var(--serif); font-size: 14pt; line-height: 1.35; margin: 0; max-width: 6.6in; }}
 .facts {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.14in; }}
 .fact {{ background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 9pt 11pt; }}
 .fact b {{ display: block; font-family: var(--sans); font-size: 15pt; color: var(--copper-ink); }}
@@ -154,16 +154,16 @@ header svg {{ width: 0.78in; height: 0.78in; flex: none; }}
 h2 {{ font-family: var(--sans); font-size: 11pt; text-transform: uppercase; letter-spacing: .12em; color: var(--copper-ink); margin: 0 0 6pt; }}
 .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }}
 ul {{ list-style: none; margin: 0; padding: 0; }}
-.topics li {{ font-family: var(--sans); font-size: 9.6pt; line-height: 1.25; padding: 3.2pt 0; border-bottom: 1px solid var(--rule); }}
+.topics li {{ font-family: var(--sans); font-size: 9.4pt; line-height: 1.22; padding: 2.4pt 0; border-bottom: 1px solid var(--rule); }}
 .topics li b {{ display: block; font-size: 10.2pt; }}
 .topics li span {{ color: var(--ink2); }}
-.apart li {{ font-family: var(--serif); font-size: 10.4pt; line-height: 1.33; padding: 0 0 6.5pt 13pt; position: relative; }}
+.apart li {{ font-family: var(--serif); font-size: 10.2pt; line-height: 1.3; padding: 0 0 5pt 13pt; position: relative; }}
 .apart li::before {{ content: ""; position: absolute; left: 0; top: 6pt; width: 6pt; height: 6pt; border-radius: 50%; background: var(--copper); }}
 .apart li b {{ font-family: var(--sans); }}
 .take {{ font-family: var(--serif); font-size: 10.4pt; line-height: 1.38; margin: 0; }}
 .lang {{ font-family: var(--sans); font-size: 9.6pt; color: var(--ink2); margin: 5pt 0 0; }}
 footer {{ margin-top: auto; display: flex; align-items: center; gap: 0.25in; border-top: 1px solid var(--rule); padding-top: 0.16in; }}
-footer img {{ width: 1.15in; height: 1.15in; flex: none; }}
+footer img {{ width: 1.05in; height: 1.05in; flex: none; }}
 .scan {{ font-family: var(--sans); font-size: 9.5pt; color: var(--ink2); text-transform: uppercase; letter-spacing: .1em; }}
 .url {{ font-family: var(--sans); font-weight: 700; font-size: 12.5pt; margin: 2pt 0 6pt; word-break: break-all; }}
 .small {{ font-family: var(--sans); font-size: 8.8pt; color: var(--ink2); line-height: 1.35; margin: 0; }}
@@ -244,6 +244,10 @@ def build() -> list[Path]:
             pg = b.new_page()
             pg.goto(f.as_uri())
             pg.wait_for_timeout(400)
+            # The page is a fixed sheet with hidden overflow: stop if the content no longer fits.
+            over = pg.evaluate("(() => { const p = document.querySelector('.page'); return p.scrollHeight - p.clientHeight; })()")
+            if over > 0:
+                raise SystemExit(f"flyer-{lang}: the content is {over}px taller than the page")
             pdf = OUT / f"flyer-{lang}.pdf"
             pg.pdf(path=str(pdf), format="Letter" if lang == "en" else "A4", print_background=True, prefer_css_page_size=True)
             made.append(pdf)
