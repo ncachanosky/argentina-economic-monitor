@@ -1543,12 +1543,19 @@
             line: { color: cssVar("--ink-3"), width: 1.2, dash: "dash" }, opacity: 0.6, _light: "#85909A", connectgaps: false,
             hovertemplate: `%{x|${DF}}: %{y:${yFmt()}}${sfx}<extra>${o.v.label}</extra>` });
         }
+        // Overlays run to the latest observation among the shown series, not only the main one's
+        // (e.g. the UCA's poverty survey, out before INDEC's semester).
+        const xEnd = ind.overlay ? keys.reduce((e, k) => {
+          const yk = (k === state.variant ? main : series(k)).y;
+          for (let i = yk.length - 1; i >= 0; i--) if (yk[i] !== null && yk[i] !== undefined) return ind.dates[i] > e ? ind.dates[i] : e;
+          return e;
+        }, x.length ? x[x.length - 1] : "") : null;
         keys.forEach((k, slot) => {
           if (FAN && (k === FAN.lo || k === FAN.hi)) return;   // drawn as a band below
           const s = k === state.variant ? main : series(k);
           // Overlays keep empty months in range so a gap in one series shows as a gap.
           // (Daily overlays drop each series' empty days, since sources keep different calendars.)
-          const ii = ind.overlay ? ind.dates.map((d, i) => i).filter((i) => (!start || ind.dates[i] >= start) && (!x.length || ind.dates[i] <= x[x.length - 1]) && (!["D", "S", "Y"].includes(ind.frequency) || s.y[i] !== null)) : idx;
+          const ii = ind.overlay ? ind.dates.map((d, i) => i).filter((i) => (!start || ind.dates[i] >= start) && (!xEnd || ind.dates[i] <= xEnd) && (!["D", "S", "Y"].includes(ind.frequency) || s.y[i] !== null)) : idx;
           let xx = ii.map((i) => ind.dates[i]), yy = ii.map((i) => s.y[i]);
           const shifted = LSH && state.lag && LSH.variants.includes(k);
           if (shifted) xx = xx.map((d) => addMonths(d, state.lag));

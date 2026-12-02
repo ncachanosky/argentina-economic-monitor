@@ -274,6 +274,11 @@ section becomes its notes.
 
 ### Fixed
 
+- Charts with several series cut every series at the last date of the main one, so a series
+  that is more current was hidden at its end: the UCA's poverty survey for the third quarter of
+  2026 (INDEC's latest is the first half) and the dollar futures in expected devaluation. Now
+  each series runs to its own latest observation.
+
 - UCA-ODSA poverty (poverty card, "UCA" variant): added the third quarter of 2025 (36.3%,
   indigence 6.8%) and 2026 (43.4%, 9.8%, released on 2 December 2026); 2024 takes the UCA's
   revised figure (45.6% and 11.2%, first published as 49.9% and 12.3%), and the first
