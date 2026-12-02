@@ -17,7 +17,8 @@ section becomes its notes.
   national budget's monthly balance), in English and Spanish, wide (1200 × 675: X and link
   posts on LinkedIn and Facebook) and square (1080 × 1080: feed posts). Drawn by the build from
   the charts' own data (`pipeline/release_cards.py`, in the site's fonts), so they update with
-  each release; listed on About under "Release cards".
+  each release; listed on About under "Release cards". The Economic Freedom card plots Argentina's summary
+  rating against the Latin American median since 2000, in the same layout as the others.
 - A flyer and images to share the Monitor, in English and Spanish, linked from About ("Share
   the Monitor"): a one-page PDF (US Letter in English, A4 in Spanish) with what the Monitor
   covers, what sets it apart and a QR code to the site; and post images for X (1200 × 675),

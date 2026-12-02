@@ -153,14 +153,12 @@ def efw(out: Path, lang: str) -> dict | None:
     i = p["dates"].index(t.strftime("%Y-%m-%d"))
     rk = (p.get("radar_rank") or {})
     rank, count = (rk.get("rank") or [None])[i], (rk.get("count") or [None])[i]
-    axes = ["a1", "a2", "a3", "a4", "a5"]
-    labels = {"en": ["Size of\ngovernment", "Legal system and\nproperty rights", "Sound\nmoney", "Freedom\nto trade", "Regulation"],
-              "es": ["Tamaño\ndel Estado", "Sistema legal y\nderechos de propiedad", "Moneda\nsana", "Libertad para\ncomerciar", "Regulación"]}[lang]
-    arg = [p["variants"][k]["values"][i] for k in axes]
     peer = next((q for q in p.get("radar_peers") or [] if q["key"] == "latam"), None)
-    webs = [(arg, "Argentina", COPPER)]
-    if peer and all(peer["values"][k][i] is not None for k in axes):
-        webs.insert(0, ([peer["values"][k][i] for k in axes], "Latin America (median)" if lang == "en" else "América Latina (mediana)", INK3))
+    # Annual since 2000 (the index is five-yearly before), Argentina against the Latin American median.
+    lines = [(sm[sm.index.year >= 2000], "Argentina", COPPER)]
+    if peer and peer["values"].get("summary"):
+        lm = pd.Series(peer["values"]["summary"], index=pd.to_datetime(p["dates"]), dtype=float).dropna()
+        lines.append((lm[lm.index.year >= 2000], "Latin America (median)" if lang == "en" else "América Latina (mediana)", INK3))
     prev = sm.iloc[-2] if len(sm) > 1 else None
     facts = []
     if rank:
@@ -175,7 +173,7 @@ def efw(out: Path, lang: str) -> dict | None:
             + (f", puesto {int(rank)} de {int(count)}." if rank else "."))
     return {"id": "inst_efw_areas", "page": "institutions", "date": t, "kicker": "Economic freedom" if lang == "en" else "Libertad económica",
             "headline": num(sm.iloc[-1], 2, lang), "head_label": (f"Argentina's rating out of 10, {t.year} data (Fraser Institute)" if lang == "en" else f"calificación de la Argentina sobre 10, datos de {t.year} (Fraser Institute)"),
-            "facts": facts, "chart": ("radar", labels, webs, "The five areas, 0 to 10" if lang == "en" else "Las cinco áreas, de 0 a 10"), "post": post}
+            "facts": facts, "chart": ("lines", lines, "", "Summary rating, 0 to 10, since 2000" if lang == "en" else "Calificación general, de 0 a 10, desde 2000"), "post": post}
 
 
 def budget(out: Path, lang: str) -> dict | None:
@@ -221,7 +219,8 @@ def _fonts():
 def _date_ticks(ax, idx, lang, freq):
     import matplotlib.dates as mdates
     span = (idx[-1] - idx[0]).days
-    loc = mdates.YearLocator() if span > 900 else mdates.MonthLocator(bymonth=[1, 4, 7, 10])
+    years = span / 365.25
+    loc = (mdates.YearLocator(base=max(1, int(round(years / 6)))) if span > 900 else mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
     ax.xaxis.set_major_locator(loc)
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y") if span > 900 else
                                  __import__("matplotlib.ticker", fromlist=["FuncFormatter"]).FuncFormatter(
@@ -349,8 +348,17 @@ def _chart(ax, ch: tuple, lang: str, sans: str) -> None:
         for s, lab, col in ch[1]:
             ax.plot(s.index, s.values, color=col, lw=2.4, label=lab)
             ax.plot(s.index[-1:], s.values[-1:], "o", color=col, ms=6)
-        ax.axhline(0, color=INK3, lw=0.8)
-        ax.legend(loc="upper left", frameon=False, prop={"family": sans, "size": 11}, labelcolor=INK2, ncol=2)
+        if ch[2] == "%":            # balances: zero matters; ratings: let the axis fit the data
+            ax.axhline(0, color=INK3, lw=0.8)
+        else:
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: num(v, 0 if v == int(v) else 1, lang)))
+            last = ch[1][0][0]
+            ax.annotate(num(last.iloc[-1], 2, lang), (last.index[-1], last.iloc[-1]), xytext=(6, -2), textcoords="offset points",
+                        color=COPPER_INK, fontsize=13, weight="bold", family=sans, va="center")
+        if ch[2] != "%":            # room above the lines for the legend
+            lo, hi = ax.get_ylim()
+            ax.set_ylim(lo, hi + (hi - lo) * 0.18)
+        ax.legend(loc="upper left" if ch[2] == "%" else "upper right", frameon=False, prop={"family": sans, "size": 11}, labelcolor=INK2, ncol=2)
         _date_ticks(ax, ch[1][0][0].index, lang, "M")
 
 
