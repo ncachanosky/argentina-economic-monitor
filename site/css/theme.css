@@ -667,6 +667,9 @@ table.statement th.st-cur, table.statement td.st-cur { border-left: 2px solid va
 .rc-body { min-width: 0; font-family: var(--font-ui); font-size: .92rem; }
 .rc-label { display: block; color: var(--ink-2); }
 .rc-dl { margin: 6px 0; }
+.rc-meta { margin: 0; color: var(--ink-3, #85909A); font-size: 0.85em; }
+.qc-archive { padding-left: 1.2em; }
+.qc-archive li { margin: 4px 0; }
 .rc-post span { display: block; font-size: .8rem; color: var(--ink-2); }
 .rc-post textarea { width: 100%; font: inherit; font-size: .85rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); resize: vertical; }
 @media (max-width: 720px) { .rc { grid-template-columns: 1fr; } }

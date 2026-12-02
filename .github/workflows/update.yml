@@ -88,6 +88,23 @@ jobs:
         # pair new data with stale code.
         run: python -m pipeline.build --out _site --tag "${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M)"
 
+      - name: Commit frozen quarterly images
+        # The build freezes the quarter-in-data image into data/social/quarter/ once its
+        # freeze date has passed (pipeline/quarter_card.py); keep it so later builds serve it.
+        run: |
+          git add data/social/quarter/
+          if git diff --cached --quiet; then
+            echo "Nothing to freeze."
+          else
+            git commit -m "data: freeze the quarterly image $(date -u +%Y-%m-%d)"
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase -q origin main; then git push && { ok=1; break; }; else git rebase --abort || true; fi
+              sleep 5
+            done
+            [ "$ok" = 1 ] || echo "::warning::could not push the frozen quarterly image; the next run freezes it again"
+          fi
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

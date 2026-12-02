@@ -29,3 +29,33 @@ def test_last_complete_quarter_and_label():
     q = Q.last_complete_quarter(pd.Timestamp("2026-12-02"))
     assert str(q) == "2026Q3" and Q.q_label(q, "en") == "Q3 2026 (Jul–Sep)"
     assert Q.last_complete_quarter(pd.Timestamp("2027-01-05")) == pd.Period("2026Q4")
+
+
+def test_quarter_card_freezes_once(tmp_path, monkeypatch):
+    from pipeline import quarter_card as Q
+    assert Q.freeze_date(pd.Period("2026Q4")) == pd.Timestamp("2027-01-16")
+    calls = []
+
+    def fake(out, d, q, site, as_of, provisional):
+        calls.append((str(q), provisional))
+        name = f"quarter-{q.year}q{q.quarter}-en-square.png"
+        (d / name).write_bytes(b"png")
+        return [{"quarter": f"{q.year}Q{q.quarter}", "lang": "en", "files": {"square": name, "portrait": name}, "post": "",
+                 "as_of": as_of.date().isoformat(), "provisional": provisional}]
+
+    monkeypatch.setattr(Q, "_render", fake)
+    out, arc = tmp_path / "site", tmp_path / "archive"
+    # Before the freeze date: provisional, nothing archived.
+    m = Q.build(out, "s/", archive=arc, today=pd.Timestamp("2026-10-10"))
+    assert m[0]["provisional"] and not (arc / "index.json").exists()
+    # On or after it: drawn once more into the archive.
+    m = Q.build(out, "s/", archive=arc, today=pd.Timestamp("2026-10-20"))
+    assert not m[0]["provisional"] and (arc / "quarter-2026q3-en-square.png").exists()
+    # Later builds serve the frozen image without drawing it again, and list it once the next quarter is current.
+    n = len(calls)
+    m = Q.build(out, "s/", archive=arc, today=pd.Timestamp("2026-12-02"))
+    assert len(calls) == n and m[0]["as_of"] == "2026-10-20"
+    m = Q.build(out, "s/", archive=arc, today=pd.Timestamp("2027-01-05"))
+    assert [(x["quarter"], x["provisional"]) for x in m] == [("2026Q4", True), ("2026Q3", False)]
+    assert (out / "social/quarter/quarter-2026q3-en-square.png").exists()
+    assert "Past quarters" in Q.about_html(m, "en", "../")
