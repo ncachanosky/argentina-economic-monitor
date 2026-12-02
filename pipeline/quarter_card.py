@@ -1,11 +1,13 @@
 """The quarter in data: one image a quarter with eight indicators, to share on social media.
 
-For the last complete calendar quarter, eight tiles: inflation, activity (EMAE), the primary
-balance, GDP, the real exchange rate (with the official rate and the CCL gap), gross reserves
-(with net), country risk and real wages. Each shows its latest value within the quarter, the
-same measure a quarter earlier, a small line of the last two years with the quarter shaded and
-its first and last values labelled, and its own period, since the official releases lag the
-calendar. Square (1080x1080) and portrait (1080x1350), English and Spanish, with a post to paste.
+For the last complete calendar quarter, eight tiles: inflation, activity (EMAE), the ex-ante
+real interest rate, real wages, the real exchange rate (its change set against the official
+rate's and inflation's, and the CCL gap), the primary balance, gross reserves (with net) and
+country risk. Each shows its latest value within the quarter with an arrow for the direction
+of the change, the same measure a quarter earlier, a small line of the last two years with the
+quarter shaded and its first and last values labelled, and its own period, since the official
+releases lag the calendar. Square (1080x1080) and portrait (1080x1350), English and Spanish,
+with a post and an image description (alt text) to paste.
 
 An edition is provisional until its freeze date (the 16th of the month after the quarter, once
 the CPI for its last month is out); the first build from then on draws it one last time into
@@ -22,6 +24,8 @@ import pandas as pd
 from .release_cards import (BG, COPPER, COPPER_INK, FONTS, INK, INK2, INK3, NAME, RULE, SHORT, _fonts, _load, _s,
                             num)
 
+# Grid order, by rows: prices and money on the left; activity, income and the budget on the right.
+ORDER = ["infl", "emae", "rate", "wages", "rer", "fiscal", "res", "risk"]
 SIZES = {"square": (10.8, 10.8), "portrait": (10.8, 13.5)}
 DPI = 100
 
@@ -41,14 +45,16 @@ def _per_m(ts: pd.Timestamp, lang: str) -> str:
 
 
 def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
-    """The eight tiles: {name, value, sub, prev, period, line (series), shade (start, end), kind, dec}.
+    """The eight tiles, in grid order (by rows; prices and money in the left column, activity,
+    income and fiscal in the right): {name, value, unit, sub, prev, dir, period, line, shade, kind, dec}.
 
-    `prev` is the same headline measure one quarter earlier; `dec` the decimals for the labels
-    on the first and last points of the small chart."""
+    `prev` is the same headline measure a quarter earlier (the tile's own previous quarter) and
+    `dir` the direction of the change (1, -1 or 0 when equal as shown); `dec` the decimals for
+    the labels on the first and last points of the small chart."""
     E = lang == "en"
     end, start = q.end_time.normalize(), q.start_time
     prev_end = (q - 1).end_time.normalize()
-    out_t = []
+    T = {}
 
     def at(s: pd.Series, t: pd.Timestamp):
         s = _upto(s.dropna(), t)
@@ -64,7 +70,8 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
     def pct(x, sign=False):
         return None if x is None or pd.isna(x) else num(x, 1, lang, sign) + "%"
 
-    # 1. Inflation: 12 months to the quarter's last month, and the quarter's monthly rates.
+    # Inflation: 12 months to the quarter's last month, and the quarter's monthly rates.
+    qcum = None
     p = _load(out, "cpi")
     if p:
         lv = _upto(_s(p, "headline"), end)
@@ -72,78 +79,100 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
         yoy = (lv / lv.shift(12) - 1) * 100
         inq = mom[(mom.index >= start) & (mom.index <= end)]
         qcum = ((1 + inq / 100).prod() - 1) * 100 if len(inq) == 3 else None
-        out_t.append({"name": "Inflation" if E else "Inflación", "value": pct(yoy.iloc[-1]),
-                      "prev": pct(at(yoy, pq(lv.index[-1]))[1]),
-                      "sub": (f"over 12 months · {' / '.join(num(x, 1, lang) for x in inq)}% a month" if E
-                              else f"en 12 meses · {' / '.join(num(x, 1, lang) for x in inq)}% mensual")
-                      + ((f" · {num(qcum, 1, lang)}% in the quarter" if E else f" · {num(qcum, 1, lang)}% en el trimestre") if qcum is not None else ""),
-                      "period": _per_m(lv.index[-1], lang), "line": mom.iloc[-24:], "kind": "bars", "dec": 1})
-    # 2. Activity: EMAE, seasonally adjusted, quarter average against the previous quarter.
+        T["infl"] = {"name": "Inflation" if E else "Inflación", "value": pct(yoy.iloc[-1]), "v": yoy.iloc[-1],
+                     "prev": pct(at(yoy, pq(lv.index[-1]))[1]), "v0": at(yoy, pq(lv.index[-1]))[1],
+                     "sub": (f"over 12 months · {' / '.join(num(x, 1, lang) for x in inq)}% a month" if E
+                             else f"en 12 meses · {' / '.join(num(x, 1, lang) for x in inq)}% mensual")
+                     + ((f" · {num(qcum, 1, lang)}% in the quarter" if E else f" · {num(qcum, 1, lang)}% en el trimestre") if qcum is not None else ""),
+                     "period": _per_m(lv.index[-1], lang), "line": mom.iloc[-24:], "kind": "bars", "dec": 1}
+    # Activity: EMAE, seasonally adjusted, quarter average against the previous quarter.
     p = _load(out, "emae")
     if p:
         sa = _upto(_s(p, "sa"), end)
         qa = sa.groupby(sa.index.to_period("Q")).agg(["mean", "count"])
         qa = qa[qa["count"] == 3]["mean"]
-        if len(qa) > 1:
-            last_q = qa.index[-1]
+        if len(qa) > 2:
             ch = (qa / qa.shift(1) - 1) * 100
             m_ch = (sa.iloc[-1] / sa.iloc[-2] - 1) * 100
-            out_t.append({"name": "Activity (EMAE)" if E else "Actividad (EMAE)", "value": pct(ch.iloc[-1], True),
-                          "prev": pct(ch.iloc[-2], True) if len(ch) > 2 else None,
-                          "sub": (f"quarter on quarter, seasonally adjusted · {num(m_ch, 1, lang, True)}% in {SHORT[lang][sa.index[-1].month - 1]}" if E
-                                  else f"trimestral, desestacionalizado · {num(m_ch, 1, lang, True)}% en {SHORT[lang][sa.index[-1].month - 1]}"),
-                          "period": q_label(last_q, lang).split(" (")[0], "line": sa.iloc[-24:], "kind": "line", "dec": 0})
-    # Order: the grid reads by rows, so activity and GDP stack in the right-hand column.
-    # 3. Primary balance: 12 months as % of GDP, and the quarter's total.
-    p, g = _load(out, "fiscal_balance_monthly"), _load(out, "fiscal_balance")
-    if p and g:
-        pr = _upto(_s(p, "primary"), end)
-        gp = _upto(_s(g, "primary"), end)
-        inq = pr[(pr.index >= start) & (pr.index <= end)]
-        amt = (f"$ {num(inq.sum() / 1e6, 2, lang)} " + ("tn" if E else "billones")) if len(inq) == 3 else None
-        out_t.append({"name": "Primary balance" if E else "Resultado primario", "value": pct(gp.iloc[-1], True),
-                      "prev": pct(at(gp, pq(gp.index[-1]))[1], True),
-                      "sub": ("of GDP over 12 months" if E else "del PIB en 12 meses")
-                      + ((f" · {amt} in the quarter" if E else f" · {amt} en el trimestre") if amt else ""),
-                      "period": _per_m(gp.index[-1], lang), "line": gp.iloc[-24:], "kind": "line", "zero": True, "dec": 1})
-    # 4. GDP: the latest quarter published by the quarter's end (it comes out about 11 weeks later).
-    p = _load(out, "gdp")
+            T["emae"] = {"name": "Activity (EMAE)" if E else "Actividad (EMAE)", "value": pct(ch.iloc[-1], True), "v": ch.iloc[-1],
+                         "prev": pct(ch.iloc[-2], True), "v0": ch.iloc[-2],
+                         "sub": (f"quarter on quarter, seasonally adjusted · {num(m_ch, 1, lang, True)}% in {SHORT[lang][sa.index[-1].month - 1]}" if E
+                                 else f"trimestral, desestacionalizado · {num(m_ch, 1, lang, True)}% en {SHORT[lang][sa.index[-1].month - 1]}"),
+                         "period": q_label(qa.index[-1], lang).split(" (")[0], "line": sa.iloc[-24:], "kind": "line", "dec": 0}
+    # Real interest rate: TAMAR against the inflation expected for the next 12 months (REM), ex ante.
+    p = _load(out, "policy_rate_real")
     if p:
-        sa, og = _upto(_s(p, "sa"), end), _upto(_s(p, "original"), end)
-        qoq = (sa / sa.shift(1) - 1) * 100
-        yoy = (og / og.shift(4) - 1) * 100
-        out_t.append({"name": "GDP" if E else "PIB", "value": pct(qoq.iloc[-1], True), "prev": pct(qoq.iloc[-2], True),
-                      "sub": (f"quarter on quarter, seasonally adjusted · {num(yoy.iloc[-1], 1, lang, True)}% y/y" if E
-                              else f"trimestral, desestacionalizado · {num(yoy.iloc[-1], 1, lang, True)}% interanual"),
-                      "period": q_label(sa.index[-1].to_period("Q"), lang).split(" (")[0], "line": qoq.iloc[-8:], "kind": "bars",
-                      "shade": (sa.index[-1], sa.index[-1] + pd.offsets.QuarterEnd(0)), "dec": 1})
-    # 5. Real exchange rate: BCRA multilateral index at quarter-end; the official rate and the CCL gap.
+        rr = _upto(_s(p, "tamar"), end)
+        if len(rr):
+            t1, v1 = rr.index[-1], rr.iloc[-1]
+            _, v0 = at(rr, pq(t1))
+            _, ex = at(_s(p, "expected"), t1)
+            T["rate"] = {"name": "Real interest rate" if E else "Tasa de interés real", "value": pct(v1, True), "v": v1,
+                         "prev": pct(v0, True), "v0": v0,
+                         "sub": (f"TAMAR against {num(ex, 1, lang)}% expected inflation (REM, next 12 months), effective annual" if E
+                                 else f"TAMAR contra {num(ex, 1, lang)}% de inflación esperada (REM, 12 meses), efectiva anual") if ex is not None else "",
+                         "period": _per_m(t1, lang), "line": rr.iloc[-24:], "kind": "line", "zero": True, "dec": 1}
+    # Real wages: registered private sector, against a year earlier.
+    p = _load(out, "labor_wages_real")
+    if p:
+        # The card's indices are nominal; the chart deflates them with the CPI it carries.
+        defl = pd.Series(p["deflator"]["values"], index=pd.to_datetime(p["dates"]), dtype=float)
+        w = _upto((_s(p, "private") / defl).dropna(), end)
+        yoy = ((w / w.shift(12) - 1) * 100).dropna()
+        q3 = (w.iloc[-1] / w.iloc[-4] - 1) * 100 if len(w) > 3 else None
+        _, y0 = at(yoy, pq(w.index[-1]))
+        T["wages"] = {"name": "Real wages" if E else "Salario real", "value": pct(yoy.iloc[-1], True), "v": yoy.iloc[-1],
+                      "prev": pct(y0, True), "v0": y0,
+                      "sub": ("registered private, against a year earlier" if E else "privados registrados, interanual")
+                      + ((f" · {num(q3, 1, lang, True)}% in 3 months" if E else f" · {num(q3, 1, lang, True)}% en 3 meses") if q3 is not None else ""),
+                      "period": _per_m(w.index[-1], lang), "line": yoy.iloc[-24:], "kind": "line", "zero": True, "dec": 1}
+    # Real exchange rate: BCRA multilateral index at quarter-end; its change set against the
+    # official rate's and inflation's, and the CCL gap.
     p = _load(out, "fx_rer")
     if p:
         rer = _s(p, "m")
         t1, v1 = at(rer, end)
         _, v0 = at(rer, prev_end)
         ctx = []
-        f = _load(out, "fx_official")
-        if f:
-            fx = _s(f, "wholesale")
-            _, n1 = at(fx, end)
-            _, n0 = at(fx, prev_end)
-            if n1 is not None and n0:
-                ctx.append((f"official $ {num(n1, 0, lang)} ({num((n1 / n0 - 1) * 100, 1, lang, True)}%)" if E
-                            else f"oficial $ {num(n1, 0, lang)} ({num((n1 / n0 - 1) * 100, 1, lang, True)}%)"))
+        if v1 is not None and v0:
+            ch = (v1 / v0 - 1) * 100
+            word = (("real depreciation" if ch > 0 else "real appreciation") if E
+                    else ("depreciación real" if ch > 0 else "apreciación real"))
+            ctx.append(f"{word} of {num(abs(ch), 1, lang)}% in the quarter" if E else f"{word} de {num(abs(ch), 1, lang)}% en el trimestre")
+            f = _load(out, "fx_official")
+            if f:
+                fx = _s(f, "wholesale")
+                _, n1 = at(fx, end)
+                _, n0 = at(fx, prev_end)
+                if n1 is not None and n0:
+                    d = num((n1 / n0 - 1) * 100, 1, lang, True)
+                    ctx[-1] += ((f": dollar {d}%" if E else f": dólar {d}%")
+                                + ((f", prices {num(qcum, 1, lang, True)}%" if E else f", precios {num(qcum, 1, lang, True)}%") if qcum is not None else ""))
         gp_ = _load(out, "fx_gaps")
         if gp_:
             _, gap = at(_s(gp_, "ccl"), end)
             if gap is not None:
                 ctx.append((f"CCL gap {num(gap, 1, lang)}%" if E else f"brecha CCL {num(gap, 1, lang)}%"))
         if v1 is not None:
-            out_t.append({"name": "Real exchange rate" if E else "Tipo de cambio real", "value": num(v1, 1, lang),
-                          "prev": num(v0, 1, lang) if v0 is not None else None,
-                          "sub": " · ".join([("index, Dec 2015 = 100; higher: weaker peso" if E
-                                              else "índice, dic 2015 = 100; más alto: peso más débil")] + ctx),
-                          "period": day(t1), "line": _upto(rer.resample("ME").last(), end).iloc[-24:], "kind": "line", "dec": 1})
-    # 6. Reserves: gross at quarter-end; net (the standard definition) in the context line.
+            T["rer"] = {"name": "Real exchange rate" if E else "Tipo de cambio real", "value": num(v1, 1, lang), "v": v1,
+                        "unit": "Dec 2015 = 100" if E else "dic 2015 = 100",
+                        "prev": num(v0, 1, lang) if v0 is not None else None, "v0": v0,
+                        "sub": " · ".join(ctx), "period": day(t1),
+                        "line": _upto(rer.resample("ME").last(), end).iloc[-24:], "kind": "line", "dec": 1}
+    # Primary balance: 12 months as % of GDP, and the quarter's total.
+    p, g = _load(out, "fiscal_balance_monthly"), _load(out, "fiscal_balance")
+    if p and g:
+        pr = _upto(_s(p, "primary"), end)
+        gp = _upto(_s(g, "primary"), end)
+        inq = pr[(pr.index >= start) & (pr.index <= end)]
+        amt = (f"$ {num(inq.sum() / 1e6, 2, lang)} " + ("tn" if E else "billones")) if len(inq) == 3 else None
+        _, g0 = at(gp, pq(gp.index[-1]))
+        T["fiscal"] = {"name": "Primary balance" if E else "Resultado primario", "value": pct(gp.iloc[-1], True), "v": gp.iloc[-1],
+                       "prev": pct(g0, True), "v0": g0,
+                       "sub": ("of GDP over 12 months" if E else "del PIB en 12 meses")
+                       + ((f" · {amt} in the quarter" if E else f" · {amt} en el trimestre") if amt else ""),
+                       "period": _per_m(gp.index[-1], lang), "line": gp.iloc[-24:], "kind": "line", "zero": True, "dec": 1}
+    # Reserves: gross at quarter-end; net (the standard definition) in the context line.
     p = _load(out, "net_reserves")
     if p:
         r = _s(p, "gross")
@@ -154,10 +183,10 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
         if v1 is not None and v0:
             net = ((f" · net {bn(vn)} ({tn.day} {SHORT[lang][tn.month - 1]})" if E else f" · netas {bn(vn)} ({tn.day} {SHORT[lang][tn.month - 1]})")
                    if vn is not None else "")
-            out_t.append({"name": "Gross reserves" if E else "Reservas brutas", "value": bn(v1), "prev": bn(v0),
-                          "sub": (f"{num((v1 - v0) / 1e3, 1, lang, True)} bn in the quarter" if E else f"{num((v1 - v0) / 1e3, 1, lang, True)} mil M en el trimestre") + net,
-                          "period": day(t1), "line": _upto(r.resample("ME").last(), end).iloc[-24:] / 1e3, "kind": "line", "dec": 1})
-    # 7. Country risk at quarter-end.
+            T["res"] = {"name": "Gross reserves" if E else "Reservas brutas", "value": bn(v1), "v": v1, "prev": bn(v0), "v0": v0,
+                        "sub": (f"{num((v1 - v0) / 1e3, 1, lang, True)} bn in the quarter" if E else f"{num((v1 - v0) / 1e3, 1, lang, True)} mil M en el trimestre") + net,
+                        "period": day(t1), "line": _upto(r.resample("ME").last(), end).iloc[-24:] / 1e3, "kind": "line", "dec": 1}
+    # Country risk at quarter-end.
     p = _load(out, "country_risk")
     if p:
         c = _s(p, "embi")
@@ -165,24 +194,15 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
         _, v0 = at(c, prev_end)
         bp = " bp" if E else " pb"
         if v1 is not None and v0:
-            out_t.append({"name": "Country risk" if E else "Riesgo país", "value": num(v1, 0, lang) + bp, "prev": num(v0, 0, lang) + bp,
-                          "sub": (f"{num(v1 - v0, 0, lang, True)} bp in the quarter (JP Morgan EMBI)" if E else f"{num(v1 - v0, 0, lang, True)} pb en el trimestre (EMBI de JP Morgan)"),
-                          "period": day(t1), "line": _upto(c.resample("ME").last(), end).iloc[-24:], "kind": "line", "dec": 0})
-    # 8. Real wages: registered private sector, latest month against a year earlier.
-    p = _load(out, "labor_wages_real")
-    if p:
-        # The card's indices are nominal; the chart deflates them with the CPI it carries.
-        defl = pd.Series(p["deflator"]["values"], index=pd.to_datetime(p["dates"]), dtype=float)
-        w = _upto((_s(p, "private") / defl).dropna(), end)
-        yoy = (w / w.shift(12) - 1) * 100
-        q3 = (w.iloc[-1] / w.iloc[-4] - 1) * 100 if len(w) > 3 else None
-        out_t.append({"name": "Real wages" if E else "Salario real", "value": pct(yoy.iloc[-1], True),
-                      "prev": pct(at(yoy, pq(w.index[-1]))[1], True),
-                      "sub": ("registered private, against a year earlier" if E else "privados registrados, interanual")
-                      + ((f" · {num(q3, 1, lang, True)}% in 3 months" if E else f" · {num(q3, 1, lang, True)}% en 3 meses") if q3 is not None else ""),
-                      "period": _per_m(w.index[-1], lang), "line": (w / w.iloc[-24:].iloc[0] * 100).iloc[-24:], "kind": "line", "dec": 0})
+            T["risk"] = {"name": "Country risk" if E else "Riesgo país", "value": num(v1, 0, lang) + bp, "v": v1,
+                         "prev": num(v0, 0, lang) + bp, "v0": v0,
+                         "sub": (f"{num(v1 - v0, 0, lang, True)} bp in the quarter (JP Morgan EMBI)" if E else f"{num(v1 - v0, 0, lang, True)} pb en el trimestre (EMBI de JP Morgan)"),
+                         "period": day(t1), "line": _upto(c.resample("ME").last(), end).iloc[-24:], "kind": "line", "dec": 0}
+    out_t = [T[k] for k in ORDER if k in T]
     for t in out_t:
-        t.setdefault("shade", (start, end))     # GDP: its own (earlier) quarter
+        t.setdefault("shade", (start, end))
+        v, v0 = t.pop("v", None), t.pop("v0", None)
+        t["dir"] = 0 if v is None or v0 is None or pd.isna(v0) or t["value"] == t.get("prev") else (1 if v > v0 else -1)
     return out_t
 
 
@@ -244,7 +264,16 @@ def draw(ts: list[dict], q: pd.Period, lang: str, fmt: str, path: Path, site: st
         pad = 0.018
         fig.text(x + pad, y + th - 0.022 * u, t["name"].upper(), fontsize=11.5, color=COPPER_INK, family=sans, va="top")
         fig.text(x + tw - pad, y + th - 0.022 * u, t["period"], fontsize=10.5, color=INK3, family=sans, va="top", ha="right")
-        fig.text(x + pad, y + th - 0.058 * u, t["value"], fontsize=27 if tall else 24, color=INK, family=sans, weight="bold", va="top")
+        vt = fig.text(x + pad, y + th - 0.058 * u, t["value"], fontsize=27 if tall else 24, color=INK, family=sans, weight="bold", va="top")
+        # After the value: the direction against the previous quarter (neutral: up is not
+        # always good news), and the unit where the value needs one.
+        bb = vt.get_window_extent(renderer=fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
+        xa, ym = bb.x1 + 0.008, (bb.y0 + bb.y1) / 2
+        if t.get("dir"):
+            fig.text(xa, ym, "▲" if t["dir"] > 0 else "▼", fontsize=11 if tall else 10, color=INK3, family="DejaVu Sans", va="center")
+            xa += 0.022
+        if t.get("unit"):
+            fig.text(xa, ym, t["unit"], fontsize=9.5 if not tall else 10.5, color=INK3, family=sans, va="center")
         sub = textwrap.wrap(t["sub"], 35 if not tall else 33)[:3]
         fig.text(x + pad, y + th * (0.4 if not tall else 0.5), "\n".join(sub), fontsize=9.5 if not tall else 10.5, color=INK2, family=sans, va="top", linespacing=1.25)
         # The same measure a quarter earlier, under the small chart.
@@ -320,8 +349,15 @@ def _render(out: Path, d: Path, q: pd.Period, site: str, as_of: pd.Timestamp, pr
             files[fmt] = name
         url = site + ("es/" if lang == "es" else "")
         post = ((f"Argentina, {q_label(q, lang)}, in eight numbers: " if lang == "en" else f"La Argentina, {q_label(q, lang)}, en ocho números: ")
-                + "; ".join(f"{t['name'].lower() if lang == 'es' else t['name']} {t['value']}" for t in ts) + f". {url}")
-        made.append({"quarter": f"{q.year}Q{q.quarter}", "lang": lang, "files": files, "post": post,
+                + "; ".join(f"{t['name'][0].lower() + t['name'][1:] if lang == 'es' else t['name']} {t['value']}"
+                            + (f" ({t['unit']})" if t.get("unit") else "") for t in ts) + f". {url}")
+        d_ = f"{as_of.day} {SHORT[lang][as_of.month - 1]} {as_of.year}"
+        alt = ((f"The quarter in data, Argentina Economic Monitor, {q_label(q, lang)}, data as of {d_}. " if lang == "en"
+                else f"El trimestre en datos, Monitor de la Economía Argentina, {q_label(q, lang)}, datos al {d_}. ")
+               + " ".join(f"{t['name']} ({t['period']}): {t['value']}" + (f" ({t['unit']})" if t.get("unit") else "")
+                          + ((f", previous quarter {t['prev']}." if lang == "en" else f", trimestre anterior {t['prev']}.") if t.get("prev") else ".")
+                          for t in ts))
+        made.append({"quarter": f"{q.year}Q{q.quarter}", "lang": lang, "files": files, "post": post, "alt": alt,
                      "as_of": as_of.date().isoformat(), "provisional": provisional})
     return made
 
@@ -377,9 +413,9 @@ def about_html(made: list[dict], lang: str, root: str) -> str:
         return ""
     o = next((m for m in made if m["lang"] != lang and m["quarter"] == key), None)
     T = {"en": ("The quarter in data", "Eight indicators for the last complete quarter, each with its own period (official releases lag the calendar), in one image to post. Each edition is provisional until the CPI for the quarter's last month is out, around the 15th of the next month; then it is frozen and kept below.",
-                "square", "portrait", "Spanish", "Post", "Past quarters", "data as of", "provisional"),
+                "square", "portrait", "Spanish", "Post", "Past quarters", "data as of", "provisional", "Image description (alt text)"),
          "es": ("El trimestre en datos", "Ocho indicadores del último trimestre completo, cada uno con su propio período (las publicaciones oficiales llevan rezago), en una imagen para compartir. Cada edición es provisoria hasta que sale el IPC del último mes del trimestre, alrededor del 15 del mes siguiente; entonces queda fija y se guarda abajo.",
-                "cuadrada", "vertical", "inglés", "Texto", "Trimestres anteriores", "datos al", "provisoria")}[lang]
+                "cuadrada", "vertical", "inglés", "Texto", "Trimestres anteriores", "datos al", "provisoria", "Descripción de la imagen (texto alternativo)")}[lang]
     v = lambda m: f'?v={m.get("as_of", "")}'
     day = lambda m: (lambda t: f"{t.day} {SHORT[lang][t.month - 1]} {t.year}")(pd.Timestamp(m["as_of"])) if m.get("as_of") else ""
     link = lambda m, f, lab: f'<a href="{root}{m["files"][f]}{v(m)}" download>{lab}</a>'
@@ -389,7 +425,9 @@ def about_html(made: list[dict], lang: str, root: str) -> str:
     state = f'{T[7]} {day(c)}' + (f' ({T[8]})' if c.get("provisional") else "")
     html = (f'<h3 id="quarter-card">{T[0]}</h3><p>{T[1]}</p><div class="rc-list"><div class="rc">'
             f'<a href="{root}{c["files"]["square"]}{v(c)}"><img src="{root}{c["files"]["square"]}{v(c)}" alt="{T[0]}" width="360" loading="lazy"></a>'
-            f'<div class="rc-body"><p class="rc-meta">{H.escape(state)}</p><p class="rc-dl">{dl}</p><label class="rc-post"><span>{T[5]}</span><textarea readonly rows="6">{H.escape(c["post"])}</textarea></label></div></div></div>')
+            f'<div class="rc-body"><p class="rc-meta">{H.escape(state)}</p><p class="rc-dl">{dl}</p><label class="rc-post"><span>{T[5]}</span><textarea readonly rows="6">{H.escape(c["post"])}</textarea></label>'
+            + (f'<label class="rc-post"><span>{T[9]}</span><textarea readonly rows="4">{H.escape(c["alt"])}</textarea></label>' if c.get("alt") else "")
+            + '</div></div></div>')
     past = [m for m in made if m["quarter"] != key and m["lang"] == lang]
     if past:
         items = "".join(f'<li>{H.escape(q_label(pd.Period(m["quarter"], "Q"), lang))}: {link(m, "square", T[2])} · {link(m, "portrait", T[3])}'
