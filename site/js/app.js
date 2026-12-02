@@ -80,6 +80,8 @@
     return el;
   };
   const appendAll = (el, ...kids) => el.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  // Cards merged into another (old id -> the card that replaced it), so shared links and embeds keep working.
+  const RETIRED = { fiscal_interest_consolidated: "fiscal_interest" };
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const isDark = () => {
     const t = document.documentElement.dataset.theme;
@@ -5741,7 +5743,7 @@
 
     if (PAGE === "embed") {
       // One card, for an iframe on another site: /embed/?id=<card>[&theme=light|dark]
-      const q = new URLSearchParams(location.search), id = q.get("id");
+      const q = new URLSearchParams(location.search), id = RETIRED[q.get("id")] || q.get("id");
       if (q.get("theme") === "light" || q.get("theme") === "dark") document.documentElement.dataset.theme = q.get("theme");
       const meta = manifest.indicators.find((m) => m.id === id);
       if (!meta) { topicsEl2.replaceChildren(h("div", { class: "error-box" }, "Chart not found.")); return; }
@@ -5760,6 +5762,9 @@
     }
 
     const topic = manifest.topics.find((t) => t.id === PAGE);
+    // A link to a card merged into another: point it at the card that replaced it.
+    const oldId = (location.hash.match(/^#ind-([\w-]+)/) || [])[1];
+    if (oldId && RETIRED[oldId]) history.replaceState(null, "", `#ind-${RETIRED[oldId]}`);
     // A link to a card that has moved to another page (e.g. /prices/#ind-cpi_long): go there.
     const movedTo = () => {
       const hashId = (location.hash.match(/^#ind-([\w-]+)/) || [])[1];

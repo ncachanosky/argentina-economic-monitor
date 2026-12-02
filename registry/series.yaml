@@ -5593,13 +5593,15 @@ indicators:
     wide: true
     kind: contributions
     measure: flow
-    title: Interest on the Debt, Paid and Capitalized
-    short_title: Interest, paid and capitalized
+    title: "Interest on the Debt: Treasury and Central Bank"
+    short_title: Interest on the debt
     description: >-
-      Interest the budget records (paid in cash, net of interest between
-      public agencies) and the interest it does not: interest capitalized
-      into the principal of peso letters and bonds (LECAP, BONCAP). As a
-      share of GDP, last twelve months. Since December 2021.
+      Interest the Treasury pays in cash (in the budget, net of interest
+      between public agencies), the interest it capitalizes into the
+      principal of peso letters and bonds (LECAP, BONCAP), which the budget
+      never records, and the interest the central bank pays on its own
+      liabilities (repos, LELIQ, remunerated accounts), its quasi-fiscal
+      cost. As a share of GDP, last twelve months, since 2018.
     source: derived
     source_label: Secretaría de Hacienda (IMIG); Secretaría de Finanzas (monthly debt bulletin); BCRA; INDEC
     frequency: M
@@ -5610,33 +5612,46 @@ indicators:
       The budget is on a cash basis: a capitalizing letter (LECAP, BONCAP)
       pays its interest at maturity with the principal, recorded as
       amortization below the line, so it never appears as interest.
-      Capitalized interest is our estimate: the previous month's stock of
-      LECAP and BONCAP times the average yield of fixed-rate placements over
-      the last six months. It counts gross debt, including securities held by
-      public agencies (which overstates it), and leaves out the LEFI (which
-      understates it); an independent check from the debt bulletin gives a
-      similar or higher figure, so read it as a floor. The dotted line is the
-      real component, net of the month's inflation on the stock: 1.1% of GDP
-      in 2025, close to the IMF's estimate of about 1%. For CER-linked debt,
-      see Inflation Adjustment of CER-Linked Debt.
+      Capitalized interest is our estimate, from December 2021: the previous
+      month's stock of LECAP and BONCAP times the average yield of fixed-rate
+      placements over the last six months. It counts gross debt, including
+      securities held by public agencies (which overstates it), and leaves
+      out the LEFI (which understates it); an independent check from the debt
+      bulletin gives a similar or higher figure, so read it as a floor. The
+      dotted line is its real component, net of the month's inflation on the
+      stock: 1.1% of GDP in 2025, close to the IMF's estimate of about 1%; the
+      dashed line, the Treasury's total. BCRA: the base-money factor
+      "interest, premiums and remuneration of current accounts", the
+      quasi-fiscal deficit in the narrow sense (its income and valuation gains are
+      not netted); 2018 is partial, since LEBAC interest, paid at maturity,
+      is not in the factor. In 2023 the central bank carried most of the
+      cost; from July 2024 its repos became Treasury debt (LEFI, then LECAP
+      and BONCAP), and the cost moved with them. Interest on the LEFI (July
+      2024 - July 2025) is in neither line. For CER-linked debt, see Inflation
+      Adjustment of CER-Linked Debt.
     contributions:
       precomputed: true
-      total_label: Accrual-adjusted interest
+      total_label: "Total: Treasury and central bank"
       units: "% of GDP"
       suffix: "%"
       axis_title: "% of GDP"
       groups:
-        - {key: cash,        label: Paid (in the budget),   add: [cash],        color: slate}
-        - {key: capitalized, label: Capitalized interest (estimate), add: [capitalized], color: copper}
+        - {key: cash,        label: "Treasury: paid (in the budget)",   add: [cash],        color: slate}
+        - {key: capitalized, label: "Treasury: capitalized (estimate)", add: [capitalized], color: copper}
+        - {key: bcra,        label: "BCRA: interest on its liabilities", add: [bcra],       color: teal}
       overlays:
+        - {key: treasury,         label: "Treasury: paid and capitalized", color: slate, dash: dash}
         - {key: capitalized_real, label: "Capitalized interest, real component (memo)", color: copper, dash: dot}
     yearly: {how: december}
-    method_links: [{anchor: capitalized-interest, label: "How capitalized interest is estimated"}]
+    method_links:
+      - {anchor: capitalized-interest, label: "How capitalized interest is estimated"}
+      - {anchor: quasi-fiscal, label: "How the BCRA's interest cost is measured"}
     default: {variant: cash, transform: level, range: Max}
     derive:
       method: formula
-      anchor: cerstock
-      start: "2021-12-01"
+      anchor: qf
+      start: "2018-12-01"
+      vars_how: {qf: sum}
       vars: &interest
         intr: 379.9_GTOS_CORR_017__40_84
         fin: 379.9_RESULTADO_017__18_38
@@ -5648,67 +5663,6 @@ indicators:
         cerstock: "fin:a3|pesos_cer"
         fx: "bcra:5"
         cer: "bcra:30"
-        gdp: 4.4_OGP_2004_T_17
-        cpi: 148.3_INIVELNAL_DICI_M_26
-      variants:
-        cash:        {label: Paid,           expr: "100 * sum12(intr) / gdp12(gdp, cpi)"}
-        capitalized: {label: Capitalized,    expr: "100 * sum12(lag((nz(cap) + nz(bcap)) * fx, 1) * nz(tem) / 100) / gdp12(gdp, cpi)"}
-        capitalized_real: {label: "Capitalized, real component", expr: "100 * sum12(lag((nz(cap) + nz(bcap)) * fx, 1) * ((1 + nz(tem) / 100) * lag(cpi, 1) / cpi - 1)) / gdp12(gdp, cpi)"}
-
-  - id: fiscal_interest_consolidated
-    topic: fiscal
-    kind: contributions
-    measure: flow
-    title: Interest Paid by the Treasury and the Central Bank
-    short_title: Consolidated interest
-    description: >-
-      Interest on the Treasury's debt (paid in cash and capitalized) and on
-      the central bank's own liabilities (repos, LELIQ, remunerated
-      accounts), the BCRA's quasi-fiscal interest cost. As a share of GDP,
-      last twelve months, since 2018.
-    source: derived
-    source_label: BCRA (factores de explicación de la base monetaria); Secretaría de Hacienda (IMIG); Secretaría de Finanzas; INDEC
-    frequency: M
-    timing: flow
-    units: "% of GDP, last 12 months"
-    ranges: [5Y, Max]
-    note: >-
-      BCRA: the base-money factor "interest, premiums and remuneration of
-      current accounts", the interest the central bank pays on its repos,
-      LELIQ and banks' remunerated accounts. It is the quasi-fiscal deficit
-      in the narrow sense: the BCRA's income (on its Treasury securities)
-      and exchange-rate valuation gains are not netted. 2018 is partial: the
-      interest on LEBAC, wound down that year, is paid at maturity and does
-      not appear in this factor. Treasury: as in Interest on the Debt, Paid
-      and Capitalized; capitalized interest is estimated from December 2021
-      (the LECAP of 2018-2019 are not covered). Not in either line: interest
-      on the LEFI (July 2024 - July 2025), the Treasury notes that replaced
-      the BCRA's repos. Interest the Treasury pays the BCRA is counted in the
-      Treasury line; it is small.
-    contributions:
-      precomputed: true
-      total_label: Consolidated interest
-      units: "% of GDP"
-      suffix: "%"
-      axis_title: "% of GDP"
-      groups:
-        - {key: cash,        label: "Treasury: paid (in the budget)",        add: [cash],        color: slate}
-        - {key: capitalized, label: "Treasury: capitalized (estimate)",      add: [capitalized], color: copper}
-        - {key: bcra,        label: "BCRA: interest on its liabilities",    add: [bcra],        color: teal}
-    yearly: {how: december}
-    method_links: [{anchor: quasi-fiscal, label: "How the BCRA's interest cost is measured"}]
-    default: {variant: bcra, transform: level, range: Max}
-    derive:
-      method: formula
-      anchor: qf
-      start: "2018-12-01"
-      vars_how: {qf: sum}
-      vars:
-        intr: 379.9_GTOS_CORR_017__40_84
-        cap: "fin:a1|lecap"
-        bcap: "fin:a1|boncap"
-        tem: "fin:col|tem_fixed"
-        fx: "bcra:5"
         qf: "bcra:55"
         gdp: 4.4_OGP_2004_T_17
         cpi: 148.3_INIVELNAL_DICI_M_26
@@ -5716,6 +5670,9 @@ indicators:
         cash:        {label: "Treasury, paid",        expr: "100 * sum12(intr) / gdp12(gdp, cpi)"}
         capitalized: {label: "Treasury, capitalized", expr: "100 * sum12(lag((nz(cap) + nz(bcap)) * fx, 1) * nz(tem) / 100) / gdp12(gdp, cpi)"}
         bcra:        {label: "BCRA interest",         expr: "100 * sum12(qf) / gdp12(gdp, cpi)"}
+        treasury:    {label: "Treasury, paid and capitalized", expr: "100 * (sum12(intr) + sum12(lag((nz(cap) + nz(bcap)) * fx, 1) * nz(tem) / 100)) / gdp12(gdp, cpi)"}
+        # From December 2021, as the capitalized estimate (no yields for the LECAP of 2018-2019).
+        capitalized_real: {label: "Capitalized, real component", expr: "since(100 * sum12(lag((nz(cap) + nz(bcap)) * fx, 1) * ((1 + nz(tem) / 100) * lag(cpi, 1) / cpi - 1)) / gdp12(gdp, cpi), \"2021-12-01\")"}
 
   - id: fiscal_balance_adjusted
     topic: fiscal
@@ -5739,7 +5696,7 @@ indicators:
     ranges: [5Y, Max]
     note: >-
       Estimates, not official measures. Accrual: the official balance minus
-      capitalized interest (see Interest on the Debt, Paid and Capitalized).
+      capitalized interest (see Interest on the Debt: Treasury and Central Bank).
       Accrual, real: the official balance minus only the real component of
       capitalized interest (the yield net of the month's inflation), the
       adjustment the IMF uses (2026 Article IV, about 0.8% of GDP in 2025).

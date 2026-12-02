@@ -144,6 +144,13 @@ section becomes its notes.
   (axes, scale, short labels, inverted axes). Methodology section `#radar`.
 
 ### Changed
+
+- Fiscal: "Interest on the Debt, Paid and Capitalized" and "Interest Paid by the Treasury and
+  the Central Bank" are now one card, "Interest on the Debt: Treasury and Central Bank"
+  (`fiscal_interest`), since 2018: bars for the Treasury's interest paid and capitalized and
+  the BCRA's interest on its liabilities, the total, a dashed line for the Treasury alone and
+  the dotted real component of capitalized interest. Links and embeds of the old card
+  (`fiscal_interest_consolidated`) open the new one. Derived formulas gain `since(x, date)`.
 - CPI data table: a fixed table of the headline's monthly, year-to-date and 12-month inflation,
   the same whatever the chart shows; oldest month first (it opens at the latest months), with
   a rule at each year change. Other cards can opt in with `data_table` in the registry.
