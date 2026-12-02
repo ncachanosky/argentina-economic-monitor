@@ -73,7 +73,18 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
                           "sub": (f"quarter against the previous one, seasonally adjusted · {num(m_ch, 1, lang, True)}% in {SHORT[lang][sa.index[-1].month - 1]}" if E
                                   else f"trimestre frente al anterior, desestacionalizado · {num(m_ch, 1, lang, True)}% en {SHORT[lang][sa.index[-1].month - 1]}"),
                           "period": q_label(last_q, lang).split(" (")[0], "line": sa.iloc[-24:], "kind": "line"})
-    # 3. GDP: the latest quarter published by the quarter's end (it comes out about 11 weeks later).
+    # Order: the grid reads by rows, so activity and GDP stack in the right-hand column.
+    # 3. Primary balance: the quarter's total, and 12 months as % of GDP.
+    p, g = _load(out, "fiscal_balance_monthly"), _load(out, "fiscal_balance")
+    if p and g:
+        pr = _upto(_s(p, "primary"), end)
+        gp = _upto(_s(g, "primary"), end)
+        inq = pr[(pr.index >= start) & (pr.index <= end)]
+        amt = (f"$ {num(inq.sum() / 1e6, 2, lang)} " + ("tn" if E else "billones")) if len(inq) == 3 else "–"
+        out_t.append({"name": "Primary balance" if E else "Resultado primario", "value": num(gp.iloc[-1], 1, lang, True) + "%",
+                      "sub": (f"of GDP over 12 months · {amt} in the quarter" if E else f"del PIB en 12 meses · {amt} en el trimestre"),
+                      "period": _per_m(gp.index[-1], lang), "line": gp.iloc[-24:], "kind": "line", "zero": True})
+    # 4. GDP: the latest quarter published by the quarter's end (it comes out about 11 weeks later).
     p = _load(out, "gdp")
     if p:
         sa, og = _s(p, "sa"), _s(p, "original")
@@ -85,16 +96,6 @@ def tiles(out: Path, q: pd.Period, lang: str) -> list[dict]:
                               else f"trimestral, desestacionalizado · {num(yoy.iloc[-1], 1, lang, True)}% interanual"),
                       "period": q_label(sa.index[-1].to_period("Q"), lang).split(" (")[0], "line": qoq.iloc[-8:], "kind": "bars",
                       "shade": (sa.index[-1], sa.index[-1] + pd.offsets.QuarterEnd(0))})
-    # 4. Primary balance: the quarter's total, and 12 months as % of GDP.
-    p, g = _load(out, "fiscal_balance_monthly"), _load(out, "fiscal_balance")
-    if p and g:
-        pr = _upto(_s(p, "primary"), end)
-        gp = _upto(_s(g, "primary"), end)
-        inq = pr[(pr.index >= start) & (pr.index <= end)]
-        amt = (f"$ {num(inq.sum() / 1e6, 2, lang)} " + ("tn" if E else "billones")) if len(inq) == 3 else "–"
-        out_t.append({"name": "Primary balance" if E else "Resultado primario", "value": num(gp.iloc[-1], 1, lang, True) + "%",
-                      "sub": (f"of GDP over 12 months · {amt} in the quarter" if E else f"del PIB en 12 meses · {amt} en el trimestre"),
-                      "period": _per_m(gp.index[-1], lang), "line": gp.iloc[-24:], "kind": "line", "zero": True})
     # 5. Exchange rate: official wholesale at quarter-end, change over the quarter, CCL gap.
     p = _load(out, "fx_official")
     if p:
@@ -171,6 +172,19 @@ def draw(ts: list[dict], q: pd.Period, lang: str, fmt: str, path: Path, site: st
     x0 = L + lw + 0.015
     fig.text(x0, top - 0.005 * u, NAME[lang], fontsize=18, color=INK, family=sans, weight="bold", va="center")
     fig.text(x0, top - 0.042 * u, ("THE QUARTER IN DATA" if lang == "en" else "EL TRIMESTRE EN DATOS"), fontsize=13, color=COPPER_INK, family=sans, va="center")
+    # A QR code to the Monitor's home page (the Spanish one on Spanish images), top right.
+    try:
+        import numpy as np
+        import qrcode
+        qr = qrcode.QRCode(border=1, box_size=8)
+        qr.add_data(site + ("es/" if lang == "es" else ""))
+        img = qr.make_image(fill_color=INK, back_color=BG).convert("RGB")
+        qs = 0.11                                   # width, as a share of the figure
+        qa = fig.add_axes([1 - L - qs, top - qs * w / h + 0.03 * u, qs, qs * w / h])
+        qa.imshow(np.asarray(img), interpolation="nearest")
+        qa.axis("off")
+    except ImportError:                            # without the package, the image goes without it
+        pass
     fig.text(L, top - 0.125 * u, q_label(q, lang), fontsize=34 if tall else 30, color=COPPER_INK, family=serif, weight="bold", va="center")
     # The grid: 2 columns x 4 rows.
     g_top, g_bot = top - 0.175 * u, 0.1 * u
