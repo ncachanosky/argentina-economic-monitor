@@ -1,7 +1,1 @@
-{
-  "build:net_reserves:repo_line": {
-    "first_seen": "2026-12-04T16:44+00:00",
-    "msg": "the BCRA's repo liability line moved by USD 725m over the last four balances (to 2026-11-30) with no matching entry in data/manual/bcra_fx_repos.csv",
-    "scope": "build"
-  }
-}
+{}
