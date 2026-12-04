@@ -140,10 +140,11 @@ def merge(text: str, found: dict[str, dict[str, str]], url: str) -> tuple[str, l
             if have.get(p) != d:
                 changes.append(f"{key} {p}: {have[p]} → {d}" if p in have else f"{key} {p}: {d}")
                 merged[p] = d
-        if merged == have:
-            continue
-        new_rows = [f'{indent}- {{date: "{d}", period: "{p}"}}' for p, d in sorted(merged.items(), key=lambda x: (x[1], x[0]))]
-        block = block[:rows[0]] + new_rows + block[rows[-1] + 1:]
+        if merged != have:
+            new_rows = [f'{indent}- {{date: "{d}", period: "{p}"}}' for p, d in sorted(merged.items(), key=lambda x: (x[1], x[0]))]
+            block = block[:rows[0]] + new_rows + block[rows[-1] + 1:]
+        # The link points at the newest calendar that lists the release (refresh reads the
+        # current semester first, then the next).
         block = [f"  calendar_url: {url}" if l.startswith("  calendar_url:") else l for l in block]
         lines_[start:end] = block
     return "\n".join(lines_), changes

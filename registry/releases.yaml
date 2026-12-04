@@ -64,7 +64,7 @@ construccion:
 
 ucii:
   name: Utilización de la capacidad instalada en la industria (UCII)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-15", period: "2026-05"}
     - {date: "2026-08-14", period: "2026-06"}
@@ -91,7 +91,7 @@ pib:
 
 ipc:
   name: Índice de precios al consumidor (IPC)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-14", period: "2026-06"}
     - {date: "2026-08-13", period: "2026-07"}
@@ -108,7 +108,7 @@ ipc:
 
 sipm:
   name: Sistema de índices de precios mayoristas (SIPM)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-17", period: "2026-06"}
     - {date: "2026-08-18", period: "2026-07"}

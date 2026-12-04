@@ -43,6 +43,8 @@ def test_merge_moves_a_rescheduled_date_and_keeps_comments():
     assert "calendar_url: new.pdf" in text
     assert changes == ["emae 2026-11: 2027-01-20 → 2027-01-21", "emae 2026-12: 2027-02-23"]
     assert C.merge(text, {"emae": {"2026-12": "2027-02-23"}}, "new.pdf") == (text, [])
+    later, changes = C.merge(text, {"emae": {"2026-12": "2027-02-23"}}, "next.pdf")   # no new dates, newer calendar
+    assert changes == [] and "calendar_url: next.pdf" in later
 
 
 def test_refresh_reads_published_calendars_and_skips_the_missing_one(tmp_path):
@@ -53,6 +55,7 @@ def test_refresh_reads_published_calendars_and_skips_the_missing_one(tmp_path):
     assert C.refresh(p, date(2026, 12, 4), get=files.get) == []
     text = p.read_text(encoding="utf-8")
     assert '- {date: "2027-06-29", period: "2027-04"}' in text          # EMAE, from next semester
+    assert "calendar_url: old" not in text and "calendario_1sem2027.pdf" in text
     assert C.refresh(p, date(2027, 2, 1), get=files.get) == []          # 2nd semester 2027 not out: fine
     warn = C.refresh(p, date(2027, 8, 1), get=files.get)                 # the current one missing: not fine
     assert len(warn) == 1 and "semester 2 of 2027 not found" in warn[0]
