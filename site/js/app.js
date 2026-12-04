@@ -1861,7 +1861,7 @@
       // One latest-value marker per chart: where the dashed line to the axis is drawn, no label at the line's end.
       const ends = annotations.some((a) => a._latestLine) ? [] : endLabels(traces, t, isLog());
       annotations.push(...ends);
-      shapes.push(...ends.map((a) => a._shape));
+      shapes.push(...ends.filter((a) => a._shape).map((a) => a._shape));
       const msgs = [];
       if (isRate && T[state.transform] && T[state.transform].change) msgs.push("Changes in a rate are shown in percentage points.");
       if (!state.byPres && !ind.overlay && state.variant !== "original" && ind.variants.original && state.transform !== "mom") msgs.push("Dashed line: the series not seasonally adjusted.");
@@ -1887,7 +1887,7 @@
           bargap: 0.2, shapes, annotations, barmode: state.transform === "share" ? "stack" : "group",
           showlegend: (colorPres() && state.transform !== "mom") || (ind.overlay && !colorPres()),
           legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { color: cssVar("--ink") } },
-          margin: { l: 52, r: SB ? 56 : 16, t: colorPres() ? 30 : 10, b: 36 },
+          margin: { l: 52, r: (SB ? 56 : 16) + (ends.some((a) => a._endLabel) ? endLabelWidth(ends) : 0), t: colorPres() ? 30 : 10, b: 36 },
           ...(SB ? { yaxis2: y2Axis(false) } : {}),
         },
       }), PLOT_CONFIG);
@@ -1970,7 +1970,7 @@
       }
       const { traces, shapes, annotations, main, t } = build();
       const ends = annotations.some((a) => a._latestLine) ? [] : endLabels(traces, t, isLog());
-      exportPNG(ind, traces, subtitle(main, t), t, `${fileTag()}.png`, { shapes: [...shapes, ...ends.map((a) => a._shape)], annotations: [...annotations, ...ends], tiles: state.transform === "share" ? [] : sumItems, ylog: isLog(), barmode: state.transform === "share" ? "stack" : "group", ...(SB ? { yaxis2: y2Axis(true) } : {}) });
+      exportPNG(ind, traces, subtitle(main, t), t, `${fileTag()}.png`, { shapes: [...shapes, ...ends.filter((a) => a._shape).map((a) => a._shape)], annotations: [...annotations, ...ends], tiles: state.transform === "share" ? [] : sumItems, ylog: isLog(), barmode: state.transform === "share" ? "stack" : "group", ...(SB ? { yaxis2: y2Axis(true) } : {}) });
     };
     const onCSV = () => {
       if (state.radar) {
@@ -5094,7 +5094,7 @@
   }
 
   // ---------- last-value labels ----------
-  // The latest value of each line: a dashed line at that value across the plot, back to the y-axis,
+  // The latest value of each line. One or two lines: a dashed line at that value across the plot, back to the y-axis,
   // and the value written by the axis in the line's color ("Latest: ..." when there is one line).
   // Labels close together are pushed apart. Bars, bands, survey forecasts and faint context lines
   // get none; more than eight lines, none at all. Returns annotations, each carrying its shape.
@@ -5110,8 +5110,27 @@
       const prev = lines.get(tr.name);
       if (!prev || String(tr.x[i]) >= String(prev.x)) lines.set(tr.name, { x: tr.x[i], y: tr.y[i], color: tr.line && tr.line.color, light: tr._light });
     });
-    // A line that stopped long before the others (a discontinued series) gets none: across the plot
-    // its value would read as current.
+    // Three or more lines: the value at each line's end, in its color, so it stays by its line and shows
+    // where each one stops; a dashed line for each would clutter the plot and make every value look current.
+    if (lines.size >= 3 && lines.size <= 8) {
+      const sfx = specOf(t).suffix || "";
+      const fmt = (v) => { const d = Math.abs(v) >= 100 ? 0 : Math.abs(v) < 1 ? 2 : 1;
+        return v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }) + sfx; };
+      const pos = (v) => (log ? Math.log10(Math.max(v, 1e-9)) : v);
+      const L = [...lines.values()].map((l) => ({ ...l, p: pos(l.y) })).sort((a, b) => a.p - b.p);
+      const span = Math.max(...L.map((l) => l.p)) - Math.min(...L.map((l) => l.p));
+      const all = traces.flatMap((tr) => (tr.yaxis === "y2" ? [] : (tr.y || []).filter((v) => v !== null && Number.isFinite(v)).map(pos)));
+      const range = Math.max(span, Math.max(...all) - Math.min(...all)) || 1;
+      const gap = 0.055 * range;
+      for (let k = 1; k < L.length; k++) if (L[k].p - L[k - 1].p < gap) L[k].p = L[k - 1].p + gap;
+      return L.map((l) => ({
+        x: l.x, y: l.p, xref: "x", yref: "y", xanchor: "left", yanchor: "middle", showarrow: false,
+        ax: 0, ay: 0, xshift: 5, yshift: 0, _endLabel: true, _v: l.y,
+        text: `<b>${fmt(l.y)}</b>`, font: { size: 11, color: l.color || cssVar("--ink") }, _lightColor: l.light || l.color,
+      }));
+    }
+    // One or two lines. A line that stopped long before the others (a discontinued series) gets none:
+    // across the plot its value would read as current.
     const lastX = [...lines.values()].reduce((m, l) => (String(l.x) > m ? String(l.x) : m), "");
     const t0 = /^\d{4}-\d{2}-\d{2}/.test(lastX) ? Date.parse(lastX.slice(0, 10)) : NaN;
     if (Number.isFinite(t0)) {
@@ -5141,6 +5160,8 @@
                 ...(one ? {} : { opacity: 0.55 }) },
     }));
   }
+
+  const endLabelWidth = (ends) => Math.min(80, 12 + 7 * Math.max(...ends.map((a) => a.text.replace(/<[^>]+>/g, "").length)));
 
   // ---------- summary statistics ----------
   // Three numbers about the series on screen, chosen by rule from what kind of series it is; a line

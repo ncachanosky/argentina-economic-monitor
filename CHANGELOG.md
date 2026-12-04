@@ -158,11 +158,10 @@ section becomes its notes.
 
 ### Changed
 
-- Charts: one way to mark the latest value. Each line's latest value is a dashed line back to
-  the y-axis with the value written by the axis, in the line's color ("Latest: ..." when the
-  chart has one line), instead of a label at the line's end. A line that stopped more than a
-  year before the others (a discontinued series) gets none.
-
+- Charts: the latest value by the number of lines shown. One or two lines: a dashed line back
+  to the y-axis with the value by the axis ("Latest: ..." with one line); a line that stopped more
+  than a year before the other gets none. Three or more lines: the value at each line's end, in
+  its color, so it stays by its line and shows where each one stops. Bars: none.
 - Poverty and Indigence: a Persons / Households switch. Persons shows INDEC's poverty and
   indigence with the alternatives (CEDLAS, UCA, the monthly nowcast); Households, INDEC's
   household rates (new card `poverty_households`, in the same place).
