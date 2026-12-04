@@ -58,7 +58,7 @@ jobs:
         run: |
           git config user.name "aem-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add data/ registry/releases.yaml
           if git diff --cached --quiet; then
             echo "No data changes."
           else
@@ -72,13 +72,6 @@ jobs:
             [ "$ok" = 1 ] || { echo "::error::could not push the data commit (conflict?)"; exit 1; }
           fi
 
-      - name: Alert on failing sources
-        # Opens (or closes) the "data-alert" issue; GitHub emails the repository's watchers.
-        if: github.event_name != 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m pipeline.alerts --issue || echo "alert step failed (not blocking the deploy)"
-
       - name: Fonts for preview images
         # Carlito (metric-compatible with Calibri, the EO font); falls back to DejaVu if unavailable.
         run: sudo apt-get install -y -qq fonts-crosextra-carlito >/dev/null 2>&1 || true
@@ -86,24 +79,32 @@ jobs:
       - name: Build site
         # One page per topic; the tag cache-busts CSS/JS so browsers never
         # pair new data with stale code.
-        run: python -m pipeline.build --out _site --tag "${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M)"
+        run: python -m pipeline.build --notices --out _site --tag "${GITHUB_SHA::8}-$(date -u +%Y%m%d%H%M)"
 
-      - name: Commit frozen quarterly images
+      - name: Commit frozen quarterly images and build warnings
         # The build freezes the quarter-in-data image into data/social/quarter/ once its
         # freeze date has passed (pipeline/quarter_card.py); keep it so later builds serve it.
+        # It also records its warnings in data/warnings.json (pipeline/notices.py).
         run: |
-          git add data/social/quarter/
+          git add data/social/quarter/ data/warnings.json 2>/dev/null || git add data/social/quarter/
           if git diff --cached --quiet; then
-            echo "Nothing to freeze."
+            echo "Nothing to commit."
           else
-            git commit -m "data: freeze the quarterly image $(date -u +%Y-%m-%d)"
+            git commit -m "data: build outputs $(date -u +%Y-%m-%d)"
             ok=0
             for i in 1 2 3; do
               if git pull --rebase -q origin main; then git push && { ok=1; break; }; else git rebase --abort || true; fi
               sleep 5
             done
-            [ "$ok" = 1 ] || echo "::warning::could not push the frozen quarterly image; the next run freezes it again"
+            [ "$ok" = 1 ] || echo "::warning::could not push the build outputs; the next run writes them again"
           fi
+
+      - name: Alert on failing sources and lasting warnings
+        # Opens (or closes) the "data-alert" issue (after the build, to see its warnings); GitHub emails the repository's watchers.
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m pipeline.alerts --issue || echo "alert step failed (not blocking the deploy)"
 
       - uses: actions/upload-pages-artifact@v5
         with:

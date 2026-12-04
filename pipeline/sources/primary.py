@@ -436,8 +436,83 @@ def _partner_tables(raw: bytes, tables: dict) -> dict[str, pd.Series]:
     return out
 
 
+def _long_block(df: pd.DataFrame, top: int, cols: dict[str, list[str]]) -> dict[str, pd.Series]:
+    """A monthly table in long form under the title in row `top` (the layout from November
+    2026): the year in the first column ("2025*", carried down), the month in the second,
+    and header rows above the data whose labels span the columns to their right (Mensuales /
+    Exportaciones / Millones de USD, or Brasil / Exportaciones). Each series is the first
+    column whose stacked header matches all of its patterns, in order. Rows end at the
+    first non-month line after the data (the footnotes)."""
+    first = next((i for i in range(top + 1, min(top + 12, len(df)))
+                  if re.fullmatch(r"\d{4}[e*]?", norm(df.iat[i, 0]))), None)
+    if first is None:
+        raise LayoutChanged("no year in the first column under the title", preview(df.iloc[top:], 12, 8))
+    heads = df.iloc[top + 1:first].T.ffill().T          # spanning labels fill to the right
+    labels = [" | ".join(norm(v) for v in heads.iloc[:, j] if norm(v)) for j in range(df.shape[1])]
+    out = {}
+    for sid, pats in cols.items():
+        c = next((j for j, lab in enumerate(labels)
+                  if all(re.search(p, part) for p, part in zip(pats, _seq(lab, pats)))), None)
+        if c is None:
+            raise LayoutChanged(f"no column for {sid} ({' / '.join(pats)})", preview(df.iloc[top:], 8, 14))
+        out[sid] = c
+    rows, year = {}, None
+    for i in range(first, len(df)):
+        y, lab = norm(df.iat[i, 0]), norm(df.iat[i, 1])
+        if re.fullmatch(r"\d{4}[e*]?", y):
+            year = int(y[:4])
+        elif y:
+            break                                         # "* dato provisorio", notes
+        mon = MONTHS.get(lab[:3]) if lab in FULL_MONTHS or re.fullmatch(r"[a-z]{3}\.?\*?", lab) else None
+        if mon and year:
+            rows[i] = pd.Timestamp(year, mon, 1)
+    if len(rows) < 12:
+        raise LayoutChanged("fewer than twelve month rows", preview(df.iloc[top:], 20, 8))
+    series = {}
+    for sid, c in out.items():
+        vals = {d: float(v) for r, d in rows.items() if pd.notna(v := pd.to_numeric(df.iat[r, c], errors="coerce"))}
+        if not vals:
+            raise LayoutChanged(f"no monthly values for {sid}", preview(df.iloc[top:], 20, 12))
+        series[sid] = pd.Series(vals).sort_index()
+    return series
+
+
+def _seq(label: str, pats: list[str]) -> list[str]:
+    """Match patterns against the stacked header parts in order, skipping parts between."""
+    parts, out, k = label.split(" | "), [], 0
+    for p in pats:
+        while k < len(parts) and not re.search(p, parts[k]):
+            k += 1
+        out.append(parts[k] if k < len(parts) else "")
+        k += 1
+    return out
+
+
+# Since November 2026 the release tables put the total in Cuadro 1 in long form and the
+# partners side by side in one table (Cuadro 33: Brazil, China, United States, India).
+ICA_LONG = {
+    ("c1", r"^cuadro 1\. intercambio comercial"): {
+        "77.3_IET_0_A_25": [r"^mensual", r"^exportaciones"], "78.3_IIT_0_A_25": [r"^mensual", r"^importaciones"]},
+    ("c33", r"^cuadro \d+\. intercambio comercial .*brasil"): {
+        "77.3_IEB_0_A_24": [r"^brasil$", r"^exportaciones"], "78.3_IIB_0_A_24": [r"^brasil$", r"^importaciones"],
+        "77.3_IEC_0_A_23": [r"^china$", r"^exportaciones"], "78.3_IIC_0_A_23": [r"^china$", r"^importaciones"],
+        "77.3_IEEU_0_A_32": [r"^estados unidos", r"^exportaciones"], "78.3_IIM_0_A_22_15": [r"^estados unidos", r"^importaciones"]},
+}
+
+
 def read_ica_partners(raw: bytes) -> dict[str, pd.Series]:
-    return _partner_tables(raw, ICA_PARTNERS)
+    try:
+        return _partner_tables(raw, ICA_PARTNERS)
+    except LayoutChanged as old:
+        book = pd.read_excel(io.BytesIO(raw), sheet_name=None, header=None)
+        sheets = {norm(k): v for k, v in book.items()}
+        if not all(sh in sheets for sh, _ in ICA_LONG):
+            raise old
+        out = {}
+        for (sheet, title), cols in ICA_LONG.items():
+            df = sheets[sheet]
+            out.update(_long_block(df, find_row(df, title), cols))
+        return out
 
 
 def read_ica_annex_partners(raw: bytes) -> dict[str, pd.Series]:

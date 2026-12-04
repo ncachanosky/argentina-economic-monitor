@@ -29,10 +29,11 @@ from .update import STATUS_PATH
 LABEL = "data-alert"
 TITLE = "Data sources failing"
 MIN_HOURS = 10          # runs are ~10 hours apart: two consecutive failures
+WARN_HOURS = 48         # data/warnings.json entries (pipeline/notices.py) older than this
 HAND_WARNINGS = re.compile(r"officials\.csv|release|calendar|edition|update data/manual", re.I)
 
 
-def report(status: dict, now: datetime | None = None) -> tuple[list[str], str]:
+def report(status: dict, now: datetime | None = None, warnings: dict | None = None) -> tuple[list[str], str]:
     now = now or datetime.now(timezone.utc)
     broken, notes = [], []
     for sid, e in sorted(status.items()):
@@ -41,12 +42,19 @@ def report(status: dict, now: datetime | None = None) -> tuple[list[str], str]:
             broken.append(sid)
             notes.append(f"- `{sid}` ({e.get('source')}), failing since {since[:16].replace('T', ' ')} UTC: {e.get('error', '')[:300]}")
     hand = [f"- `{sid}`: {w}" for sid, e in sorted(status.items()) for w in e.get("warnings", []) if HAND_WARNINGS.search(w)]
+    lasting = [(k, w) for k, w in sorted((warnings or {}).items())
+               if now - datetime.fromisoformat(w["first_seen"]) >= timedelta(hours=WARN_HOURS)]
     body = []
     if notes:
         body += ["### Series failing in consecutive runs", "The site keeps showing their last good data, marked \"Update failed\".", "", *notes, ""]
     if hand:
         body += ["### Needs a hand edit", *hand, ""]
-    ids = sorted(broken) + sorted({h.split("`")[1] for h in hand})
+    if lasting:
+        body += ["### Warnings that have not cleared", "Printed by the update or the build for more than "
+                 f"{WARN_HOURS} hours (data/warnings.json); the entry goes away once fixed.", "",
+                 *[f"- `{k.split(':', 1)[1]}`, since {w['first_seen'][:16].replace('T', ' ')} UTC: {w['msg'][:400]}"
+                   for k, w in lasting], ""]
+    ids = sorted(broken) + sorted({h.split("`")[1] for h in hand}) + [k for k, _ in lasting]
     body.append(f"<!-- ids: {','.join(ids)} -->")
     return ids, "\n".join(body)
 
@@ -61,7 +69,7 @@ def sync_issue(ids: list[str], body: str) -> str:
     issue = open_[0] if open_ else None
     if not ids:
         if issue:
-            gh("issue", "close", str(issue["number"]), "--comment", "All sources updated normally in the latest run.")
+            gh("issue", "close", str(issue["number"]), "--comment", "All sources updated normally in the latest run, and no warnings are outstanding.")
             return f"closed #{issue['number']}"
         return "nothing to report"
     if not issue:
@@ -70,7 +78,7 @@ def sync_issue(ids: list[str], body: str) -> str:
     old = re.search(r"<!-- ids: (.*?) -->", issue.get("body") or "")
     gh("issue", "edit", str(issue["number"]), "--body-file", "-", input=body)
     if not old or old.group(1) != ",".join(ids):
-        gh("issue", "comment", str(issue["number"]), "--body", "The list of failing series changed; see the updated description.")
+        gh("issue", "comment", str(issue["number"]), "--body", "The list of problems changed; see the updated description.")
     return f"updated #{issue['number']}"
 
 
@@ -137,7 +145,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--issue", action="store_true", help="open, update or close the GitHub issue")
     args = ap.parse_args(argv)
     status = json.loads(STATUS_PATH.read_text(encoding="utf-8")) if STATUS_PATH.exists() else {}
-    ids, body = report(status)
+    from . import notices
+    ids, body = report(status, warnings=notices.load())
     print(body if ids else "No failing sources.")
     files = json.loads(SOURCE_STATUS.read_text(encoding="utf-8")) if SOURCE_STATUS.exists() else {}
     reps = {k: v for k, v in source_reports(files).items() if v}

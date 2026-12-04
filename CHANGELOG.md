@@ -13,6 +13,9 @@ section becomes its notes.
 
 ### Added
 
+- **INDEC release calendar read automatically.** Each update reads INDEC's calendar PDFs for the current and next semester (`calendario_{1|2}semYYYY.pdf`) and merges the dates of the releases the site follows into `registry/releases.yaml`: a date INDEC moves replaces the old one for the same period, and the file's comments are kept (`pipeline/sources/indec_calendar.py`). The "no upcoming release" warning now only fires when INDEC has not posted the next calendar.
+- **Lasting warnings go to the alert issue.** Warnings the update and the build print for a person to act on (a release calendar that ran out, the BCRA repo line the repo file does not explain, the BCRA or INDEC calendar not read) are recorded with the time first seen in `data/warnings.json` (`pipeline/notices.py`); after 48 hours they are listed in the "data-alert" issue, which closes once they clear. The alert step now runs after the build.
+- **Phone legends behind a button.** On screens up to 600 px, a chart whose legend would wrap past one line starts with it hidden behind a "Series (n)" button above the plot, so the plot keeps its height; the button shows and hides it. Exports keep the full legend.
 - Poverty nowcast, on the poverty chart: poverty and indigence for six-month windows every
   month, shown at each window's first month (so the January and July windows are INDEC's
   semesters), the Monitor's replication of Martín González-Rozada's (UTDT) nowcast as documented
@@ -304,6 +307,7 @@ section becomes its notes.
 
 ### Fixed
 
+- **Trade by partner read again from INDEC's release tables.** In November INDEC moved `ica_cuadros` to a long layout (year and month down the rows, monthly and cumulative blocks side by side) and put Brazil, China, the United States and India together in Cuadro 33; the reader handles both layouts (the old file stays a test fixture). Since Nov 19 those series had been filled from datos.gob.ar.
 - Phones: no page scrolls sideways any more at phone width (the navigation and each card's
   buttons wrap).
 - Release calendar: INDEC's dates for the first half of 2027 added (the warnings about cards

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import registry, store, validate
+from . import notices, registry, store, validate
 from .registry import ROOT
 from .sources import get_adapter
 
@@ -122,6 +122,14 @@ def run(dry_run: bool = False, strict: bool = False, only: set[str] | None = Non
             entry["status"] = "error" if problem else ("stale" if stale else "ok")
             status[sid] = entry
 
+    # INDEC's release calendar: this semester's and the next one's PDF into releases.yaml.
+    if not dry_run and not only:
+        from .sources import indec_calendar
+        for msg in indec_calendar.refresh():
+            lines.append(f"- ⚠️ {msg}")
+            notices.warn("indec_calendar:" + ("missing" if "not found" in msg else "unread"), msg, title="indec_calendar")
+        reg = registry.load()
+
     # Flag indicators whose release calendar has run out, so it gets updated.
     for ind in reg.indicators:
         if not ind.release:
@@ -129,16 +137,17 @@ def run(dry_run: bool = False, strict: bool = False, only: set[str] | None = Non
         ids = ind.input_ids()
         lasts = [status.get(i, {}).get("last_obs") for i in ids if status.get(i, {}).get("last_obs")]
         if lasts and reg.next_release(ind, max(lasts)) is None:
-            msg = f"no upcoming '{ind.release}' release in registry/releases.yaml; add the next INDEC calendar"
+            msg = (f"no upcoming '{ind.release}' release in registry/releases.yaml: INDEC's next calendar is not out "
+                   "or does not list it (pipeline/sources/indec_calendar.py); add the dates by hand if needed")
             lines.append(f"- ⚠️ `{ind.id}`: {msg}")
-            print(f"::warning title={ind.id}::{msg}")
+            notices.warn(f"{ind.id}:release", msg, title=ind.id)
 
     # The BCRA's calendar of reports (REM, banks, FX market), for the home page and the calendar page.
     if not dry_run and not only:
         from .sources import bcra_calendar
         for msg in bcra_calendar.refresh():
             lines.append(f"- ⚠️ {msg}")
-            print(f"::warning title=bcra_calendar::{msg}")
+            notices.warn("bcra_calendar:" + ("unread" if "not read" in msg else "layout"), msg, title="bcra_calendar")
 
     # Forget series that are no longer in the registry.
     registered = {sid for ids in reg.series_by_source().values() for sid in ids}
@@ -166,6 +175,8 @@ def run(dry_run: bool = False, strict: bool = False, only: set[str] | None = Non
     if not dry_run:
         STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)
         STATUS_PATH.write_text(json.dumps(status, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        if not only:
+            notices.save("update")
 
     return 1 if (strict and n_err) else 0
 

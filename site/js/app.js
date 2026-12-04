@@ -253,6 +253,49 @@
     modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toImage", "zoomIn2d", "zoomOut2d"],
   };
 
+  // Phones: a legend that would wrap past one line pushes the plot down to a sliver, so
+  // it starts hidden behind a "Series" button above the chart; the button shows and hides
+  // it (the choice sticks through redraws). Every chart goes through Plotly.react, so the
+  // rule lives here. Exports build their own layout and keep the full legend.
+  const PHONE = window.matchMedia("(max-width: 600px)");
+  const legendItems = (data) => {
+    const seen = new Set();
+    return (data || []).filter((t) => t && t.showlegend !== false && t.name && t.visible !== false)
+      .filter((t) => { const k = t.legendgroup || t.name; if (seen.has(k)) return false; seen.add(k); return true; })
+      .map((t) => String(t.name).replace(/<[^>]+>/g, ""));
+  };
+  function phoneLegend(el, data, layout) {
+    const old = el.previousElementSibling && el.previousElementSibling.classList.contains("legend-toggle") ? el.previousElementSibling : null;
+    const names = layout && layout.showlegend ? legendItems(data) : [];
+    const width = el.clientWidth || window.innerWidth;
+    const span = names.reduce((w, n) => w + n.length * 6.6 + 40, 0);   // 13 px labels plus the swatch
+    if (!PHONE.matches || names.length < 3 || span <= width) { if (old) old.remove(); return layout; }
+    const open = !!el._legendOpen;
+    let btn = old;
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn legend-toggle";
+      btn.addEventListener("click", () => {
+        el._legendOpen = !el._legendOpen;
+        btn.setAttribute("aria-expanded", String(el._legendOpen));
+        btn.textContent = btn._label();
+        Plotly.relayout(el, { showlegend: el._legendOpen, "legend.font.size": 11 });
+      });
+      el.parentNode.insertBefore(btn, el);
+    }
+    btn._label = () => `${tr("Series")} (${names.length}) ${el._legendOpen ? "▴" : "▾"}`;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = btn._label();
+    const legend = { ...(layout.legend || {}), font: { ...((layout.legend || {}).font || {}), size: 11 } };
+    return open ? { ...layout, legend } : { ...layout, legend, showlegend: false };
+  }
+  const plotlyReact = Plotly.react.bind(Plotly);
+  Plotly.react = (el, data, layout, config) => {
+    const node = typeof el === "string" ? document.getElementById(el) : el;
+    return plotlyReact(el, data, node && node.parentNode ? phoneLegend(node, data, layout) : layout, config);
+  };
+
   // ---------- downloads ----------
   // A color with transparency, from "#rrggbb" or "rgb(r, g, b)".
   function alpha(color, a) {

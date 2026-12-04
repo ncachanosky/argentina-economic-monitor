@@ -28,6 +28,7 @@ CASES = [
     ("read_export_groups", "expo_grandes_rubros.xls", 4, "74.3_IEMOI_0_M_46", "2026-08-01", 2356.2457),
     ("read_import_uses", "impo_uso_economico.xls", 7, "74.3_IIBCA_0_M_32", "2026-08-01", 1310.2484),
     ("read_ica_partners", "ica_cuadros.xls", 8, "77.3_IEB_0_A_24", "2026-09-01", 1205.694386),
+    ("read_ica_partners", "ica_cuadros_2026_11.xls", 8, "77.3_IEB_0_A_24", "2026-10-01", 1268.745494),
     ("read_ica_annex_partners", "ica_anexo_cuadros.xls", 4, "78.3_IIRU_0_A_23_52", "2026-09-01", 1016.544843),
     ("read_trade_indices", "sh_indices_comext_04.xls", 7, "82.2_ITI_2004_T_27", "2026-04-01", 145.1401),
     ("read_trade_1910", "balan_1910.xls", 2, "74.1_IET_0_A_16", "2025-01-01", 87111.1968),

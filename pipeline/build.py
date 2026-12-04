@@ -395,8 +395,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=ROOT / "_site")
     ap.add_argument("--tag", default=datetime.now(timezone.utc).strftime("%Y%m%d%H%M"))
+    ap.add_argument("--notices", action="store_true",
+                    help="record the build's warnings in data/warnings.json (pipeline/notices.py)")
     args = ap.parse_args(argv)
     build(args.out, args.tag)
+    if args.notices:
+        from . import notices
+        notices.save("build")
     return 0
 
 

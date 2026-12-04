@@ -548,8 +548,9 @@ def net_reserves(ind, frames: dict[str, pd.Series]) -> tuple[pd.DataFrame, dict]
             if abs(move) > REPO_CHECK_USD_M and not recent:
                 checks.append(f"the BCRA's repo liability line moved by USD {move:,.0f}m over the last four balances "
                               f"(to {gap.index[-1]:%Y-%m-%d}) with no matching entry in data/manual/bcra_fx_repos.csv")
+    from . import notices
     for msg in checks:
-        print(f"::warning title={ind.id}::{msg}")
+        notices.warn(f"{ind.id}:repo_line", msg, title=ind.id)
     return df, {"breakdown": breakdown, "checks": checks}
 
 

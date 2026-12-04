@@ -3,9 +3,10 @@
 # Source: INDEC, "Calendario de difusión. Segundo semestre de 2026" and "Primer semestre de 2027"
 #   https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
 #   https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
-# INDEC publishes each semester's calendar ahead of time. When the listed
-# dates run out, the daily update flags it in the run summary; add the next
-# semester's dates here.
+# The update reads this semester's and the next semester's calendar PDFs and
+# merges their dates in (pipeline/sources/indec_calendar.py): a moved date
+# replaces the old one for the same period, comments here are kept. A release
+# the PDFs do not list (or a new key) is still added by hand.
 #
 # Each entry: date of publication and the reference month it covers.
 # Indicators point here with `release: <key>` in series.yaml.
