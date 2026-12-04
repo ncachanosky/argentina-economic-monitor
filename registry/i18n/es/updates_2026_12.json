@@ -9,5 +9,9 @@
  "EPH microdata (usu files) and serie_cba_cbt.xls": "Microdatos de la EPH (archivos usu) y serie_cba_cbt.xls",
  "How the nowcast is computed": "Cómo se calcula el nowcast",
  "Poverty, persons: monthly nowcast, six months (alternative)": "Pobreza, personas: nowcast mensual, seis meses (alternativa)",
- "Indigence, persons: monthly nowcast, six months (alternative)": "Indigencia, personas: nowcast mensual, seis meses (alternativa)"
+ "Indigence, persons: monthly nowcast, six months (alternative)": "Indigencia, personas: nowcast mensual, seis meses (alternativa)",
+ "Share of households whose income is below the cost of the basic total basket (food and other goods and services) for their members (poverty) or below the basic food basket (indigence). Poor households are larger than average, so the share of households is lower than the share of persons. 2007-2013: INDEC's baskets were priced with the intervened CPI, so the rates are far too low; figures before and after 2016 are not comparable. The alternative series (CEDLAS, UCA, the monthly nowcast) are for persons, in the Persons view.": "Proporción de hogares cuyo ingreso está por debajo del costo de la canasta básica total (alimentos y otros bienes y servicios) de sus miembros (pobreza) o por debajo de la canasta básica alimentaria (indigencia). Los hogares pobres son más grandes que el promedio, por lo que la proporción de hogares es menor que la de personas. 2007-2013: las canastas del INDEC se valorizaban con el IPC intervenido, por lo que las tasas son demasiado bajas; las cifras anteriores y posteriores a 2016 no son comparables. Las series alternativas (CEDLAS, UCA, el nowcast mensual) son de personas, en la vista Personas.",
+ "INDEC (Incidencia de la pobreza y la indigencia), from its reports": "INDEC (Incidencia de la pobreza y la indigencia), según sus informes",
+ "Persons": "Personas",
+ "% of households, semester": "% de hogares, semestre"
 }

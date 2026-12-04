@@ -158,6 +158,10 @@ section becomes its notes.
 
 ### Changed
 
+- Poverty and Indigence: a Persons / Households switch. Persons shows INDEC's poverty and
+  indigence with the alternatives (CEDLAS, UCA, the monthly nowcast); Households, INDEC's
+  household rates (new card `poverty_households`, in the same place).
+
 - Registry: an `inputs` entry now sets its series' source and frequency also when a card of
   another source shows it.
 - Fiscal: "Interest on the Debt, Paid and Capitalized" and "Interest Paid by the Treasury and
