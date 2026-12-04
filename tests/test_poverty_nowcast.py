@@ -48,9 +48,9 @@ def test_nowcast_windows_projection_and_flag():
     b = pd.DataFrame({"cba": 300 * 1.032 ** np.arange(len(months)), "cbt": 600 * 1.032 ** np.arange(len(months))}, index=months)
     wages = pd.Series(1.03 ** np.arange(len(months)), index=months)
     out = P.nowcast(quarters, b, RATIOS, wages)
-    assert min(out["poverty"]) == "2020-06-01"           # first full window
-    assert max(out["poverty"]) == "2021-12-01"           # two quarters projected past 2021Q2
-    assert out["projected"]["2021-06-01"] == 0 and out["projected"]["2021-07-01"] == 1
+    assert min(out["poverty"]) == "2020-01-01"           # first full window, dated at its first month
+    assert max(out["poverty"]) == "2021-07-01"           # Jul-Dec 2021: two quarters projected past 2021Q2
+    assert out["projected"]["2021-01-01"] == 0 and out["projected"]["2021-02-01"] == 1
     assert all(0 <= v <= 100 for v in out["poverty"].values())
 
 
@@ -62,3 +62,20 @@ def test_parse_baskets_reads_month_rows():
     x.to_excel(buf, header=False, index=False)
     b = P.parse_baskets(buf.getvalue())
     assert list(b.index.strftime("%Y-%m")) == ["2026-09", "2026-10"] and b.loc["2026-10-01", "cbt"] == 546925.7
+
+
+def test_refresh_downloads_a_reissued_quarter_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "EPH_DIR", tmp_path)
+    monkeypatch.setattr(P, "MANIFEST", tmp_path / "manifest.json")
+    monkeypatch.setattr(P, "adult_equivalents", lambda: AE)
+    q = pd.Period("2026Q1")
+    pd.DataFrame({"region": [1], "itf": [1], "pondih": [1], "n": [1], "ae": [1.0]}).to_csv(P._qpath(q), index=False)
+    ident = {"v": "a|10"}
+    got = []
+    head = lambda url: ident["v"]
+    get = lambda url: got.append(url) or _zip()
+    assert P.refresh(head, get) == [] and not got                 # first sight: recorded, not downloaded
+    assert P.refresh(head, get) == []                             # unchanged
+    ident["v"] = "b|12"                                            # INDEC re-issued the file
+    assert P.refresh(head, get) == ["2026Q1"] and len(got) == 1
+    assert len(P.load_quarter(q)) == 2                            # the new file's households

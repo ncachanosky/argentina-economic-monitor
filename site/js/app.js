@@ -91,6 +91,12 @@
   const fmtShortMonth = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE, { month: "short", year: "numeric", timeZone: "UTC" });
   // Period label: "Jul 2026" for monthly data, "Q3 2026" for quarterly.
   const fmtDay = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  // A six-month window starting in the month of `iso`: "Apr–Sep 2026", "Nov 2025–Apr 2026".
+  const fmtWindow6 = (iso) => {
+    const a = new Date(iso + "T00:00:00Z"), b = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 5, 1));
+    const m = (d) => d.toLocaleDateString(LOCALE, { month: "short", timeZone: "UTC" }).replace(".", "");
+    return a.getUTCFullYear() === b.getUTCFullYear() ? `${m(a)}–${m(b)} ${b.getUTCFullYear()}` : `${m(a)} ${a.getUTCFullYear()}–${m(b)} ${b.getUTCFullYear()}`;
+  };
   const fmtPeriod = (iso, freq) => {
     if (freq === "Y") return iso.length > 4 ? iso.slice(0, 4) : iso;
     if (freq === "S") return `${Number(iso.slice(5, 7)) < 7 ? (LANG === "es" ? "S1" : "H1") : (LANG === "es" ? "S2" : "H2")} ${iso.slice(0, 4)}`;
@@ -1570,13 +1576,16 @@
           const color = cssVar(SERIES_VARS[Math.max(0, LS && LS.slot !== undefined ? LS.slot : cslot) % SERIES_VARS.length]);
           const vlabel = shifted ? `${s.v.label} (${LANG === "es" ? `${state.lag} meses antes` : `${state.lag} months earlier`})` : s.v.label;
           const hover = `${ind.frequency === "S" ? "%{customdata}" : `%{x|${DF}}`}: <b>%{y:${yFmt()}}${sfx}</b><extra>${vlabel}</extra>`;
+          // On a half-yearly card, a series observed in other months is a rolling six-month window
+          // dated at its first month (the poverty nowcast): a line, labelled with its six months.
+          const rolling = ind.frequency === "S" && yy.some((q, j) => q !== null && !/-0[17]-01$/.test(xx[j]));
           const emph = ind.emphasis === k;   // e.g. a total: thick and dark
           const muted = (ind.muted || []).includes(k);   // e.g. a regional median: grey reference
           // Markers for yearly and half-yearly data, and for a series with many gaps (e.g. auction
           // breakevens, observed only in some months), whose isolated points a line would not show.
           const span = (() => { const i0 = yy.findIndex((q) => q !== null); if (i0 < 0) return [0, 0]; let i1 = yy.length - 1; while (yy[i1] === null) i1--; return [i0, i1]; })();
           const nIn = span[1] - span[0] + 1, nObs = yy.filter((q) => q !== null).length;
-          const marks = ind.frequency === "S" || ind.frequency === "Y" || (nIn > 6 && nObs / nIn < 0.7);
+          const marks = !rolling && (ind.frequency === "S" || ind.frequency === "Y" || (nIn > 6 && nObs / nIn < 0.7));
           if (emph && TC() && state.transform !== "mom") {
             // The emphasized series (e.g. Argentina) colored by presidency; before December 1983 in ink.
             const at = (d) => termOf(ind.frequency === "Y" ? d.slice(0, 4) + "-07-01" : d, ind.frequency === "Y" ? "M" : ind.frequency, handoverOf(ind));
@@ -1599,7 +1608,7 @@
           traces.push(state.transform === "mom"
             ? { type: "bar", x: xx, y: yy, name: s.v.label, marker: { color }, hovertemplate: hover, _slot: slot }
             : { type: "scatter", mode: marks ? "lines+markers" : "lines", x: xx, y: yy, name: vlabel, connectgaps: false,
-                ...(ind.frequency === "S" ? { customdata: xx.map((d) => fmtPeriod(d, "S")) } : {}),
+                ...(ind.frequency === "S" ? { customdata: xx.map((d) => (rolling ? fmtWindow6(d) : fmtPeriod(d, "S"))) } : {}),
                 ...(marks ? { marker: { size: ind.frequency === "Y" ? 4 : 6, color: emph ? cssVar("--ink") : muted ? cssVar("--ink-3") : color } } : {}),
                 ...(emph ? { legendrank: 1 } : {}),
                 line: emph ? { color: cssVar("--ink"), width: 3.2 } : muted ? { color: cssVar("--ink-3"), width: 2, dash: "dot" }

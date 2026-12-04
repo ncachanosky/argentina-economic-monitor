@@ -28,14 +28,16 @@ Inputs, refreshed by `fetch`:
   data/tables/poverty_nowcast/eph/eph_<yyyy>q<q>.csv.gz   households of each quarter (region,
         ITF, PONDIH, persons, adult equivalents), from INDEC's microdata (EPH_usu_<q>_Trim_<yyyy>_txt.zip);
         quarters not stored yet are downloaded, a few per run. Microdata from 2017 Q2.
+        INDEC re-issues some quarters (re-weighted or corrected files): every run checks each stored
+        quarter's file (HTTP HEAD: ETag and size, kept in eph/manifest.json) and downloads again
+        the ones that changed.
   data/tables/poverty_nowcast/baskets.csv   INDEC's monthly basic food and total baskets (GBA),
         per adult equivalent (serie_cba_cbt.xls).
   data/manual/eph_regional_baskets.csv     regional baskets by quarter (INDEC), for the ratios.
   data/manual/eph_adult_equivalents.csv    INDEC's adult-equivalent scale by sex and age.
-Ids: nowcast:poverty, nowcast:indigence (rolling semester ending in the month, % of persons),
-nowcast:projected (1 for windows that include a quarter without microdata); nowcast:official and
-nowcast:official_indigence repeat INDEC's semester rates at the semester's last month, to set
-them against the window that matches them.
+Ids: nowcast:poverty, nowcast:indigence (% of persons) and nowcast:projected (1 for windows
+that include a quarter without microdata), each window dated at its first month, as the
+poverty card dates INDEC's semesters: the window starting in January is INDEC's first semester.
 """
 from __future__ import annotations
 
@@ -65,7 +67,7 @@ WAGES = "149.1_TL_INDIIOS_OCTU_0_21"     # INDEC wage index, all workers
 FIRST_Q = pd.Period("2017Q2")           # first quarter with microdata at the standard address
 MAX_DOWNLOADS = 8                       # quarters fetched per run (the backfill takes a few runs)
 MAX_AHEAD = 2                           # quarters projected past the latest microdata
-VERSION = 1
+VERSION = 2                             # 2: windows dated at their first month
 REGIONS = {1: "GBA", 40: "NOA", 41: "NEA", 42: "Cuyo", 43: "Pampeana", 44: "Patagonia"}
 LAST: dict | None = None
 
@@ -140,6 +142,46 @@ def sync(get, today: pd.Timestamp | None = None, limit: int = MAX_DOWNLOADS) -> 
         df.to_csv(_qpath(q), index=False, compression={"method": "gzip", "mtime": 0})
         added.append(str(q))
     return added
+
+
+MANIFEST = EPH_DIR / "manifest.json"
+
+
+def _manifest() -> dict:
+    return json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
+
+
+def refresh(head, get) -> list[str]:
+    """Download again the stored quarters whose file INDEC has changed since we read it.
+
+    `head(url)` returns the file's identity (ETag and size) or None. A quarter not yet in the
+    manifest is recorded as it is (its extract was read from the current file)."""
+    man, ae, redone = _manifest(), None, []
+    for q in stored_quarters():
+        url = EPH_URL.format(q=q.quarter, y=q.year)
+        try:
+            ident = head(url)
+        except Exception as exc:
+            print(f"poverty_nowcast: check {q}: {exc}")
+            continue
+        if not ident:
+            continue
+        key = str(q)
+        if key in man and man[key] != ident:
+            try:
+                raw = get(url)
+                if raw[:2] == b"PK":
+                    ae = ae or adult_equivalents()
+                    extract(raw, ae).to_csv(_qpath(q), index=False, compression={"method": "gzip", "mtime": 0})
+                    redone.append(key)
+                else:
+                    continue
+            except Exception as exc:
+                print(f"poverty_nowcast: refresh {q}: {exc}")
+                continue
+        man[key] = ident
+    MANIFEST.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return redone
 
 
 def load_quarter(q: pd.Period) -> pd.DataFrame:
@@ -253,7 +295,7 @@ def nowcast(quarters: dict, b: pd.DataFrame, ratios: dict, wages: pd.Series) -> 
         win = months[i - 5:i + 1]
         if (pd.Period(win[-1], "M") - pd.Period(win[0], "M")).n != 5:
             continue
-        key = win[-1].strftime("%Y-%m-%d")
+        key = win[0].strftime("%Y-%m-%d")         # dated at its first month, as INDEC's semesters are
         out["poverty"][key] = round(float(np.mean([monthly[x][0] for x in win])), 2)
         out["indigence"][key] = round(float(np.mean([monthly[x][1] for x in win])), 2)
         out["projected"][key] = int(any(monthly[x][2] for x in win))
@@ -269,6 +311,14 @@ def _http_get(url: str) -> bytes:
     return r.content
 
 
+def _http_head(url: str) -> str | None:
+    import requests
+    r = requests.head(url, timeout=60, headers={"User-Agent": USER_AGENT}, allow_redirects=True)
+    if r.status_code != 200 or "zip" not in r.headers.get("Content-Type", "zip"):
+        return None
+    return f"{r.headers.get('ETag', '')}|{r.headers.get('Content-Length', '')}"
+
+
 def _hash(*parts) -> str:
     h = hashlib.sha256()
     for p in parts:
@@ -276,11 +326,12 @@ def _hash(*parts) -> str:
     return h.hexdigest()[:16]
 
 
-def fetch(ids, get=_http_get) -> FetchResult:
+def fetch(ids, get=_http_get, head=_http_head) -> FetchResult:
     global LAST
     empty = pd.DataFrame(columns=["date", "series_id", "value"])
     try:
         added = sync(get)
+        revised = refresh(head, get)
         try:
             b = parse_baskets(get(BASKETS_URL))
             if len(b):
@@ -303,15 +354,11 @@ def fetch(ids, get=_http_get) -> FetchResult:
             model = {"version": VERSION, "inputs": key, "series": series,
                      "last_microdata": str(qs[-1]) if qs else None,
                      "last_basket": b.index.max().strftime("%Y-%m") if len(b) else None,
-                     "downloaded": added}
+                     "downloaded": added, "revised": revised}
     except Exception as exc:
         return FetchResult(data=empty, errors={sid: f"poverty nowcast: {exc}" for sid in ids})
     LAST = model
-    series = dict(model["series"])
-    for key, sid in (("official", "indec_poverty"), ("official_indigence", "indec_poverty#indigence")):
-        o = store.as_of(sid).astype(float).dropna()
-        o.index = pd.to_datetime(o.index) + pd.DateOffset(months=5)       # H1 (January) -> June
-        series[key] = {d.strftime("%Y-%m-%d"): float(v) for d, v in o.items() if d >= pd.Timestamp("2016-12-01")}
+    series = model["series"]
     frames, meta, errors = [], {}, {}
     for sid in ids:
         s = series.get(sid.split(":", 1)[1])

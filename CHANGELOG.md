@@ -13,16 +13,18 @@ section becomes its notes.
 
 ### Added
 
-- Poverty nowcast (Labor & Poverty, `poverty_nowcast`): poverty and indigence every month for
-  the six months ending in it, the Monitor's replication of Martín González-Rozada's (UTDT)
-  nowcast, as documented by the World Bank (Arakaki, Rodríguez Chamussy and Vezza, 2020). INDEC's
-  definitions on the EPH microdata, which a new adapter (`pipeline/sources/poverty_nowcast.py`)
-  downloads each quarter from Q2 2017 into `data/tables/poverty_nowcast/eph/`, with INDEC's
-  monthly baskets; up to two quarters past the latest microdata, incomes are projected by
-  decile from their latest growth and the change in wage growth. Windows ending in June and
-  December reproduce INDEC's semesters within about 0.3 points; against González-Rozada's
-  published figures for 2024-26, a correlation of 0.94. Methodology section with links to his
-  page and repository.
+- Poverty nowcast, on the poverty chart: poverty and indigence for six-month windows every
+  month, shown at each window's first month (so the January and July windows are INDEC's
+  semesters), the Monitor's replication of Martín González-Rozada's (UTDT) nowcast as documented
+  by the World Bank (Arakaki, Rodríguez Chamussy and Vezza, 2020). INDEC's definitions on the EPH
+  microdata, which a new adapter (`pipeline/sources/poverty_nowcast.py`) downloads each quarter
+  from Q2 2017 into `data/tables/poverty_nowcast/eph/`, checking on every update for quarters INDEC
+  re-issues (ETag and size) and downloading those again; INDEC's monthly baskets; up to two
+  quarters past the latest microdata, incomes projected by decile from their latest growth and
+  the change in wage growth. INDEC's semesters reproduced within about 0.3 points; against
+  González-Rozada's published figures for 2024-26, a correlation of 0.94. Methodology section with
+  links to his page and repository. On half-yearly charts, a series observed in other months is
+  drawn as a rolling window, labelled with its six months.
 - The quarter in data: one image a quarter with eight tiles (inflation, EMAE, the ex-ante real
   interest rate, real wages, the BCRA multilateral real exchange rate, the primary balance,
   gross reserves with net reserves, country risk), each with its value, an arrow for the
@@ -156,6 +158,8 @@ section becomes its notes.
 
 ### Changed
 
+- Registry: an `inputs` entry now sets its series' source and frequency also when a card of
+  another source shows it.
 - Fiscal: "Interest on the Debt, Paid and Capitalized" and "Interest Paid by the Treasury and
   the Central Bank" are now one card, "Interest on the Debt: Treasury and Central Bank"
   (`fiscal_interest`), since 2018: bars for the Treasury's interest paid and capitalized and

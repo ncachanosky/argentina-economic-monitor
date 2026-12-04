@@ -5752,39 +5752,17 @@
   },
   "nowcast:indigence": {
     "last_changed": "2026-12-04",
-    "last_checked": "2026-12-04T14:16:51+00:00",
-    "last_obs": "2026-10-01",
+    "last_checked": "2026-12-04T14:30:06+00:00",
+    "last_obs": "2026-05-01",
     "source": "poverty_nowcast",
     "source_units": "% of persons",
     "status": "ok",
     "warnings": []
   },
-  "nowcast:official": {
-    "last_changed": "2026-12-04",
-    "last_checked": "2026-12-04T14:16:51+00:00",
-    "last_obs": "2026-06-01",
-    "source": "poverty_nowcast",
-    "source_units": "% of persons",
-    "status": "ok",
-    "warnings": [
-      "95 missing period(s), first 2017-01"
-    ]
-  },
-  "nowcast:official_indigence": {
-    "last_changed": "2026-12-04",
-    "last_checked": "2026-12-04T14:16:51+00:00",
-    "last_obs": "2026-06-01",
-    "source": "poverty_nowcast",
-    "source_units": "% of persons",
-    "status": "ok",
-    "warnings": [
-      "95 missing period(s), first 2017-01"
-    ]
-  },
   "nowcast:poverty": {
     "last_changed": "2026-12-04",
-    "last_checked": "2026-12-04T14:16:51+00:00",
-    "last_obs": "2026-10-01",
+    "last_checked": "2026-12-04T14:30:06+00:00",
+    "last_obs": "2026-05-01",
     "source": "poverty_nowcast",
     "source_units": "% of persons",
     "status": "ok",
@@ -5792,8 +5770,8 @@
   },
   "nowcast:projected": {
     "last_changed": "2026-12-04",
-    "last_checked": "2026-12-04T14:16:51+00:00",
-    "last_obs": "2026-10-01",
+    "last_checked": "2026-12-04T14:30:06+00:00",
+    "last_obs": "2026-05-01",
     "source": "poverty_nowcast",
     "source_units": "% of persons",
     "status": "ok",

@@ -181,6 +181,9 @@ class Registry:
                                            "stale_days": inp.get("stale_days")})
             if m["measure"] == "flow":
                 m["measure"] = inp.get("measure", "index")
+            # An input entry says where its series comes from, also when a card of another source
+            # shows it (the poverty card, hand-kept, shows the computed nowcast).
+            m["source"], m["frequency"] = inp["source"], inp["frequency"]
             # An input entry's tolerances also apply when an indicator shows the same series.
             m["allow_gaps"] = bool(m.get("allow_gaps")) or bool(inp.get("allow_gaps"))
             m["stale_days"] = m.get("stale_days") or inp.get("stale_days")
