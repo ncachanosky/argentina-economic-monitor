@@ -548,9 +548,11 @@ def net_reserves(ind, frames: dict[str, pd.Series]) -> tuple[pd.DataFrame, dict]
             if abs(move) > REPO_CHECK_USD_M and not recent:
                 checks.append(f"the BCRA's repo liability line moved by USD {move:,.0f}m over the last four balances "
                               f"(to {gap.index[-1]:%Y-%m-%d}) with no matching entry in data/manual/bcra_fx_repos.csv")
-    from . import notices
+    # Log only, not the alert issue: the repo line also carries other dollar items and moves
+    # by more than USD 500m in about a third of months with no repo news (Sep-Oct 2025: over
+    # USD 2bn), so it cannot verify the file. New repos are announced; add them by hand.
     for msg in checks:
-        notices.warn(f"{ind.id}:repo_line", msg, title=ind.id)
+        print(f"::notice title={ind.id}::{msg}")
     return df, {"breakdown": breakdown, "checks": checks}
 
 

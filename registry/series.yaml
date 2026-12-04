@@ -2609,7 +2609,10 @@ indicators:
       130 bn since December 2018), valued at the BCRA's yuan quote; the BCRA
       stopped announcing tranches in February 2015, so the 2015 build-up is
       read from its balance sheet. Repos with foreign banks and IMF purchases
-      come from hand-kept files with sources (data/manual). Treasury dollar
+      come from hand-kept files with sources (data/manual): the weekly
+      balance's repo line also carries other dollar items (it runs USD
+      0.7-3.4 bn above the bank repos since 2024 and moves by billions
+      without any repo news), so it is not used for the deduction. Treasury dollar
       deposits come from the monthly balance sheet. The IMF-style line leaves
       out items the weekly balance does not show (deposit insurance, BOPREAL
       due within a year, forwards, the US Treasury swap), so it runs about

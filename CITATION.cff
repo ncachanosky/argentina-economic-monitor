@@ -16,8 +16,8 @@ authors:
     given-names: Nicolás
     orcid: "https://orcid.org/0000-0002-9685-0899"
     affiliation: "University of Texas at El Paso"
-version: 1.2.0
-date-released: "2026-11-12"
+version: 1.3.0
+date-released: "2026-12-04"
 license: MIT
 repository-code: "https://github.com/ncachanosky/argentina-economic-monitor"
 url: "https://ncachanosky.github.io/argentina-economic-monitor/"
