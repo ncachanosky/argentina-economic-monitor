@@ -342,7 +342,7 @@
       shapes: (extras.shapes || []).map((sh) => ({ ...sh, ...(sh._lightFill ? { fillcolor: sh._lightFill } : {}), line: { ...(sh.line || {}), color: (sh.line && sh.line._light) || light.ink3 } })),
       annotations: [
         ...(extras.annotations || []).map((a) => (a._endLabel ? { ...a, xshift: 9, font: { ...(a.font || {}), size: 16, color: a._lightColor || light.ink } }
-          : { ...a, font: { ...(a.font || {}), size: 15, color: light.ink2 } })),
+          : { ...a, font: { ...(a.font || {}), size: 15, color: (a._latestLine && a._lightColor) || light.ink2 } })),
         { text: srcLines.join("<br>"), xref: "paper", yref: "paper", x: 0, y: -0.13, xanchor: "left", yanchor: "top", align: "left", showarrow: false, font: { size: 15, color: light.ink3 } },
         { text: "<b>Argentina Economic Monitor</b> · Economic Order", xref: "paper", yref: "paper", x: 1, y: -0.13, xanchor: "right", yanchor: "top", showarrow: false, font: { size: 15, color: "#B87333" } },
       ],
@@ -1692,7 +1692,7 @@
         if (state.transform === "level" && y.length) {
           const lastV = y[y.length - 1];
           shapes.push({ type: "line", xref: "paper", yref: "y", x0: 0, x1: 1, y0: lastV, y1: lastV, line: { color: cssVar("--ink-3"), width: 1, dash: "dash", _light: "#85909A" } });
-          annotations.push({ xref: "paper", yref: "y", x: 0.005, y: annY(lastV), xanchor: "left", yanchor: "bottom", showarrow: false, text: `Latest: ${(state.transform === "level" && ind.headline && ind.headline.digits !== undefined ? Number(lastV).toLocaleString(LOCALE, { minimumFractionDigits: ind.headline.digits, maximumFractionDigits: ind.headline.digits }) : fmtNum(lastV, t))}`, font: { size: 12, color: cssVar("--ink-2") } });
+          annotations.push({ _latestLine: true, xref: "paper", yref: "y", x: 0.005, y: annY(lastV), xanchor: "left", yanchor: "bottom", showarrow: false, text: `${LANG === "es" ? "Último" : "Latest"}: ${(state.transform === "level" && ind.headline && ind.headline.digits !== undefined ? Number(lastV).toLocaleString(LOCALE, { minimumFractionDigits: ind.headline.digits, maximumFractionDigits: ind.headline.digits }) : fmtNum(lastV, t))}`, font: { size: 12, color: cssVar("--ink-2") } });
         }
       }
       if (main.rebased && state.transform === "level") {
@@ -1858,8 +1858,10 @@
       for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn]) if (el) el.style.display = "";
 
       const { traces, shapes, annotations, main, t, x, y } = build();
-      const ends = endLabels(traces, t, isLog());
+      // One latest-value marker per chart: where the dashed line to the axis is drawn, no label at the line's end.
+      const ends = annotations.some((a) => a._latestLine) ? [] : endLabels(traces, t, isLog());
       annotations.push(...ends);
+      shapes.push(...ends.map((a) => a._shape));
       const msgs = [];
       if (isRate && T[state.transform] && T[state.transform].change) msgs.push("Changes in a rate are shown in percentage points.");
       if (!state.byPres && !ind.overlay && state.variant !== "original" && ind.variants.original && state.transform !== "mom") msgs.push("Dashed line: the series not seasonally adjusted.");
@@ -1885,7 +1887,7 @@
           bargap: 0.2, shapes, annotations, barmode: state.transform === "share" ? "stack" : "group",
           showlegend: (colorPres() && state.transform !== "mom") || (ind.overlay && !colorPres()),
           legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { color: cssVar("--ink") } },
-          margin: { l: 52, r: (SB ? 56 : 16) + (ends.length ? endLabelWidth(ends) : 0), t: colorPres() ? 30 : 10, b: 36 },
+          margin: { l: 52, r: SB ? 56 : 16, t: colorPres() ? 30 : 10, b: 36 },
           ...(SB ? { yaxis2: y2Axis(false) } : {}),
         },
       }), PLOT_CONFIG);
@@ -1967,8 +1969,8 @@
         return exportPNG(ind, yb.traces, `${yb.traces.map((tr) => tr.name).join(" vs. ")} · yearly${yb.partial ? " · " + yearlyNote(Y.how, yb.partial) : ""}`, yb.t, `${ind.id}_yearly.png`, { shapes: yb.shapes, barmode: "group", xcategory: true });
       }
       const { traces, shapes, annotations, main, t } = build();
-      const ends = endLabels(traces, t, isLog());
-      exportPNG(ind, traces, subtitle(main, t), t, `${fileTag()}.png`, { shapes, annotations: [...annotations, ...ends], tiles: state.transform === "share" ? [] : sumItems, ylog: isLog(), barmode: state.transform === "share" ? "stack" : "group", ...(SB ? { yaxis2: y2Axis(true) } : {}) });
+      const ends = annotations.some((a) => a._latestLine) ? [] : endLabels(traces, t, isLog());
+      exportPNG(ind, traces, subtitle(main, t), t, `${fileTag()}.png`, { shapes: [...shapes, ...ends.map((a) => a._shape)], annotations: [...annotations, ...ends], tiles: state.transform === "share" ? [] : sumItems, ylog: isLog(), barmode: state.transform === "share" ? "stack" : "group", ...(SB ? { yaxis2: y2Axis(true) } : {}) });
     };
     const onCSV = () => {
       if (state.radar) {
@@ -5092,9 +5094,10 @@
   }
 
   // ---------- last-value labels ----------
-  // The latest value of each line, written just right of its last point in the line's color, so the
-  // end of a long series can be read at a glance. Labels close together are pushed apart. Bars,
-  // bands, survey forecasts and faint context lines get none; more than eight lines, none at all.
+  // The latest value of each line: a dashed line at that value across the plot, back to the y-axis,
+  // and the value written by the axis in the line's color ("Latest: ..." when there is one line).
+  // Labels close together are pushed apart. Bars, bands, survey forecasts and faint context lines
+  // get none; more than eight lines, none at all. Returns annotations, each carrying its shape.
   function endLabels(traces, t, log) {
     const lines = new Map();
     traces.forEach((tr) => {
@@ -5107,6 +5110,14 @@
       const prev = lines.get(tr.name);
       if (!prev || String(tr.x[i]) >= String(prev.x)) lines.set(tr.name, { x: tr.x[i], y: tr.y[i], color: tr.line && tr.line.color, light: tr._light });
     });
+    // A line that stopped long before the others (a discontinued series) gets none: across the plot
+    // its value would read as current.
+    const lastX = [...lines.values()].reduce((m, l) => (String(l.x) > m ? String(l.x) : m), "");
+    const t0 = /^\d{4}-\d{2}-\d{2}/.test(lastX) ? Date.parse(lastX.slice(0, 10)) : NaN;
+    if (Number.isFinite(t0)) {
+      const cut = new Date(t0 - 400 * 864e5).toISOString().slice(0, 10);
+      for (const [k, l] of lines) if (String(l.x).slice(0, 10) < cut) lines.delete(k);
+    }
     if (!lines.size || lines.size > 8) return [];
     const sfx = specOf(t).suffix || "";
     // Decimals by size: two below 1 (0-1 indices such as V-Dem's), one below 100, none above.
@@ -5120,15 +5131,16 @@
     const range = Math.max(span, Math.max(...all) - Math.min(...all)) || 1;
     const gap = 0.055 * range;
     for (let k = 1; k < L.length; k++) if (L[k].p - L[k - 1].p < gap) L[k].p = L[k - 1].p + gap;
+    const one = L.length === 1;
     return L.map((l) => ({
-      x: l.x, y: log ? Math.log10(l.y) : l.y, xref: "x", yref: "y", xanchor: "left", yanchor: "middle", showarrow: false,
-      ax: 0, ay: 0, xshift: 5, yshift: 0, _endLabel: true, _v: l.y,
-      // the label sits at its pushed-apart position; a short shift in pixels is not known here, so move y instead
-      ...(Math.abs(l.p - pos(l.y)) > 1e-9 ? { y: l.p } : {}),
-      text: `<b>${fmt(l.y)}</b>`, font: { size: 11, color: l.color || cssVar("--ink") }, _lightColor: l.light || l.color,
+      xref: "paper", yref: "y", x: 0.005, y: l.p, xanchor: "left", yanchor: "bottom", showarrow: false, _latestLine: true, _v: l.y,
+      text: one ? `${LANG === "es" ? "Último" : "Latest"}: ${fmt(l.y)}` : `<b>${fmt(l.y)}</b>`,
+      font: { size: one ? 12 : 11, color: one ? cssVar("--ink-2") : l.color || cssVar("--ink") }, _lightColor: one ? "#5A6872" : l.light || l.color,
+      _shape: { type: "line", xref: "paper", yref: "y", x0: 0, x1: 1, y0: l.y, y1: l.y, layer: "below",
+                line: { color: one ? cssVar("--ink-3") : l.color || cssVar("--ink-3"), width: 1, dash: "dash", _light: one ? "#85909A" : l.light || l.color },
+                ...(one ? {} : { opacity: 0.55 }) },
     }));
   }
-  const endLabelWidth = (ends) => Math.min(80, 12 + 7 * Math.max(...ends.map((a) => a.text.replace(/<[^>]+>/g, "").length)));
 
   // ---------- summary statistics ----------
   // Three numbers about the series on screen, chosen by rule from what kind of series it is; a line
