@@ -300,6 +300,14 @@ section becomes its notes.
 
 ### Fixed
 
+- Phones: no page scrolls sideways any more at phone width (the navigation and each card's
+  buttons wrap).
+- Release calendar: INDEC's dates for the first half of 2027 added (the warnings about cards
+  with no upcoming release are gone).
+- Spanish pages: the note under each table by presidency, "present", bank ownership in the ten
+  largest banks, the source "various" and several series labels were in English; the fiscal
+  balance note lost its translation when the interest card was renamed.
+
 - Charts with several series cut every series at the last date of the main one, so a series
   that is more current was hidden at its end: the UCA's poverty survey for the third quarter of
   2026 (INDEC's latest is the first half) and the dollar futures in expected devaluation. Now

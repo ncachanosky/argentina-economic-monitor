@@ -1783,12 +1783,12 @@
         const f = (v) => (v === null || v === undefined ? "–" : fmtNum(v, t));
         const tbody = h("tbody", {}, terms.map((r) => {
           const sw = h("span", { class: "sw" }); sw.style.background = termColor(r.p);
-          return h("tr", {}, h("td", { class: "pres" }, sw, r.p.short), h("td", {}, `${fP(r.first)} – ${r.ongoing ? "present" : fP(r.last)}${r.partial ? "*" : ""}`),
+          return h("tr", {}, h("td", { class: "pres" }, sw, r.p.short), h("td", {}, `${fP(r.first)} – ${r.ongoing ? (LANG === "es" ? "presente" : "present") : fP(r.last)}${r.partial ? "*" : ""}`),
             ...per.map((m) => h("td", {}, f(m.has(r.p.id) ? m.get(r.p.id).avg : null))));
         }));
         statsEl.replaceChildren(
           h("div", { class: "table-scroll" }, h("table", { class: "data" }, h("thead", {}, h("tr", {}, ["Presidency", "Period", ...ks.map((k) => ind.variants[k].label)].map((x) => h("th", {}, x)))), tbody)),
-          h("p", { class: "chips-note" }, "Average of each line over each full term, regardless of the time range shown."));
+          h("p", { class: "chips-note" }, LANG === "es" ? "Promedio de cada línea en cada mandato completo, sin importar el período que muestra el gráfico." : "Average of each line over each full term, regardless of the time range shown."));
         statsEl.hidden = false;
         return;
       }
@@ -1805,21 +1805,29 @@
         : ["Presidency", "Period", geo ? "Average (geometric)" : ann ? "Annualized over term" : "Average", ...(exEp ? ["Excl. episodes"] : []), "Min", "Max", "Latest / end"];
       const tbody = h("tbody", {}, rows.slice().reverse().map((r) => {
         const sw = h("span", { class: "sw" }); sw.style.background = termColor(r.p);
-        const period = `${fP(r.first)} – ${r.ongoing ? "present" : fP(r.last)}${r.partial ? "*" : ""}`;
+        const period = `${fP(r.first)} – ${r.ongoing ? (LANG === "es" ? "presente" : "present") : fP(r.last)}${r.partial ? "*" : ""}`;
         const mm = (v, at) => h("span", {}, f(v), h("span", { class: "at" }, ` ${fP(at)}`));
         const cells = isLevel
           ? [r.start === null ? "–" : f(r.start), f(r.end), r.change === null ? "–" : fc(r.change), f(r.avg), mm(r.min, r.minAt), mm(r.max, r.maxAt)]
           : [f(r.avg), ...(exEp ? [exRows.has(r.p.id) ? f(exRows.get(r.p.id).avg) : "–"] : []), mm(r.min, r.minAt), mm(r.max, r.maxAt), f(r.end)];
         return h("tr", {}, h("td", { class: "pres" }, sw, r.p.short), h("td", {}, period), ...cells.map((c) => h("td", {}, c)));
       }));
-      const note = [
-        `Statistics use each full term regardless of the time range shown. ${isLevel ? `Start is the base ${ind.frequency === "Q" ? "quarter" : "month"} (the last one before the term); change is latest/end vs. start.` : ""}`,
+      const ES = LANG === "es", q = ind.frequency === "Q";
+      const note = (ES ? [
+        `Las estadísticas usan cada mandato completo, sin importar el período que muestra el gráfico. ${isLevel ? `El inicio es ${q ? "el trimestre" : "el mes"} base (el último antes del mandato); la variación es último/final contra inicio.` : ""}`,
+        geo ? ` La tasa ${T.mom.label.split(" ")[0]} promedio es geométrica: la tasa constante que acumula la variación del mandato.` : "",
+        exEp ? ` Sin episodios: el mismo promedio sin los meses marcados como episodios (${EP.map((e, n) => n + 1).join(", ")}).` : "",
+        state.episodes && EP.length && state.transform !== "mom" ? " Los promedios sin los episodios se muestran en la vista mensual." : "",
+        ann ? " Anualizada en el mandato: la tasa anual constante que acumula la variación del mandato, del mes base al último/final." : "",
+        rows.some((r) => r.partial) ? " *La serie empieza después del inicio del mandato." : "",
+      ] : [
+        `Statistics use each full term regardless of the time range shown. ${isLevel ? `Start is the base ${q ? "quarter" : "month"} (the last one before the term); change is latest/end vs. start.` : ""}`,
         geo ? ` The average ${T.mom.label.split(" ")[0]} rate is geometric: the constant rate that compounds to the term's cumulative change.` : "",
         exEp ? ` Excl. episodes: the same average without the months marked as episodes (${EP.map((e, n) => n + 1).join(", ")}).` : "",
         state.episodes && EP.length && state.transform !== "mom" ? " Averages without the episodes are shown in the m/m view." : "",
         ann ? " Annualized over term: the constant annual rate that compounds to the term's cumulative change, from the base month to the latest/end month." : "",
         rows.some((r) => r.partial) ? " *Series begins after the term started." : "",
-      ].join("");
+      ]).join("");
       statsEl.replaceChildren(
         h("div", { class: "table-scroll" }, h("table", { class: "data" }, h("thead", {}, h("tr", {}, head.map((x) => h("th", {}, x)))), tbody)),
         h("p", { class: "chips-note" }, note));
@@ -2178,7 +2186,7 @@
       const shade = (k, v) => { const [a, b] = range[k]; if (v === null || v === undefined || b <= a) return null; const f = (v - a) / (b - a); return `background: color-mix(in srgb, var(--accent) ${Math.round(f * 28)}%, transparent)`; };
       const head = h("tr", {}, h("th", {}, "#"), h("th", {}, "Institution"), h("th", {}, "Share of system assets"), cols.map(([, l]) => h("th", {}, l)));
       const body = t.banks.map((b) => h("tr", {}, h("td", {}, String(b.rank)),
-        h("td", { class: "pres" }, b.name, b.group ? h("span", { class: "at" }, ` ${b.group}`) : null),
+        h("td", { class: "pres" }, b.name, b.group ? h("span", { class: "at" }, ` ${LANG === "es" ? ({ public: "pública", private: "privada" }[b.group] || b.group) : b.group}`) : null),
         h("td", {}, pct(b.assets_share)), cols.map(([k]) => h("td", { style: shade(k, b[k]) }, pct(b[k])))));
       const bench = t.benchmarks.map((b, i) => h("tr", { class: i === 0 ? "bench first" : "bench" }, h("td", {}, ""), h("td", { class: "pres" }, h("b", {}, b.name)), h("td", {}, ""),
         cols.map(([k]) => h("td", { style: shade(k, b[k]) }, pct(b[k])))));

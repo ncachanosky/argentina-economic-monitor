@@ -164,7 +164,7 @@ def test_next_release_picks_first_unpublished_period():
     assert nr["period"] == "2026-08" and nr["date"] == "2026-10-21"
     # A release date that has passed but whose data hasn't landed is still "next".
     assert reg.next_release(emae, "2026-06-01")["period"] == "2026-07"
-    assert reg.next_release(emae, "2026-10-01") is None  # calendar exhausted
+    assert reg.next_release(emae, "2027-04-01") is None  # calendar exhausted (it runs to April 2027)
 
 
 def test_validate_quarterly():

@@ -5195,8 +5195,8 @@ indicators:
       same twelve months: quarterly GDP interpolated to months, and carried
       forward with the CPI for months the national accounts have not yet
       covered. Cash basis: interest that is capitalized rather than paid is
-      not in the financial balance (see Interest on the Debt, Paid and
-      Capitalized). Revenue includes BCRA profit transfers and, in some
+      not in the financial balance (see Interest on the Debt: Treasury and
+      Central Bank). Revenue includes BCRA profit transfers and, in some
       years, income from asset sales and debt operations.
     yearly: {how: december}
     default: {variant: financial, transform: level, range: Max}

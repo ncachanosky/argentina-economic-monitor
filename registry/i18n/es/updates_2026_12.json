@@ -13,5 +13,21 @@
  "Share of households whose income is below the cost of the basic total basket (food and other goods and services) for their members (poverty) or below the basic food basket (indigence). Poor households are larger than average, so the share of households is lower than the share of persons. 2007-2013: INDEC's baskets were priced with the intervened CPI, so the rates are far too low; figures before and after 2016 are not comparable. The alternative series (CEDLAS, UCA, the monthly nowcast) are for persons, in the Persons view.": "Proporción de hogares cuyo ingreso está por debajo del costo de la canasta básica total (alimentos y otros bienes y servicios) de sus miembros (pobreza) o por debajo de la canasta básica alimentaria (indigencia). Los hogares pobres son más grandes que el promedio, por lo que la proporción de hogares es menor que la de personas. 2007-2013: las canastas del INDEC se valorizaban con el IPC intervenido, por lo que las tasas son demasiado bajas; las cifras anteriores y posteriores a 2016 no son comparables. Las series alternativas (CEDLAS, UCA, el nowcast mensual) son de personas, en la vista Personas.",
  "INDEC (Incidencia de la pobreza y la indigencia), from its reports": "INDEC (Incidencia de la pobreza y la indigencia), según sus informes",
  "Persons": "Personas",
- "% of households, semester": "% de hogares, semestre"
+ "% of households, semester": "% de hogares, semestre",
+ "various": "varias",
+ "Total, quarter so far": "Total, trimestre en curso",
+ "FX purchases, quarter so far": "Compras de divisas, trimestre en curso",
+ "Treasury, quarter so far": "Tesoro, trimestre en curso",
+ "Sterilization, quarter so far": "Esterilización, trimestre en curso",
+ "Other, quarter so far": "Otros, trimestre en curso",
+ "Total, year so far": "Total, año en curso",
+ "FX purchases, year so far": "Compras de divisas, año en curso",
+ "Treasury, year so far": "Tesoro, año en curso",
+ "Sterilization, year so far": "Esterilización, año en curso",
+ "Other, year so far": "Otros, año en curso",
+ "Treasury, paid": "Tesoro, pagados",
+ "Treasury, capitalized": "Tesoro, capitalizados",
+ "BCRA interest": "Intereses del BCRA",
+ "Treasury, paid and capitalized": "Tesoro, pagados y capitalizados",
+ "Capitalized, real component": "Capitalizados, componente real"
 }

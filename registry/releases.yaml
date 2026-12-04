@@ -1,7 +1,8 @@
 # Official release calendar, used to show "Next release" on each chart.
 #
-# Source: INDEC, "Calendario de difusión. Segundo semestre de 2026"
+# Source: INDEC, "Calendario de difusión. Segundo semestre de 2026" and "Primer semestre de 2027"
 #   https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+#   https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
 # INDEC publishes each semester's calendar ahead of time. When the listed
 # dates run out, the daily update flags it in the run summary; add the next
 # semester's dates here.
@@ -11,7 +12,7 @@
 
 emae:
   name: Estimador mensual de actividad económica (EMAE)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-22", period: "2026-05"}
     - {date: "2026-08-20", period: "2026-06"}
@@ -19,10 +20,16 @@ emae:
     - {date: "2026-10-21", period: "2026-08"}
     - {date: "2026-11-24", period: "2026-09"}
     - {date: "2026-12-21", period: "2026-10"}
+    - {date: "2027-01-21", period: "2026-11"}
+    - {date: "2027-02-23", period: "2026-12"}
+    - {date: "2027-03-23", period: "2027-01"}
+    - {date: "2027-04-22", period: "2027-02"}
+    - {date: "2027-05-20", period: "2027-03"}
+    - {date: "2027-06-29", period: "2027-04"}
 
 ipi_manufacturero:
   name: Índice de producción industrial manufacturero (IPI manufacturero)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-08", period: "2026-05"}
     - {date: "2026-08-07", period: "2026-06"}
@@ -30,10 +37,16 @@ ipi_manufacturero:
     - {date: "2026-10-07", period: "2026-08"}
     - {date: "2026-11-06", period: "2026-09"}
     - {date: "2026-12-09", period: "2026-10"}
+    - {date: "2027-01-08", period: "2026-11"}
+    - {date: "2027-02-05", period: "2026-12"}
+    - {date: "2027-03-09", period: "2027-01"}
+    - {date: "2027-04-09", period: "2027-02"}
+    - {date: "2027-05-07", period: "2027-03"}
+    - {date: "2027-06-09", period: "2027-04"}
 
 construccion:
   name: Indicadores de coyuntura de la actividad de la construcción (ISAC)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-08", period: "2026-05"}
     - {date: "2026-08-07", period: "2026-06"}
@@ -41,44 +54,70 @@ construccion:
     - {date: "2026-10-07", period: "2026-08"}
     - {date: "2026-11-06", period: "2026-09"}
     - {date: "2026-12-09", period: "2026-10"}
+    - {date: "2027-01-08", period: "2026-11"}
+    - {date: "2027-02-05", period: "2026-12"}
+    - {date: "2027-03-09", period: "2027-01"}
+    - {date: "2027-04-09", period: "2027-02"}
+    - {date: "2027-05-07", period: "2027-03"}
+    - {date: "2027-06-09", period: "2027-04"}
 
 ucii:
   name: Utilización de la capacidad instalada en la industria (UCII)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-10-15", period: "2026-08"}
     - {date: "2026-11-13", period: "2026-09"}
     - {date: "2026-12-16", period: "2026-10"}
+    - {date: "2027-01-15", period: "2026-11"}
+    - {date: "2027-02-16", period: "2026-12"}
+    - {date: "2027-03-16", period: "2027-01"}
+    - {date: "2027-04-16", period: "2027-02"}
+    - {date: "2027-05-14", period: "2027-03"}
+    - {date: "2027-06-16", period: "2027-04"}
 
 pib:
   frequency: Q            # periods are quarters (first month of the quarter)
   name: Informe de avance del nivel de actividad (PIB trimestral)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:   # period = first month of the quarter
     - {date: "2026-09-17", period: "2026-04"}
     - {date: "2026-12-16", period: "2026-07"}
+    - {date: "2027-03-18", period: "2026-10"}
+    - {date: "2027-06-22", period: "2027-01"}
 
 ipc:
   name: Índice de precios al consumidor (IPC)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-10-13", period: "2026-09"}
     - {date: "2026-11-12", period: "2026-10"}
     - {date: "2026-12-15", period: "2026-11"}
+    - {date: "2027-01-14", period: "2026-12"}
+    - {date: "2027-02-12", period: "2027-01"}
+    - {date: "2027-03-12", period: "2027-02"}
+    - {date: "2027-04-15", period: "2027-03"}
+    - {date: "2027-05-13", period: "2027-04"}
+    - {date: "2027-06-11", period: "2027-05"}
 
 sipm:
   name: Sistema de índices de precios mayoristas (SIPM)
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-10-16", period: "2026-09"}
     - {date: "2026-11-17", period: "2026-10"}
     - {date: "2026-12-17", period: "2026-11"}
+    - {date: "2027-01-19", period: "2026-12"}
+    - {date: "2027-02-18", period: "2027-01"}
+    - {date: "2027-03-17", period: "2027-02"}
+    - {date: "2027-04-19", period: "2027-03"}
+    - {date: "2027-05-18", period: "2027-04"}
+    - {date: "2027-06-16", period: "2027-05"}
 
 
 ica:
   name: Intercambio comercial argentino (ICA)
   frequency: M
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-20", period: "2026-06"}
     - {date: "2026-08-20", period: "2026-07"}
@@ -86,11 +125,17 @@ ica:
     - {date: "2026-10-19", period: "2026-09"}
     - {date: "2026-11-19", period: "2026-10"}
     - {date: "2026-12-18", period: "2026-11"}
+    - {date: "2027-01-20", period: "2026-12"}
+    - {date: "2027-02-19", period: "2027-01"}
+    - {date: "2027-03-19", period: "2027-02"}
+    - {date: "2027-04-20", period: "2027-03"}
+    - {date: "2027-05-19", period: "2027-04"}
+    - {date: "2027-06-22", period: "2027-05"}
 
 salarios:
   name: Índice de salarios
   frequency: M
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-20", period: "2026-05"}
     - {date: "2026-08-20", period: "2026-06"}
@@ -98,42 +143,57 @@ salarios:
     - {date: "2026-10-21", period: "2026-08"}
     - {date: "2026-11-13", period: "2026-09"}
     - {date: "2026-12-16", period: "2026-10"}
+    - {date: "2027-01-20", period: "2026-11"}
+    - {date: "2027-02-17", period: "2026-12"}
+    - {date: "2027-03-16", period: "2027-01"}
+    - {date: "2027-04-16", period: "2027-02"}
+    - {date: "2027-05-18", period: "2027-03"}
+    - {date: "2027-06-18", period: "2027-04"}
 
 pobreza:
   name: Incidencia de la pobreza y de la indigencia
   frequency: S
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-09-24", period: "2026-01"}
+    - {date: "2027-03-31", period: "2026-07"}
 
 bop:
   name: Balanza de pagos, posición de inversión internacional y deuda externa
   frequency: Q
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-09-29", period: "2026-04"}
     - {date: "2026-12-22", period: "2026-07"}
+    - {date: "2027-03-23", period: "2026-10"}
+    - {date: "2027-06-25", period: "2027-01"}
 
 eph:
   name: Mercado de trabajo. Tasas e indicadores socioeconómicos (EPH)
   frequency: Q
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-09-17", period: "2026-04"}
     - {date: "2026-12-18", period: "2026-07"}
+    - {date: "2027-03-18", period: "2026-10"}
+    - {date: "2027-06-24", period: "2027-01"}
 
 ingreso_generacion:
   name: Cuenta de generación del ingreso e insumo de mano de obra
   frequency: Q
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-07-16", period: "2026-01"}
     - {date: "2026-10-15", period: "2026-04"}
+    - {date: "2027-01-21", period: "2026-07"}
+    - {date: "2027-04-14", period: "2026-10"}
 
 distribucion:
   name: Evolución de la distribución del ingreso (EPH)
   frequency: Q
-  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf
+  calendar_url: https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf
   dates:
     - {date: "2026-10-01", period: "2026-04"}
     - {date: "2026-12-23", period: "2026-07"}
+    - {date: "2027-04-08", period: "2026-10"}
+    - {date: "2027-06-29", period: "2027-01"}
