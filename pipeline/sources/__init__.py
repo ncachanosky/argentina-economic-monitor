@@ -87,6 +87,10 @@ def get_adapter(name: str):
         from . import recession
 
         return recession
+    if name == "poverty_nowcast":
+        from . import poverty_nowcast
+
+        return poverty_nowcast
     if name == "ipmp":
         from . import ipmp
         return ipmp

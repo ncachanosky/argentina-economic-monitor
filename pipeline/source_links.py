@@ -34,6 +34,8 @@ LINKS: dict[str, dict] = {
            "kind": "api"},
     "dolar": {"publisher": "ArgentinaDatos", "name": "ArgentinaDatos API (cotizaciones)", "url": ARGDATOS, "kind": "api"},
     "riesgo": {"publisher": "ArgentinaDatos", "name": "ArgentinaDatos API (riesgo país)", "url": ARGDATOS, "kind": "api"},
+    "poverty_nowcast": {"publisher": "INDEC", "name": "EPH microdata (usu files) and serie_cba_cbt.xls",
+                        "url": "https://www.indec.gob.ar/indec/web/Institucional-Indec-BasesDeDatos", "kind": "file"},
     "ustreasury": {"publisher": "US Treasury", "name": "Daily Treasury Bill Rates",
                    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates",
                    "kind": "api"},

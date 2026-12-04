@@ -477,6 +477,12 @@ inputs:
   - {id: "revisions:emae_first_mm", source: revisions, frequency: M, measure: flow, stale_days: 120, label: "EMAE m/m (SA), first print"}
   # Monthly activity: the Monitor's EMAE-based recession probability (pipeline/sources/recession.py).
   - {id: "recession:realtime", source: recession, frequency: M, measure: flow, stale_days: 120, allow_gaps: true, label: "Recession probability (EMAE-based): real-time record, each release as published"}
+  # Poverty nowcast: the Monitor's replication of González-Rozada's method (pipeline/sources/poverty_nowcast.py).
+  - {id: "nowcast:poverty", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 75, label: "Poverty nowcast, rolling semester ending in the month, % of persons"}
+  - {id: "nowcast:indigence", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 75, label: "Indigence nowcast, rolling semester ending in the month, % of persons"}
+  - {id: "nowcast:projected", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 75, label: "Poverty nowcast: 1 if the window includes a quarter without microdata"}
+  - {id: "nowcast:official", source: poverty_nowcast, frequency: M, measure: flow, allow_gaps: true, stale_days: 400, label: "INDEC poverty, persons, at the semester's last month"}
+  - {id: "nowcast:official_indigence", source: poverty_nowcast, frequency: M, measure: flow, allow_gaps: true, stale_days: 400, label: "INDEC indigence, persons, at the semester's last month"}
   - {id: "recession:smoothed", source: recession, frequency: M, measure: flow, stale_days: 120, label: "Recession probability (EMAE-based): full-sample estimate"}
   # Institutions. Archbridge Institute's Social Mobility Index: hand-kept edition file (data/manual/social_mobility_<edition>.csv).
   - {id: "smi:ARG:overall", source: smi, frequency: Y, measure: flow, stale_days: 1100, label: "Social Mobility Index, Argentina: overall score"}
@@ -5007,6 +5013,49 @@ indicators:
       cedlas:     {label: "Poverty, persons: CEDLAS comparable (alternative)", id: "poverty_cedlas"}
       uca:        {label: "Poverty, persons: UCA-ODSA survey (alternative)",   id: "poverty_uca"}
     default: {variant: persons, transform: level, range: Max}
+
+  - id: poverty_nowcast
+    topic: labor
+    kind: variants
+    overlay: true
+    overlay_default: [poverty, official]
+    measure: rate
+    plain_level: true
+    title: "Poverty Nowcast, Monthly"
+    short_title: Poverty nowcast
+    headline: {variant: poverty, transform: level, label: "Poverty, nowcast", sub: "% of persons, six months to the month", good: none}
+    description: >-
+      Poverty and indigence every month, for the six months ending in that
+      month, from INDEC's household survey and baskets: the Monitor's
+      replication of Martín González-Rozada's (UTDT) nowcast. Since 2017.
+    source: poverty_nowcast
+    source_label: "Argentina Economic Monitor, after González-Rozada (UTDT); INDEC (EPH microdata, baskets, wage index)"
+    frequency: M
+    timing: average
+    units: "% of persons"
+    transforms: [level]
+    ranges: [5Y, Max]
+    note: >-
+      Each point is a rolling semester: the six months ending in the month,
+      computed as INDEC does (household income against the regional basic
+      total basket times the household's adult equivalents, share of persons
+      in poor households). Months whose survey quarter is published use the
+      households as surveyed; the latest months, whose quarter is not yet
+      published, use the households of the same quarter a year earlier with
+      incomes projected by income decile, from each decile's latest growth
+      and the change in wage growth since then. Those projected points are
+      revised when INDEC publishes the quarter. Windows ending in June and
+      December are INDEC's semesters: the Monitor's figures match INDEC's
+      within about 0.3 points since 2017. This is the Monitor's replication
+      of González-Rozada's method, not his figures, which he publishes
+      himself; it tracked them with a correlation of 0.94 in 2024-26.
+    method_links: [{anchor: poverty-nowcast, label: "How the nowcast is computed"}]
+    variants:
+      poverty:    {label: "Poverty, rolling semester (nowcast)",   id: "nowcast:poverty"}
+      indigence:  {label: "Indigence, rolling semester (nowcast)", id: "nowcast:indigence"}
+      official:   {label: "Poverty, INDEC (semester, at its last month)",   id: "nowcast:official"}
+      official_i: {label: "Indigence, INDEC (semester, at its last month)", id: "nowcast:official_indigence"}
+    default: {variant: poverty, transform: level, range: 5Y}
 
   - id: labor_purchasing
     topic: labor
