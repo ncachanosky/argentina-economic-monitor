@@ -31,6 +31,10 @@ jobs:
                   b = await p.chromium.launch()
                   ctx = await b.new_context(accept_downloads=True, locale="es-AR")
                   pg = await ctx.new_page()
+                  # analytics requests and their answers (checks the GoatCounter tag)
+                  net = []
+                  pg.on("response", lambda r: net.append(f"{r.status} {r.url[:160]}") if ("goatcounter" in r.url or "zgo.at" in r.url) else None)
+                  pg.on("requestfailed", lambda q: net.append(f"FAILED {q.url[:160]} {q.failure}") if ("goatcounter" in q.url or "zgo.at" in q.url) else None)
                   for i, url in enumerate(os.environ["URLS"].split()):
                       try:
                           r = await pg.goto(url, wait_until="load", timeout=60000)
@@ -54,6 +58,7 @@ jobs:
                       r = await ctx.request.get(url)
                       res[url]["request_with_cookies"] = r.status
                   res["cookies"] = [c["name"] for c in await ctx.cookies()]
+                  res["analytics"] = net
                   await b.close()
               json.dump(res, open("probe.json", "w"), indent=1)
               print(json.dumps(res, indent=1))
