@@ -1,0 +1,317 @@
+Skip to content
+Argentina Economic Monitor
+BY ECONOMIC ORDER
+Dashboards
+▾
+Methodology
+Calendar
+Data
+About
+Español
+Subscribe
+Argentina's economy, updated daily
+
+Official statistics, checked twice a day against the source and charted as soon as a new release lands. Every chart is interactive and exportable as an image or data file.
+
+Last data check: Dec 5, 2026, 11:45 AM (Buenos Aires time)
+
+Corrections and suggestions are welcome on GitHub. New here? See how to use the Monitor.
+
+The latest data at a glance
+Month on month (s.a.)
+12-month change
+Indicator	Jun 26	Jul 26	Aug 26	Sep 26	Oct 26	Nov 26	Dec 26*	Latest	3 years
+ACTIVITY
+Economic activity (EMAE)	+0.5%	−2.5%	+0.4%	+1.1%				
++1.1%
+Sep 2026 · m/m
+	
+GDP (quarterly)	−0.6%Q2							
+−0.6%
+Q2 2026 · q/q
+	
+Industrial production (IPI)	+0.7%	−5.4%	+2.3%	+0.7%				
++0.7%
+Sep 2026 · m/m
+	
+Construction (ISAC)	−4.9%	−3.8%	+1.0%	+7.8%				
++7.8%
+Sep 2026 · m/m
+	
+Capacity utilization‡	+0.2 pp	−0.2 pp	−0.5 pp	−1.3 pp				
+60.1%
+Sep 2026
+	
+PRICES
+CPI, headline†	+1.9%	+2.1%	+1.7%	+1.9%	+2.2%			
++2.2%
+Oct 2026 · m/m
+	
+CPI, core†	+1.6%	+1.8%	+1.8%	+1.7%	+1.5%			
++1.5%
+Oct 2026 · m/m
+	
+Wholesale prices†	+1.1%	+0.8%	+2.1%	+3.2%	+1.6%			
++1.6%
+Oct 2026 · m/m
+	
+Expected inflation, next 12 months (REM)	−1.0 pp	−0.5 pp	−0.8 pp	+0.1 pp	+0.7 pp	+1.7 pp		
+23.5%
+Nov 2026
+	
+MONEY AND RATES
+Base money, real†real	+2.8%	+3.1%	+0.2%	−2.3%	−1.2%			
+46.7 trillion pesos
+Oct 2026
+	
+Peso deposits, real†real	+0.8%	+1.1%	−2.0%	+0.2%	−0.6%			
+123 trillion pesos
+Oct 2026
+	
+Peso loans, real†real	+0.3%	+1.1%	+0.1%	−0.5%	+0.7%			
+108 trillion pesos
+Oct 2026
+	
+TAMAR rate	−0.6 pp	+0.4 pp	+1.8 pp	−0.5 pp	+0.4 pp	−0.4 pp	+0.5 pp	
+24.4%
+Dec 2026
+	
+EXCHANGE RATE AND RESERVES
+Official exchange rate	+3.8%	+2.5%	+0.9%	+0.9%	+0.7%	+2.7%	+3.3%	
+1,619 pesos per US$
+Dec 2026
+	
+CCL gap	−1.5 pp	+1.1 pp	−0.1 pp	−0.2 pp	+1.2 pp	+2.3 pp	−1.1 pp	
+8.1%
+Dec 2026
+	
+Real exchange rate (multilateral)	+0.8%	+0.6%	−0.2%	−0.7%	−2.2%	−2.4%	+1.8%	
++1.8%
+Dec 2026 · m/m
+	
+Gross reserves	−3.3	+2.7	+0.7	−2.2	+2.5	−1.1	+1.4	
+48.8 US$ bn
+Dec 2026
+	
+Net reserves	−1.1	+1.6	+1.5	−0.3	+1.0	−2.0		
+5.1 US$ bn
+Nov 2026
+	
+EXTERNAL, FISCAL AND MARKETS
+Exports‡	+25.2%	+14.1%	+12.2%	+23.5%	+26.4%			
+10.1 US$ bn
+Oct 2026
+	
+Imports‡	+7.5%	−1.4%	+3.8%	−1.5%	−6.7%			
+6.7 US$ bn
+Oct 2026
+	
+Primary balance, % of GDP (12 months)	−0.2 pp	+0.1 pp	0.0 pp	0.0 pp	+0.1 pp			
+1.4% of GDP
+Oct 2026
+	
+Country risk (EMBI)	−67	−35	+63	+48	+130	+261	+46	
+968 bp
+Dec 2026
+	
+LABOR
+Real wages†real	+1.0%	+0.7%	+1.1%	−0.7%				
+−0.7%
+Sep 2026 · m/m
+	
+Employment rate‡	+0.5 ppQ2							
+45.0%
+Q2 2026
+	
+Unemployment rate‡	+0.3 ppQ2							
+7.9%
+Q2 2026
+	
+
+Month on month on seasonally adjusted series (quarter on quarter for quarterly data, in the quarter's last month); † not seasonally adjusted, read with care. ‡ No seasonally adjusted series: the 12-month change is shown, in italics. Changes in rates are in percentage points; reserves in US$ billions. Color: how unusual the change is against the same change over the previous 10 years — green better than usual, red worse, grey large with no better or worse direction (e.g. the exchange rate); no color, a usual move. *Dec: daily series averaged to Dec 3, 2026. Click a name for its chart.
+
+New data
+Sat, Dec 5
+Real rates
+· November 2026
+Sat, Dec 5
+Inflation surprises
+· November 2026
+Sat, Dec 5
+Expected devaluation
+· November 2026
+Sat, Dec 5
+Expectations range
+· November 2026
+Sat, Dec 5
+Expectations
+· November 2026
+Sat, Dec 5
+Breakeven inflation
+· November 2026
+Fri, Dec 4
+Import origins
+· October 2026
+Fri, Dec 4
+Holders: Treasury
+· September 2026
+Fri, Dec 4
+Holders: BCRA
+· September 2026
+Fri, Dec 4
+HHI
+· September 2026
+Fri, Dec 4
+Export destinations
+· October 2026
+Fri, Dec 4
+Concentration
+· September 2026
+Coming up
+Wed, Dec 9
+INDEC
+Construction (ISAC)
+· October 2026
+Wed, Dec 9
+INDEC
+Industrial production (IPI)
+· October 2026
+Tue, Dec 15
+INDEC
+Consumer prices (CPI)
+· November 2026
+Wed, Dec 16
+INDEC
+GDP
+· Q3 2026
+Wed, Dec 16
+INDEC
+Capacity utilization
+· October 2026
+Wed, Dec 16
+INDEC
+Wages (INDEC index)
+· October 2026
+Thu, Dec 17
+INDEC
+Wholesale prices
+· November 2026
+Fri, Dec 18
+BCRA
+Banking report
+· October 2026
+Fri, Dec 18
+INDEC
+International trade
+· November 2026
+Fri, Dec 18
+INDEC
+Labor market (EPH)
+· Q3 2026
+Mon, Dec 21
+INDEC
+Economic activity (EMAE)
+· October 2026
+Tue, Dec 22
+INDEC
+Balance of payments
+· Q3 2026
+Wed, Dec 23
+INDEC
+Income distribution (EPH)
+· Q3 2026
+
+Full release calendar →
+
+Dashboards
+Monthly Activity
+
+Monthly economic activity: the activity estimator (EMAE) by sector, manufacturing, construction and capacity utilization.
+
+EMAE · Recession probability · Trend-cycle in real time · EMAE revisions · EMAE sectors · EMAE sectors, adjusted · Industry and construction · Capacity utilization · Capacity utilization (UCII) by industry
+
+National Accounts
+
+Quarterly GDP at constant 2004 prices, and its growth by expenditure component and by industry.
+
+GDP · GDP revisions · Quarter tracker · GDP, long run · GDP contributions · GDP by industry · Investment · Investment rate · Nominal GDP
+
+International Trade
+
+Exports and imports of goods: the trade balance, what Argentina sells and buys, the energy balance, prices against volumes, the terms of trade, trading partners, and goods shipped against the dollars settled in the foreign-exchange market. From INDEC and the BCRA.
+
+Trade balance · Exports by type · Export growth · Imports by use · Import growth · Energy balance · Export prices and volumes · Import prices and volumes · Export commodity prices · Export commodity prices, real · Commodity prices · Terms of trade · Export destinations · Import origins · Balance by partner · Shipped vs. settled
+
+Balance of Payments
+
+Argentina's transactions with the rest of the world, quarterly: the current account and its parts, how it was financed, investment income, and the international investment position (what residents own abroad and owe to non-residents). From INDEC.
+
+BoP statement · Current account · Current account, % GDP · Financing · Primary income · Accrual vs. cash · Investment position · Net position by sector · Private assets abroad
+
+Prices
+
+Consumer prices (headline, core, regulated, seasonal; by division and region), inflation expectations and wholesale prices.
+
+CPI · CPI by month · Inflation surprises · Breakeven inflation · Inflation diffusion · CPI categories · CPI divisions · CPI, new basket · Expectations · Expectations range · Forecast revisions · Goods and services · Services vs. goods · CPI regions · Wholesale prices · Inflation measures
+
+Money & Central Bank
+
+Base money and what creates it, monetary aggregates, deposits and loans, interest rates, the official exchange rate, reserves and the central bank's balance sheet. From the BCRA. Peso amounts can be shown in real terms.
+
+Base money · Base money sources · Aggregates · Money and inflation · Peso deposits · Peso loans · Dollar banking · Interest rates · TAMAR · Policy rate · Real rates · Reserves · Balance sheet
+
+Exchange Rate
+
+Official and market exchange rates and the gaps between them, the dollar return of the peso carry trade, market and survey estimates of devaluation, the BCRA's purchases of foreign currency, and the foreign-exchange market's flows (balance cambiario).
+
+Exchange rate · Market rates · Room to the band · Exchange-rate gaps · Real exchange rate · Real exchange rate, sources · RER calculator · Carry trade · Expected devaluation · Futures curve · Futures devaluation · Futures open interest · BCRA purchases · FX market flows
+
+Banks
+
+The financial system: exposure to the public sector, liquidity and reserve requirements, dollar deposits, loan quality, capital and profitability, concentration and the largest banks. From the BCRA's banking report and its monthly data on each institution.
+
+Public-sector exposure · Exposure by group · Holders: Treasury · Holders: BCRA · Exposure / capital · Liquidity · Dollar deposits · Non-performing loans · Capital · Profitability · Profit sources · Concentration · HHI · Ten largest · System balance sheet · Credit / GDP · Credit by type · UVA lending · Spreads
+
+Labor & Poverty
+
+The labor market, wages and living standards: employment and unemployment, registered jobs, real and dollar wages, poverty and indigence, what incomes buy, and income distribution. From INDEC, the Ministry of Labor and ANSES.
+
+Labor market · Registered jobs · Real wages · Dollar wages · Poverty · Poverty, households · Incomes vs. poverty line · Gini · Labor share
+
+Fiscal & Debt
+
+The national government's accounts and its debt: the primary and financial balance, revenue and spending, interest paid and interest capitalized outside the budget, the debt stock, the maturity profile, payments, and Treasury placements and auctions.
+
+Fiscal balance · Monthly balance · Budget table · Revenue and spending · Spending by item · Revenue by tax · Subsidies · Interest on the debt · Adjusted balance · CER adjustment · Debt by currency · Country risk · Debt / GDP · Debt / GDP, changes · Debt by holder · Treasury deposits · Maturities · FX debt payments · Rollover · Life of placements · Placements by type · Auction results
+
+Institutions
+
+The institutional setting: confidence in the government and consumer confidence, how long central bank presidents and economy ministers last, economic freedom, and democracy and the rule of law, with comparison countries. From UTDT, the Fraser Institute and V-Dem.
+
+Confidence in government · Consumer confidence · BCRA presidents · Ministers of the economy · Economic freedom · EFW areas · EFW: size of government · EFW: legal system and property rights · EFW: sound money · EFW: freedom to trade internationally · EFW: regulation · Mobility conditions · Populism index · V-Dem, Argentina · Liberal democracy · Electoral democracy · Judicial constraints on the executive · Legislative constraints on the executive · Rule of law · Political corruption
+
+Long Run
+
+Argentina over two centuries: GDP per capita since 1820 against the world and selected countries (Maddison Project, every release), trade since 1910, consumer prices since 1943, Central Bank financing of the government since 1940 and the minimum wage since 1965, with the main turning points of its economic history.
+
+GDP per capita since 1820 · By presidency · Trade since 1910 · CPI, long run · Government financing · Government financing, real · Minimum wage
+
+International
+
+Argentina against the world: growth, prices, the public sector, the external accounts, jobs and institutions, for every country the IMF and the World Bank cover, compared by region, sub-region or bloc, with the IMF's projections.
+
+International snapshot · Real GDP growth · GDP per capita, PPP · Inflation · Investment · Government revenue · Government expenditure · Government balance · Government debt · Current account · Trade openness · FDI inflows · Unemployment · Gini index · Economic freedom · EFW: legal system · EFW: sound money · Liberal democracy · Rule of law · Political corruption · Social mobility
+
+ABOUT
+
+The Argentina Economic Monitor is a project of Economic Order, by Nicolás Cachanosky. Data are pulled automatically from their sources twice a day, validated, and stored with their full revision history.
+
+Source data: INDEC, the BCRA, the Ministry of Economy and other official agencies; market quotes from market-data services, marked as unofficial. Charts and transformations are ours; errors are ours too. Corrections are welcome on GitHub. More about the Monitor.
+
+Nicolás Cachanosky: X · LinkedIn · ncachanosky.com
+
+DATA
+
+Each chart offers the series as CSV; every chart's data, with stable links and a single download. Full revision histories (every published vintage) are in data/vintages/. How every number is calculated: Methodology. When the next figures come out: Release calendar. By RSS: weekly summary (Mondays) or every release.
+
+Version 1.3.0 · What's new

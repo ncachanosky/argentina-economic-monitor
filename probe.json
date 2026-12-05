@@ -1,0 +1,13 @@
+{
+ "https://ncachanosky.github.io/argentina-economic-monitor/?v=2": {
+  "status": 200,
+  "title": "Argentina Economic Monitor",
+  "html": "<!DOCTYPE html><html lang=\"en\"><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <!-- Template: pipeline/build.py renders one page per topic from this file. -->\n  <title>Argentina Economic Monitor</title>\n  <meta name=\"description\" content=\"Interactive, daily-updated charts of Argentina's economy: activity, GDP, inflation and more. From Econom",
+  "request_with_cookies": 200
+ },
+ "cookies": [],
+ "analytics": [
+  "200 https://gc.zgo.at/count.js",
+  "200 https://argentina.goatcounter.com/count?p=%2Fargentina-economic-monitor%2F&t=Argentina%20Economic%20Monitor&s=1280&b=153&q=%3Fv%3D2&rnd=bcmqw"
+ ]
+}
