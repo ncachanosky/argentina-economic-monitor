@@ -11,6 +11,11 @@ Numbering: minor versions (1.1, 1.2) add cards or features; patch versions
 Changes since the last release, recorded as they are made. At the next release this
 section becomes its notes.
 
+### Fixed
+
+- Page counts go to the GoatCounter site meant for the Monitor (`argentina`); since October 20
+  they had gone to `ncachanosky`, which nobody was looking at. The earlier counts stay there.
+
 ## 1.3.0 (2026-12-04)
 
 Two new pages and a set of new measures. **Long Run** puts Argentina's GDP per capita since 1820
