@@ -449,6 +449,8 @@ inputs:
   - {id: "indec_poverty", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC poverty, persons, % (hand-kept from INDEC reports)"}
   - {id: "poverty_cedlas", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "CEDLAS comparable poverty, persons, %"}
   - {id: "poverty_uca", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "UCA-ODSA poverty, persons, % (annual survey)"}
+  - {id: "poverty_cedlas#indigence", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "CEDLAS comparable indigence, persons, %"}
+  - {id: "poverty_uca#indigence", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "UCA-ODSA indigence, persons, % (annual survey)"}
   - {id: "indec_poverty#households", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC poverty, households, %"}
   - {id: "indec_poverty#indigence", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC indigence, persons, %"}
   - {id: "indec_poverty#indigence_households", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC indigence, households, %"}
@@ -4976,7 +4978,7 @@ indicators:
     plain_level: true
     title: Poverty and Indigence
     short_title: Poverty
-    switch: {group: poverty, label: "Persons"}
+    switch: {group: poverty, label: "Persons", dims: {Population: "Persons", Line: "Poverty"}}
     headline: {variant: persons, transform: level, label: "Poverty", sub: "% of persons, semester", good: none}
     description: >-
       Share of people and households with incomes below the poverty line
@@ -5017,12 +5019,65 @@ indicators:
     method_links: [{anchor: poverty-nowcast, label: "How the nowcast is computed"}]
     variants:
       persons:    {label: "Poverty, persons",      id: "indec_poverty"}
-      indigence:  {label: "Indigence, persons",    id: "indec_poverty#indigence"}
       cedlas:     {label: "Poverty, persons: CEDLAS comparable (alternative)", id: "poverty_cedlas"}
       uca:        {label: "Poverty, persons: UCA-ODSA survey (alternative)",   id: "poverty_uca"}
       nowcast:    {label: "Poverty, persons: monthly nowcast, six months (alternative)", id: "nowcast:poverty"}
-      nowcast_i:  {label: "Indigence, persons: monthly nowcast, six months (alternative)", id: "nowcast:indigence"}
     default: {variant: persons, transform: level, range: Max}
+
+  - id: poverty_indigence
+    topic: labor
+    wide: true
+    kind: variants
+    overlay: true
+    measure: rate
+    plain_level: true
+    title: Poverty and Indigence
+    short_title: Indigence
+    switch: {group: poverty, label: "Persons, indigence", dims: {Population: "Persons", Line: "Indigence"}}
+    headline: {variant: indigence, transform: level, label: "Indigence", sub: "% of persons, semester", good: none}
+    description: >-
+      Share of people and households with incomes below the poverty line
+      and the indigence (extreme poverty) line, urban areas, by semester,
+      as published by INDEC since 2003.
+    source: manual
+    source_label: "INDEC (Incidencia de la pobreza y la indigencia), from its reports; CEDLAS (UNLP); UCA-ODSA; nowcast: Argentina Economic Monitor, after González-Rozada (UTDT)"
+    frequency: S
+    units: "%"
+    transforms: [level]
+    ranges: ["Since 2016", Max]   # 2016: INDEC's new method; earlier figures are not comparable
+    bands:
+      - {start: "2007-01-01", end: "2013-01-01", key: "INDEC intervention: lines deflated by the intervened CPI, poverty understated"}
+      - {start: "2013-07-01", end: "2016-01-01", style: outline, key: "Not published (H2 2013 - H1 2016)"}
+    note: >-
+      Poverty: household income below the cost of the basic total basket
+      (food and other goods and services) for its members; indigence: below
+      the basic food basket. 2007-2013: INDEC kept publishing, but its baskets
+      were priced with the intervened CPI, so the lines were far too low and
+      poverty fell to implausible levels (4.7% in H1 2013); INDEC stopped
+      publishing after that semester and, after the 2016 statistical
+      emergency, resumed with a new method in H2 2016. The H2 2007 figure was
+      never estimated. Figures before and after 2016 are not comparable: the
+      2016 method uses new baskets and adult-equivalence scales. Two
+      alternatives cover the intervention: CEDLAS's comparable series (INDEC's
+      2016 method on the same survey, with baskets repriced by private price
+      indices, to H1 2017; it matches INDEC from H2 2016) and the UCA's
+      Observatorio de la Deuda Social, from its own annual survey (third
+      quarter, shown at mid-year; before 2010 a reconstruction from INDEC's
+      survey), whose level differs from INDEC's even in normal years. The monthly
+      nowcast is the Monitor's replication of Martín González-Rozada's (UTDT):
+      INDEC's method on INDEC's survey microdata for the six months starting
+      in each month (shown at that month, so the windows starting in January
+      and July are INDEC's semesters, which it reproduces within about 0.3
+      points), with incomes projected by decile for up to two quarters after
+      the latest microdata; those windows are revised when INDEC publishes the
+      quarter.
+    method_links: [{anchor: poverty-nowcast, label: "How the nowcast is computed"}]
+    variants:
+      indigence:  {label: "Indigence, persons",    id: "indec_poverty#indigence"}
+      cedlas:     {label: "Indigence, persons: CEDLAS comparable (alternative)", id: "poverty_cedlas#indigence"}
+      uca:        {label: "Indigence, persons: UCA-ODSA survey (alternative)",   id: "poverty_uca#indigence"}
+      nowcast_i:  {label: "Indigence, persons: monthly nowcast, six months (alternative)", id: "nowcast:indigence"}
+    default: {variant: indigence, transform: level, range: Max}
 
   - id: poverty_households
     topic: labor
@@ -5033,7 +5088,7 @@ indicators:
     plain_level: true
     title: Poverty and Indigence
     short_title: Poverty, households
-    switch: {group: poverty, label: "Households"}
+    switch: {group: poverty, label: "Households", dims: {Population: "Households", Line: "Poverty"}}
     headline: {variant: households, transform: level, label: "Poverty", sub: "% of households, semester", good: none}
     description: >-
       Share of people and households with incomes below the poverty line
@@ -5059,8 +5114,44 @@ indicators:
       nowcast) are for persons, in the Persons view.
     variants:
       households: {label: "Poverty, households",   id: "indec_poverty#households"}
-      indig_hh:   {label: "Indigence, households", id: "indec_poverty#indigence_households"}
     default: {variant: households, transform: level, range: Max}
+
+  - id: poverty_households_indigence
+    topic: labor
+    wide: true
+    kind: variants
+    overlay: true
+    measure: rate
+    plain_level: true
+    title: Poverty and Indigence
+    short_title: Indigence, households
+    switch: {group: poverty, label: "Households, indigence", dims: {Population: "Households", Line: "Indigence"}}
+    headline: {variant: indig_hh, transform: level, label: "Indigence", sub: "% of households, semester", good: none}
+    description: >-
+      Share of people and households with incomes below the poverty line
+      and the indigence (extreme poverty) line, urban areas, by semester,
+      as published by INDEC since 2003.
+    source: manual
+    source_label: INDEC (Incidencia de la pobreza y la indigencia), from its reports
+    frequency: S
+    units: "%"
+    transforms: [level]
+    ranges: ["Since 2016", Max]   # 2016: INDEC's new method; earlier figures are not comparable
+    bands:
+      - {start: "2007-01-01", end: "2013-01-01", key: "INDEC intervention: lines deflated by the intervened CPI, poverty understated"}
+      - {start: "2013-07-01", end: "2016-01-01", style: outline, key: "Not published (H2 2013 - H1 2016)"}
+    note: >-
+      Share of households whose income is below the cost of the basic total
+      basket (food and other goods and services) for their members (poverty)
+      or below the basic food basket (indigence). Poor households are larger
+      than average, so the share of households is lower than the share of
+      persons. 2007-2013: INDEC's baskets were priced with the intervened
+      CPI, so the rates are far too low; figures before and after 2016 are
+      not comparable. The alternative series (CEDLAS, UCA, the monthly
+      nowcast) are for persons, in the Persons view.
+    variants:
+      indig_hh:   {label: "Indigence, households", id: "indec_poverty#indigence_households"}
+    default: {variant: indig_hh, transform: level, range: Max}
 
   - id: labor_purchasing
     topic: labor

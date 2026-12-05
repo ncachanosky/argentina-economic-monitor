@@ -1903,6 +1903,9 @@
       const { traces, shapes, annotations, main, t, x, y } = build();
       // One latest-value marker per chart: where the dashed line to the axis is drawn, no label at the line's end.
       const ends = annotations.some((a) => a._latestLine) ? [] : endLabels(traces, t, isLog());
+      // Kept so a click on the legend (hiding or showing a line) can redo the latest-value marks.
+      chartEl._endBase = annotations.some((a) => a._latestLine) ? null
+        : { annotations: [...annotations], shapes: [...shapes], t, log: isLog(), r: SB ? 56 : 16 };
       annotations.push(...ends);
       shapes.push(...ends.filter((a) => a._shape).map((a) => a._shape));
       const msgs = [];
@@ -1934,7 +1937,20 @@
           ...(SB ? { yaxis2: y2Axis(false) } : {}),
         },
       }), PLOT_CONFIG);
-      if (chipRow && !chartEl._legendHook) {
+      if (!chartEl._restyleHook) {
+        chartEl._restyleHook = true;
+        chartEl.on("plotly_restyle", (ev) => {
+          const b = chartEl._endBase;
+          if (!b || !ev || !ev[0] || !("visible" in ev[0])) return;
+          const e2 = endLabels(chartEl.data, b.t, b.log);
+          Plotly.relayout(chartEl, {
+            annotations: [...b.annotations, ...e2],
+            shapes: [...b.shapes, ...e2.filter((a) => a._shape).map((a) => a._shape)],
+            "margin.r": b.r + (e2.some((a) => a._endLabel) ? endLabelWidth(e2) : 0),
+          });
+        });
+      }
+            if (chipRow && !chartEl._legendHook) {
         chartEl._legendHook = true;
         chartEl.on("plotly_legendclick", (e) => {
           const name = e.data[e.curveNumber] && e.data[e.curveNumber].name;
@@ -5145,6 +5161,7 @@
     const lines = new Map();
     traces.forEach((tr) => {
       if (tr.type !== "scatter" || !tr.mode || !tr.mode.includes("lines") || tr.yaxis === "y2" || tr.fill) return;
+      if (tr.visible === "legendonly" || tr.visible === false) return;   // hidden from the legend
       if (tr.hoverinfo === "skip" || (tr.line && tr.line.width === 0) || (tr.legendgroup || "").startsWith("rem-")) return;
       if (!tr.name || /not seasonally adjusted|colored by presidency/.test(tr.name) || (tr.opacity && tr.opacity < 0.62)) return;
       let i = (tr.y || []).length - 1;
@@ -5910,7 +5927,8 @@
         if (el && el.draw) requestAnimationFrame(() => el.draw());
       };
       const segs = els.map((el) => {
-        const sg = members.length > 4 ? switchSelect(members, (k) => show(k)) : segmented(members.map((m) => [m.id, m.switch.label]), members[0].id, (k) => show(k), "View");
+        const sg = members.every((m) => m.switch.dims) ? dimSwitch(members, (k) => show(k))
+          : members.length > 4 ? switchSelect(members, (k) => show(k)) : segmented(members.map((m) => [m.id, m.switch.label]), members[0].id, (k) => show(k), "View");
         sg.classList.add("card-switch");
         el.querySelector(".desc").after(sg);
         return sg;
@@ -5920,6 +5938,29 @@
       const fromHash = members.find((m) => location.hash === `#ind-${m.id}`);
       show((fromHash || members[0]).id);
     }
+  }
+
+  // A switch over two or more dimensions (`switch.dims`, e.g. {Population: Persons, Line: Poverty}):
+  // one row of buttons per dimension; a click keeps the other dimensions and changes that one.
+  function dimSwitch(members, onChange) {
+    const keys = Object.keys(members[0].switch.dims);
+    const vals = (k) => [...new Set(members.map((m) => m.switch.dims[k]))];
+    let cur = members[0];
+    const rows = keys.map((k) => {
+      const sg = segmented(vals(k).map((v) => [v, tr(v)]), cur.switch.dims[k], (v) => {
+        const want = { ...cur.switch.dims, [k]: v };
+        const m = members.find((q) => keys.every((d) => q.switch.dims[d] === want[d])) || members.find((q) => q.switch.dims[k] === v);
+        if (m) onChange(m.id);
+      }, tr(k));
+      sg._key = k;
+      return sg;
+    });
+    const wrap = h("div", { class: "dim-switch" }, rows);
+    wrap.update = (id) => {
+      cur = members.find((m) => m.id === id) || cur;
+      rows.forEach((sg) => sg.update(cur.switch.dims[sg._key]));
+    };
+    return wrap;
   }
 
   // A switch with many views: a dropdown, grouped by `switch.section` (in order of first appearance).

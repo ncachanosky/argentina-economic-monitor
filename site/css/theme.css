@@ -206,6 +206,7 @@ a:hover { color: var(--accent-ink); }
 .chart.tall { height: 470px; }
 .card-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 10px; font-family: var(--font-ui); font-size: 13px; color: var(--ink-3); }
 .card-foot .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dim-switch { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .legend-toggle { display: block; margin: 4px 0 2px; padding: 3px 10px; font-size: 13px; }
 .legend-toggle[aria-expanded="true"] { border-color: var(--ink-3); }
 .fresh-tag { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px; vertical-align: 1px; font-family: var(--font-ui); }

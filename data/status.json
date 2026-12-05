@@ -1,7 +1,7 @@
 {
   "103.1_I2N_2016_M_19": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-08-01",
     "source": "manual",
     "source_units": "\u00cdndice Dic-2016=100",
@@ -982,7 +982,7 @@
   },
   "178.1_NL_GENERAL_0_0_13": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2008-04-01",
     "source": "manual",
     "source_units": "\u00cdndice base 100",
@@ -1009,7 +1009,7 @@
   },
   "2.2_OGP_1993_T_17": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2013-07-01",
     "source": "manual",
     "source_units": "Millones de pesos a precios de 1993",
@@ -2259,7 +2259,7 @@
   },
   "96.3_INGV_2008_M_20": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2013-12-01",
     "source": "manual",
     "source_units": "Porcentaje",
@@ -2268,7 +2268,7 @@
   },
   "98.3_INNG_2013_0_20": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2015-10-01",
     "source": "manual",
     "source_units": "\u00cdndice oct-13/sep-14=100",
@@ -3000,7 +3000,7 @@
   },
   "bcra_fx_repos": {
     "last_changed": "2026-10-06",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-07-03",
     "source": "manual",
     "status": "ok",
@@ -3008,7 +3008,7 @@
   },
   "bcra_fx_repos#short_usd_m": {
     "last_changed": "2026-10-06",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-07-03",
     "source": "manual",
     "status": "ok",
@@ -4239,7 +4239,7 @@
   },
   "china_swap_cny": {
     "last_changed": "2026-10-06",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2018-12-17",
     "source": "manual",
     "status": "ok",
@@ -4247,7 +4247,7 @@
   },
   "cpi_private_composite": {
     "last_changed": "2026-10-05",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-08-01",
     "source": "manual",
     "status": "ok",
@@ -5388,7 +5388,7 @@
   },
   "imf_purchases": {
     "last_changed": "2026-10-06",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-05-22",
     "source": "manual",
     "status": "ok",
@@ -5428,7 +5428,7 @@
   },
   "indec_poverty": {
     "last_changed": "2026-10-08",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-01-01",
     "source": "manual",
     "status": "ok",
@@ -5438,7 +5438,7 @@
   },
   "indec_poverty#households": {
     "last_changed": "2026-10-08",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-01-01",
     "source": "manual",
     "status": "ok",
@@ -5448,7 +5448,7 @@
   },
   "indec_poverty#indigence": {
     "last_changed": "2026-10-08",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-01-01",
     "source": "manual",
     "status": "ok",
@@ -5458,7 +5458,7 @@
   },
   "indec_poverty#indigence_households": {
     "last_changed": "2026-10-08",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-01-01",
     "source": "manual",
     "status": "ok",
@@ -5735,7 +5735,7 @@
   },
   "lefi_period": {
     "last_changed": "2026-10-07",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2025-06-01",
     "source": "manual",
     "status": "ok",
@@ -5878,7 +5878,17 @@
   },
   "poverty_cedlas": {
     "last_changed": "2026-10-08",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
+    "last_obs": "2017-01-01",
+    "source": "manual",
+    "status": "ok",
+    "warnings": [
+      "1 missing semester(s), first 2015-07"
+    ]
+  },
+  "poverty_cedlas#indigence": {
+    "last_changed": "2026-12-05",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2017-01-01",
     "source": "manual",
     "status": "ok",
@@ -5888,7 +5898,17 @@
   },
   "poverty_uca": {
     "last_changed": "2026-12-02",
-    "last_checked": "2026-12-05T18:53:41+00:00",
+    "last_checked": "2026-12-05T22:21:00+00:00",
+    "last_obs": "2026-07-01",
+    "source": "manual",
+    "status": "ok",
+    "warnings": [
+      "22 missing semester(s), first 2005-01"
+    ]
+  },
+  "poverty_uca#indigence": {
+    "last_changed": "2026-12-05",
+    "last_checked": "2026-12-05T22:21:00+00:00",
     "last_obs": "2026-07-01",
     "source": "manual",
     "status": "ok",

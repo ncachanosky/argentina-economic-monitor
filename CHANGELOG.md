@@ -11,8 +11,17 @@ Numbering: minor versions (1.1, 1.2) add cards or features; patch versions
 Changes since the last release, recorded as they are made. At the next release this
 section becomes its notes.
 
+### Changed
+
+- Poverty and Indigence: a second switch, Poverty | Indigence, next to Persons | Households (four
+  views). The indigence view for persons has the same alternatives as poverty: CEDLAS's comparable
+  series and the UCA-ODSA survey (both from the files already kept, which carry indigence) and the
+  monthly nowcast. A switch can now have several dimensions (`switch.dims` in the registry).
+
 ### Fixed
 
+- Charts: hiding a line from the legend now also removes its latest-value label (or dashed line),
+  and the marks for the remaining lines are redone.
 - Page counts go to the GoatCounter site meant for the Monitor (`argentina`); since October 20
   they had gone to `ncachanosky`, which nobody was looking at. The earlier counts stay there.
 

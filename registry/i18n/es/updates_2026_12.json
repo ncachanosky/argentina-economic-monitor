@@ -29,5 +29,14 @@
  "Treasury, capitalized": "Tesoro, capitalizados",
  "BCRA interest": "Intereses del BCRA",
  "Treasury, paid and capitalized": "Tesoro, pagados y capitalizados",
- "Capitalized, real component": "Capitalizados, componente real"
+ "Capitalized, real component": "Capitalizados, componente real",
+ "Population": "Población",
+ "Line": "Línea",
+ "Poverty": "Pobreza",
+ "Indigence": "Indigencia",
+ "Persons, indigence": "Personas, indigencia",
+ "Households, indigence": "Hogares, indigencia",
+ "Indigence, persons: CEDLAS comparable (alternative)": "Indigencia, personas: serie comparable CEDLAS (alternativa)",
+ "Indigence, persons: UCA-ODSA survey (alternative)": "Indigencia, personas: encuesta UCA-ODSA (alternativa)",
+ "Indigence, households": "Indigencia, hogares"
 }
