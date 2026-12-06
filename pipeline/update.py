@@ -129,6 +129,11 @@ def run(dry_run: bool = False, strict: bool = False, only: set[str] | None = Non
             lines.append(f"- ⚠️ {msg}")
             notices.warn("indec_calendar:" + ("missing" if "not found" in msg else "unread"), msg, title="indec_calendar")
         reg = registry.load()
+        # The BCRA's monthly monetary report: how banks meet the peso reserve requirement.
+        from .sources import bcra_imm
+        for msg in bcra_imm.refresh():
+            lines.append(f"- ⚠️ {msg}")
+            notices.warn("bcra_imm:unread", msg, title="bcra_imm")
 
     # Flag indicators whose release calendar has run out, so it gets updated.
     for ind in reg.indicators:

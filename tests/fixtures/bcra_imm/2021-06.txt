@@ -1,0 +1,48 @@
+=== page 14
+9. Indicadores Monetarios y Financieros
+Cifras en millones, expresadas en la moneda de origen. Cifras provisorias y sujetos a revisión.
+Promedios mensuales Variaciones porcentuales promedio de jun-21 % del PIB
+Principales variables monetarias vinculadas al BCRA mensual acumulado en 2021 interanual
+jun-21 may-21 abr-21 dic-20 jun-20 jun-21 dic-20
+Nominal s.o. Real s.e. Nominal s.o. Real s.e. Nominal Real
+Base monetaria 2.705.144 2.526.536 2.515.131 2.425.025 2.149.123 7,1% 4,4% 11,6% -5,3% 25,9% -18,2% 6,6% 7,2%
+Circulación monetaria 1.935.536 1.831.076 1.804.298 1.792.980 1.517.798 5,7% 1,0% 8,0% -12,5% 27,5% -17,1% 4,6% 5,5%
+Circulante en poder del público 1.721.710 1.617.051 1.569.149 1.542.668 1.329.813 6,5% 1,4% 11,6% -11,1% 29,5% -15,9% 4,1% 4,8%
+Efectivo en entidades financieras 213.826 214.026 235.149 250.311 187.985 -0,1% -1,5% -14,6% -22,1% 13,7% -26,1% 0,5% 0,8%
+Cuenta corriente en el BCRA 769.609 695.459 710.833 632.045 631.324 10,7% 2,4% 21,8% -1,0% 21,9% -20,8% 1,8% 1,9%
+Pasivos Remunerados del BCRA (VN $) 3.578.818 3.609.319 3.338.691 2.693.887 2.245.730 -0,8% -3,9% 32,8% 5,3% 59,4% 3,6% 8,5% 8,3%
+Pases Pasivos 1.543.864 1.560.224 1.379.466 1.040.558 585.367 -1,0% -4,1% 48,4% 17,5% 163,7% 71,4% 3,7% 3,2%
+1 día 57.424 71.818 65.734 262.283 585.367 -20,0% -22,5% -78,1% -82,7% -90,2% -93,6% 0,1% 0,8%
+7 días 1.486.440 1.488.406 1.313.732 778.276 0 -0,1% -3,2% 91,0% 51,3% - - 3,5% 2,4%
+Stock de LELIQ 2.034.954 2.049.095 1.959.224 1.653.328 1.660.363 -0,7% -3,8% 23,1% -2,5% 22,6% -20,3% 4,8% 5,1%
+Reservas internacionales del BCRA en dólares 42.421 41.107 40.005 38.898 43.051 3,2 - 9,1% - -1,5% - 9,6% 9,9%
+Mensual Trimestral Acumulado 2021 Interanual
+Factores de variación promedio mensual
+Nominal Contribución Nominal Contribución Nominal Contribución Nominal Contribución
+Base monetaria 178.609 7,1% 183.223 7,3% 280.119 11,6% 556.022 25,9%
+Compra de divisas al sector privado y otros 115.851 4,6% 404.175 16,0% 602.492 24,8% 259.618 12,1%
+Compra de divisas al Tesoro Nacional -18.355 -0,7% -88.184 -3,5% -153.846 -6,3% -295.423 -13,7%
+Adelantos Transitorios y Transferencia de Utilidades al Gob. Nac. 49.745 2,0% 194.422 7,7% 329.573 13,6% 1.121.522 52,2%
+Otras operaciones de sector público -95.723 -3,8% -91.767 -3,6% -68.074 -2,8% -17.458 -0,8%
+Pases y LELIQ 142.014 5,6% -197.680 -7,8% -313.643 -12,9% -343.029 -16,0%
+Otros -14.924 -0,6% -37.743 -1,5% -116.383 -4,8% -169.206 -7,9%
+Reservas Internacionales del BCRA 1.314 3,1% 2.710 6,8% 3.522 9,1% -630 -1,5%
+Compra de divisas 1.226 2,9% 4.328 10,9% 6.581 16,9% 2.003 4,7%
+Organismos internacionales -131 -0,3% -675 -1,7% -1.306 -3,4% -2.375 -5,5%
+Otras operaciones del sector público -102 -0,2% -281 -0,7% -474 -1,2% -1.142 -2,7%
+Efectivo mínimo 432 1,0% -755 -1,9% -330 -0,8% 13 0,0%
+Resto (incl. valuación tipo de cambio) -112 -0,3% 93 0,2% -949 -2,4% 871 2,0%
+Nota: El campo "Contribución" se refiere al porcentaje de la variación de cada factor sobre la variable principal correspondiente al mes respecto al cual se está realizando la variación.
+Requerimiento e Integración de Efectivo Mínimo jun-21 may-21 abr-21
+Moneda Nacional % de depósitos totales en pesos
+Exigencia neta de deducciones 24,1 23,1 23,7
+Integración en cuentas corrientes 10,1 9,4 10,0
+Integración LELIQ y BOTE* 23,5 23,5 23,2
+Integración BOTE 2022 4,0 3,9 3,6
+Moneda Extranjera % de depósitos totales en moneda extranjera
+Exigencia 24,0 24,0 24,0
+Integración (incluye defecto de aplicación de recursos) 55,8 54,0 57,5
+Posición (1) 31,8 30,0 33,5
+(1) Posición = Integración - Exigencia
+* Excluye BOTE 2022
+Informe Monetario Mensual | Junio de 2021 | BCRA | 13

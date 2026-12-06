@@ -11,6 +11,17 @@ Numbering: minor versions (1.1, 1.2) add cards or features; patch versions
 Changes since the last release, recorded as they are made. At the next release this
 section becomes its notes.
 
+### Added
+
+- Banks: Reserve Requirements: How Banks Meet Them. The peso reserve requirement and what banks
+  hold against it (current accounts at the BCRA, LELIQ until 2024, Treasury bonds bought at primary
+  auctions), % of peso deposits, monthly since October 2018. From the BCRA's monthly monetary
+  report (table "Requerimiento e Integración de Efectivo Mínimo"): 94 months read from 127 past
+  reports, each month from the latest report that has it, kept with its source in
+  `data/manual/bcra_reserve_requirements.csv`; the update reads each new report
+  (`pipeline/sources/bcra_imm.py`). In October 2026 Treasury bonds were 34.3% of peso deposits
+  against a requirement of 31.2%.
+
 ### Changed
 
 - Poverty and Indigence: a second switch, Poverty | Indigence, next to Persons | Households (four

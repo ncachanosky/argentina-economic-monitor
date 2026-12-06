@@ -1,0 +1,54 @@
+=== page 9
+Variaciones promedio
+Factores de variación Mensual Trimestral YTD 2019 Ultimos 12 meses
+Nominal Contribución (4) Nominal Contribución (4) Nominal Contribución (4) Nominal Contribución (4)
+Base monetaria -68.871 -5,0% -29.971 -2,2% -24.133 -1,8% 115.570 9,7%
+Compra de divisas al sector privado y otros -30.544 -2,2% -30.544 -2,3% 6.004 0,4% -132.416 -11,1%
+Compra de divisas al Tesoro Nacional -48.613 -3,5% -62.649 -4,7% -24.589 -1,8% -120.713 -10,1%
+Adelantos Transitorios y Transferencia de Utilidades 49.161 3,6% 123.914 9,2% 126.654 9,5% 100.174 8,4%
+Otras operaciones de sector público 403 0,0% 10.561 0,8% -7.896 -0,6% 17.635 1,5%
+Esterilización (Pases, LEBAC y LELIQ) -24.089 -1,7% -72.755 -5,4% -123.979 -9,3% 239.639 20,0%
+Otros -15.190 -1,1% 1.501 0,1% -327 0,0% 11.252 0,9%
+Reservas Internacionales del BCRA -3.808 -5,8% -5.376 -7,9% 5.347 9,4% 6.415 11,5%
+Intervención en el mercado cambiario -538 -0,8% -538 -0,8% 440 0,8% -3.387 -6,1%
+Pago a organismos internacionales 2.176 3,3% 5.091 7,5% 20.277 35,6% 28.245 50,5%
+Otras operaciones del sector público -3.965 -6,0% -8.003 -11,8% -21.908 -38,5% -29.100 -52,0%
+Efectivo mínimo -1.048 -1,6% -2.389 -3,5% 478 0,8% 255 0,5%
+Resto (incl. valuación tipo de cambio) -433 -0,7% 462 0,7% 6.059 10,6% 10.401 18,6%
+1 No incluye sector financiero ni residentes en el exterior. Las cifras de préstamos corresponden a información estadística, sin ajustar por fideicomisos financieros. Cifras provisorias, sujetas a revisión.
+2 Neto de la utilización de fondos unificados.
+3 Neto de BODEN contabilizado.
+4 El campo "Contribución" se refiere al porcentaje de la variación de cada factor sobre la variable principal correspondiente al mes respecto al cual se está realizando la variación.
+Fuentes: Contabilidad del Banco Central de la República Argentina y Régimen Informativo SISCEN.
+Requerimiento e Integración de Efectivo Mínimo
+ago-19 jul-19 jun-19
+Integración bimestral Jul-Ago
+Moneda Nacional % de depósitos totales en pesos
+Exigencia 28,0 31,3
+Integración en cuentas corrientes 14,6 16,9
+Integración Leliq 26,8 25,2
+Integración BOTE 4,2 4,2
+Estructura de plazo residual de los depósitos a plazo fijo
+%
+utilizado para el cálculo de la exigencia (1)
+Hasta 29 días 70,0 71,6
+30 a 59 días 20,4 19,4
+60 a 89 días 5,3 4,4
+90 a 179 días 3,5 3,6
+más de 180 días 0,8 0,9
+Moneda Extranjera % de depósitos totales en moneda extranjera
+Exigencia 24,0 24,0 24,1
+Integración (incluye defecto de aplicación de recursos) 41,4 44,2 45,9
+Estructura de plazo residual de los depósitos a plazo fijo
+%
+utilizada para el cálculo de la exigencia (1)
+Hasta 29 días 60,0 60,0 61,2
+30 a 59 días 20,6 20,6 19,7
+60 a 89 días 9,6 9,6 9,5
+90 a 179 días 8,0 8,0 7,9
+180 a 365 días 1,7 1,7 1,6
+más de 365 días 0,1 0,1 0,1
+(1) Excluye depósitos a plazo fijo judiciales.
+** Los datos correspondientes a Agosto son estimados para exigencia y plazo residual.
+Fuente: BCRA
+Informe Monetario | Agosto de 2019 | BCRA | 8

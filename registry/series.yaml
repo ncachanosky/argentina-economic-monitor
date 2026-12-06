@@ -449,6 +449,12 @@ inputs:
   - {id: "indec_poverty", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC poverty, persons, % (hand-kept from INDEC reports)"}
   - {id: "poverty_cedlas", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "CEDLAS comparable poverty, persons, %"}
   - {id: "poverty_uca", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "UCA-ODSA poverty, persons, % (annual survey)"}
+  # How banks meet the peso reserve requirement (BCRA, Informe Monetario Mensual; read by
+  # pipeline/sources/bcra_imm.py into data/manual/bcra_reserve_requirements.csv).
+  - {id: "bcra_reserve_requirements",      source: manual, frequency: M, measure: flow, allow_gaps: true, stale_days: 90, label: "Peso reserve requirement, net of deductions, % of peso deposits"}
+  - {id: "bcra_reserve_requirements#current_accounts", source: manual, frequency: M, measure: flow, allow_gaps: true, stale_days: 90, label: "Reserve requirement met in BCRA current accounts, % of peso deposits"}
+  - {id: "bcra_reserve_requirements#leliq",            source: manual, frequency: M, measure: flow, allow_gaps: true, static: true, label: "Reserve requirement met with LELIQ, % of peso deposits"}
+  - {id: "bcra_reserve_requirements#bonds",            source: manual, frequency: M, measure: flow, allow_gaps: true, stale_days: 90, label: "Reserve requirement met with Treasury bonds, % of peso deposits"}
   - {id: "poverty_cedlas#indigence", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "CEDLAS comparable indigence, persons, %"}
   - {id: "poverty_uca#indigence", source: manual, frequency: S, measure: flow, allow_gaps: true, static: true, label: "UCA-ODSA indigence, persons, % (annual survey)"}
   - {id: "indec_poverty#households", source: manual, frequency: S, measure: flow, allow_gaps: true, label: "INDEC poverty, households, %"}
@@ -3079,7 +3085,8 @@ indicators:
       difference is zero: the BCRA's data show no Treasury bonds counted
       toward reserve requirements. Reserve requirements on peso deposits can be
       met in part with Treasury bonds bought at primary auctions; all
-      currencies together, as the BCRA reports the ratios.
+      currencies together, as the BCRA reports the ratios. For the peso
+      requirement itself and how it is met, see Reserve Requirements.
     contributions:
       precomputed: true
       hide_total: true
@@ -3106,6 +3113,67 @@ indicators:
         repo:  {label: BCRA repos and LEFI,            expr: "l2 - l3"}
         notes: {label: BCRA notes,                     expr: "100 * nz(lel) / dep"}
         bonds: {label: Treasury bonds for reserve requirements, expr: "l1 - l2 - 100 * nz(lel) / dep"}
+
+  - id: bank_reserve_requirements
+    topic: banks
+    wide: true
+    kind: contributions
+    measure: flow
+    title: "Reserve Requirements: How Banks Meet Them"
+    short_title: Reserve requirements
+    description: >-
+      How banks meet the reserve requirement on peso deposits: balances in
+      their current accounts at the BCRA, LELIQ (until 2024) and Treasury
+      bonds bought at primary auctions, against the requirement (line). Share
+      of total peso deposits, monthly, since October 2018.
+    source: derived
+    source_label: BCRA (Informe Monetario Mensual, Requerimiento e Integración de Efectivo Mínimo)
+    frequency: M
+    timing: stock
+    units: "% of peso deposits"
+    ranges: [5Y, Max]
+    note: >-
+      From the table "Requerimiento e Integración de Efectivo Mínimo" of the
+      BCRA's monthly monetary report, which gives the last three months; each
+      month is taken from the latest report that has it (the file keeps which).
+      The requirement is net of deductions (for lending to small firms, among
+      others). What counts toward it is everything banks hold in the eligible
+      forms, so the bars can exceed the line: the gap is holdings above the
+      requirement, not a shortfall. LELIQ could be used from 2018 until the
+      BCRA stopped issuing them in 2024. Treasury bonds: the BOTE named in the
+      rules (2020, 2022, 2027) and, from mid-2021, other peso Treasury bonds
+      bought at primary auctions; since August 2025 the report gives them as
+      one line. The BCRA has not published the table for some months, and in
+      2019-2020 it measured the position over two months; those months are
+      gaps. Bank Liquidity shows a related measure from the banks' side, all
+      currencies, since 2009.
+    contributions:
+      precomputed: true
+      hide_total: true
+      units: "% of peso deposits"
+      suffix: "%"
+      axis_title: "% of peso deposits"
+      groups:
+        - {key: current, label: BCRA current accounts, add: [current], color: copper}
+        - {key: leliq,   label: LELIQ,                 add: [leliq],   color: lavender}
+        - {key: bonds,   label: Treasury bonds,        add: [bonds],   color: sage}
+      overlays:
+        - {key: requirement, label: "Requirement (net of deductions)", color: slate, dash: solid}
+    default: {variant: current, transform: level, range: Max}
+    derive:
+      method: formula
+      anchor: rq
+      start: "2018-10-01"
+      vars:
+        rq: "bcra_reserve_requirements"
+        ca: "bcra_reserve_requirements#current_accounts"
+        le: "bcra_reserve_requirements#leliq"
+        bo: "bcra_reserve_requirements#bonds"
+      variants:
+        current:     {label: BCRA current accounts, expr: "ca"}
+        leliq:       {label: LELIQ,                 expr: "le"}
+        bonds:       {label: Treasury bonds,        expr: "bo"}
+        requirement: {label: "Requirement (net of deductions)", expr: "rq"}
 
   - id: bank_dollars
     topic: banks

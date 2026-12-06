@@ -5128,7 +5128,9 @@
     };
 
     // Latest-quarter summary line.
-    const parts = C.groups.map((g) => `${g.label} ${fmtNum(g.values[latestI], pp)}`).join(" · ");
+    // Components with no value that month (a part that has ended, like LELIQ) are left out.
+    const parts = C.groups.filter((g) => g.values[latestI] !== null && g.values[latestI] !== undefined)
+      .map((g) => `${g.label} ${fmtNum(g.values[latestI], pp)}`).join(" · ");
     appendAll(card, 
       h("p", { class: "hint" }, C.hide_total ? `${fP(C.dates[latestI])}: ${parts}` : `${fP(C.dates[latestI])}: ${C.total.label} ${fmtNum(C.total.values[latestI], PC ? pp : pct)}${yoyWord} — ${parts}`),
       h("div", { class: "controls" }, ySeg, h("span", { class: "spacer" }), rSeg),
