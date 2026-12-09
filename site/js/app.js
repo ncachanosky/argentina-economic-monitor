@@ -2377,6 +2377,150 @@
   }
 
   // The economy under each presidency: rows of measures, one column per term. No colors, no ranks.
+  // IMF program page (pipeline/imf_program.py): five cards from one payload, by `ind.imf_view`.
+  // Wording: the IMF's status exactly as printed; the Monitor's numbers are called estimates.
+  function imfCard(ind) {
+    const D = ind.imf;
+    const card = cardFrame(ind, true);
+    const ES = LANG === "es";
+    const fmtDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const testLabel = (iso) => (iso.slice(8) === "13" ? fmtDate(iso) : (ES ? "fin de " : "end-") + new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE, { month: "short", year: "numeric", timeZone: "UTC" }));
+    const num = (v, d = 1) => (v === null || v === undefined ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
+    const STATUS_ES = { "Met": "Cumplido", "Not met": "No cumplido", "Completed (prior action)": "Cumplida (acción previa)", "Pending assessment": "A evaluar",
+      "Modified": "Modificado", "Modified (due date moved from end-December 2026)": "Modificado (plazo movido desde fin de diciembre de 2026)",
+      "Disbursed": "Desembolsado", "Staff-level agreement": "Acuerdo técnico", "Scheduled": "Programado" };
+    const st = (x) => (ES ? STATUS_ES[x] || x : x);
+    const foot = (extra) => h("div", { class: "card-foot" },
+      h("span", {}, (ES ? "Fuente: " : "Source: "), ind.source_label, ...srcTail(ind)),
+      h("div", { class: "actions" }, extra));
+    const csvBtn = (header, rows, name) => h("button", { class: "btn", type: "button", title: "Download as CSV",
+      onclick: () => downloadBlob(toCSV(header, rows), name, "text/csv") }, "CSV");
+    const note = ind.note ? h("p", { class: "chips-note" }, ind.note) : null;
+
+    if (ind.imf_view === "targets") {
+      const tbody = h("tbody", {});
+      const pick = h("select", { class: "imf-pick", "aria-label": ES ? "Meta" : "Target" },
+        h("option", { value: "" }, ES ? "Todas las metas" : "All targets"),
+        D.targets.map((t) => h("option", { value: t.key }, tr(t.label))));
+      const rows = [], csv = [];
+      D.targets.forEach((t) => {
+        const d1 = t.units === "%" || t.units === "billions of US dollars" ? 1 : 1;
+        const tag = (el) => { el._key = t.key; rows.push(el); };
+        tag(h("tr", { class: "sc-sec" }, h("td", { colspan: 6 }, tr(t.label), h("span", { class: "imf-units" }, ` · ${tr(t.units)}`))));
+        t.dates.forEach((x) => {
+          const revised = x.second !== null && x.first !== null && x.second !== x.first;
+          const status = x.status ? h("span", { class: `imf-st ${x.status === "Met" ? "met" : "not"}` }, st(x.status))
+            : x.actual !== null ? h("span", { class: "imf-st none", title: ES ? "El informe no imprime un estado para esta fecha" : "The report prints no status for this date" }, ES ? "sin estado impreso" : "no status printed")
+            : h("span", { class: "imf-st pending" }, ES ? "por evaluar" : "to be assessed");
+          tag(h("tr", { class: x.note ? "imf-has-note" : null },
+            h("td", { class: "pres" }, testLabel(x.date), h("div", { class: "imf-kind" }, tr(x.kind_label))),
+            h("td", {}, num(x.first, d1)),
+            h("td", { class: revised ? "imf-rev" : null }, x.second === null ? "–" : num(x.second, d1)),
+            h("td", {}, num(x.adjusted, d1)),
+            h("td", {}, h("b", {}, num(x.actual, d1))),
+            h("td", {}, status)));
+          if (x.note) tag(h("tr", { class: "imf-note-row" }, h("td", { colspan: 6 }, tr(x.note))));
+          csv.push([t.key, x.date, x.kind, x.first, x.second, x.adjusted, x.actual, x.status || "", x.note || "", x.source]);
+        });
+      });
+      const head = ES ? ["Fecha de evaluación", "Meta (1.ª revisión)", "Revisada (2.ª revisión)", "Ajustada", "Resultado", "Estado (FMI)"]
+        : ["Test date", "Target (first review)", "Revised (second review)", "Adjusted", "Outcome", "Status (IMF)"];
+      const show = () => {
+        const k = pick.value;
+        tbody.replaceChildren(...rows.filter((r) => !k || r._key === k));
+      };
+      pick.addEventListener("change", show);
+      show();
+      appendAll(card, h("div", { class: "controls" }, pick), h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
+        h("thead", {}, h("tr", {}, head.map((x) => h("th", {}, x)))), tbody)), note, methodLine(ind),
+        foot(csvBtn(["target", "test_date", "kind", "target_first_review", "target_second_review", "adjusted", "outcome", "status", "note", "source"], csv, "imf_program_targets.csv")));
+      card.draw = () => {};
+      return card;
+    }
+
+    if (ind.imf_view === "benchmarks") {
+      const rows = D.benchmarks.map((b) => h("tr", {},
+        h("td", {}, String(b.id)),
+        h("td", { class: "imf-bm" }, ES ? b.benchmark_es : b.benchmark, h("div", { class: "imf-kind" }, tr(b.area))),
+        h("td", {}, /^\d{4}-/.test(b.due) ? testLabel(b.due) : tr(b.due)),
+        h("td", {}, h("span", { class: `imf-st ${b.status === "Met" || b.status.startsWith("Completed") ? "met" : b.status === "Not met" ? "not" : b.status.startsWith("Modified") ? "mod" : "pending"}` }, st(b.status)))));
+      const head = ES ? ["", "Reforma", "Plazo", "Estado (2.ª revisión)"] : ["", "Reform", "Due", "Status (second review)"];
+      appendAll(card, h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
+        h("thead", {}, h("tr", {}, head.map((x, j) => h("th", { class: j === 1 ? "imf-txt" : null }, x)))), h("tbody", {}, rows))), note, methodLine(ind),
+        foot(csvBtn(["id", "area", "due", "status", "status_as_of", "benchmark", "source"], D.benchmarks.map((b) => [b.id, b.area, b.due, b.status, b.status_as_of, b.benchmark, b.source]), "imf_program_benchmarks.csv")));
+      card.draw = () => {};
+      return card;
+    }
+
+    if (ind.imf_view === "purchases") {
+      const total = D.purchases.reduce((a, p) => a + p.sdr_m, 0);
+      const done = D.purchases.filter((p) => p.status === "Disbursed").reduce((a, p) => a + p.sdr_m, 0);
+      const rows = D.purchases.map((p) => h("tr", {},
+        h("td", { class: "pres" }, fmtDate(p.available)), h("td", {}, num(p.sdr_m, 0)), h("td", {}, `${p.quota_pct}%`),
+        h("td", { class: "imf-txt" }, tr(p.condition), p.note ? h("div", { class: "imf-kind" }, tr(p.note)) : null),
+        h("td", {}, h("span", { class: `imf-st ${p.status === "Disbursed" ? "met" : p.status === "Scheduled" ? "pending" : "mod"}` }, st(p.status)))));
+      rows.push(h("tr", { class: "total" }, h("td", { class: "pres" }, h("b", {}, "Total")), h("td", {}, h("b", {}, num(total, 0))), h("td", {}, "479%"),
+        h("td", {}, ES ? `Desembolsado: ${num(done, 0)} (${Math.round(100 * done / total)}%)` : `Disbursed: ${num(done, 0)} (${Math.round(100 * done / total)}%)`), h("td", {})));
+      const head = ES ? ["Disponible desde", "DEG millones", "% de la cuota", "Condición", "Estado"] : ["Available on or after", "SDR millions", "% of quota", "Condition", "Status"];
+      appendAll(card, h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
+        h("thead", {}, h("tr", {}, head.map((x, j) => h("th", { class: j === 3 ? "imf-txt" : null }, x)))), h("tbody", {}, rows))), note, methodLine(ind),
+        foot(csvBtn(["available", "sdr_m", "quota_pct", "condition", "status", "note", "source"], D.purchases.map((p) => [p.available, p.sdr_m, p.quota_pct, p.condition, p.status, p.note, p.source]), "imf_program_purchases.csv")));
+      card.draw = () => {};
+      return card;
+    }
+
+    // Trackers: the Monitor's estimate (line or bars) against targets and the IMF's outcomes.
+    const T = ind.imf_view === "nir" ? D.nir : D.fiscal;
+    const isNir = ind.imf_view === "nir";
+    const unit = isNir ? (ES ? "US$ miles de millones" : "US$ billions") : (ES ? "miles de millones de pesos" : "billions of pesos");
+    const chartEl = h("div", { class: "chart", role: "img", "aria-label": ind.title });
+    const hint = h("p", { class: "hint" });
+    const tests = T.tests;
+    const lastI = T.values.length - 1;
+    const nextTest = tests.find((x) => x.date >= T.latest && x.current !== null);
+    const lastVal = T.values[lastI];
+    const amt = (v) => (isNir ? `US$ ${num(v)} ${ES ? "miles de millones" : "billion"}` : `${num(v)} ${unit}`);
+    hint.textContent = (ES ? "Estimación del Monitor al " : "Monitor's estimate at ") + fmtDate(T.latest) + `: ${amt(lastVal)}` +
+      (nextTest ? (ES ? `. Meta para ${testLabel(nextTest.date)}: ${amt(nextTest.current)}` : `. Target for ${testLabel(nextTest.date)}: ${amt(nextTest.current)}`) : "") + ".";
+    function traces() {
+      const ink = cssVar("--ink");
+      const out = [];
+      if (isNir) {
+        out.push({ type: "scatter", mode: "lines", name: ES ? "Estimación del Monitor" : "Monitor's estimate", x: T.dates, y: T.values,
+          line: { color: groupColor("slate"), width: 2 }, hovertemplate: `%{x|%d %b %Y}: <b>%{y:.1f}</b><extra></extra>` });
+      } else {
+        out.push({ type: "bar", name: ES ? "Estimación del Monitor (acumulado del año)" : "Monitor's estimate (year to date)", x: T.dates, y: T.values,
+          marker: { color: groupColor("sage"), line: { width: 0 } }, hovertemplate: `%{x|%b %Y}: <b>%{y:,.0f}</b><extra></extra>` });
+      }
+      const shown = tests.filter((x) => x.current !== null);
+      out.push({ type: "scatter", mode: "markers", name: ES ? "Meta (vigente)" : "Target (current)", x: shown.map((x) => x.date), y: shown.map((x) => x.current),
+        marker: { symbol: "line-ew-open", size: 22, line: { width: 3, color: groupColor("copper") }, color: groupColor("copper") },
+        hovertemplate: `${ES ? "Meta" : "Target"} %{x|%d %b %Y}: <b>%{y:,.1f}</b><extra></extra>` });
+      const orig = tests.filter((x) => x.first !== null && x.second !== null && x.second !== x.first);
+      if (orig.length) out.push({ type: "scatter", mode: "markers", name: ES ? "Meta original (1.ª revisión)" : "Original target (first review)", x: orig.map((x) => x.date), y: orig.map((x) => x.first),
+        marker: { symbol: "line-ew-open", size: 22, line: { width: 2, color: groupColor("copper"), dash: "dot" }, color: groupColor("copper"), opacity: 0.55 },
+        hovertemplate: `${ES ? "Meta original" : "Original target"} %{x|%d %b %Y}: <b>%{y:,.1f}</b><extra></extra>` });
+      const act = tests.filter((x) => x.actual !== null);
+      out.push({ type: "scatter", mode: "markers", name: ES ? "Resultado informado por el FMI" : "Outcome reported by the IMF", x: act.map((x) => x.date), y: act.map((x) => x.actual),
+        marker: { symbol: "circle", size: 10, color: ink, line: { color: cssVar("--surface"), width: 1.5 } }, _light: "#36454F",
+        hovertemplate: `${ES ? "FMI" : "IMF"} %{x|%d %b %Y}: <b>%{y:,.1f}</b><extra></extra>` });
+      return out;
+    }
+    function draw() {
+      const legend = { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { color: cssVar("--ink") } };
+      Plotly.react(chartEl, traces(), baseLayout({
+        yaxis: { tickformat: isNir ? ".0f" : ",.0f", title: { text: unit }, zeroline: true },
+        extra: { showlegend: true, legend, bargap: 0.3, margin: { l: 70, r: 16, t: 60, b: 40 } },
+      }), PLOT_CONFIG);
+    }
+    const onCSV = () => downloadBlob(toCSV(["date", isNir ? "nir_change_since_end2024_usd_bn" : "primary_balance_ytd_ars_bn"], T.dates.map((d, j) => [d, T.values[j]])), `${ind.id}.csv`, "text/csv");
+    const onPNG = () => exportPNG(ind, traces(), `${ind.title}, ${unit}`, { suffix: "", signed: false }, `${ind.id}.png`, {});
+    appendAll(card, hint, chartEl, note, methodLine(ind),
+      foot([h("button", { class: "btn", type: "button", onclick: onPNG }, "PNG"), h("button", { class: "btn", type: "button", onclick: onCSV }, "CSV")]));
+    card.draw = () => draw();
+    return card;
+  }
+
   function scorecardCard(ind) {
     const T = ind.scorecard;
     const card = cardFrame(ind, true);
@@ -5989,6 +6133,7 @@
         : ind.kind === "balance_sheet" ? balanceCard(ind)
         : ind.kind === "top10" ? top10Card(ind)
         : ind.kind === "schedule" ? scheduleCard(ind)
+        : ind.kind === "imf" ? imfCard(ind)
         : ind.kind === "placements" ? placementsCard(ind)
         : ind.kind === "curve" ? curveCard(ind)
         : ind.kind === "tenure" ? tenureCard(ind)

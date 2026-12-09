@@ -464,6 +464,34 @@ def export_table(ind, out: Path, status: dict, reg_meta: dict | None = None) -> 
             "status": payload["status"], "last_obs": last, "headline": False}
 
 
+_IMF_CACHE: dict = {}
+
+
+def export_imf(ind, out: Path, reg) -> dict | None:
+    """The IMF program page (pipeline/imf_program.py): one payload per card, from one build."""
+    from . import imf_program
+    try:
+        if "data" not in _IMF_CACHE:
+            _IMF_CACHE["data"] = imf_program.build(reg)
+        data = _IMF_CACHE["data"]
+    except Exception as exc:
+        print(f"skip {ind.id}: {exc}")
+        return None
+    view = (ind.display or {}).get("imf_view")
+    last = {"nir": data["nir"]["latest"], "fiscal": data["fiscal"]["latest"]}.get(view, "2026-05-22")
+    payload = {
+        "id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title, "short_title": ind.short_title,
+        "description": ind.description, "note": ind.note, "source_label": ind.source_label, "wide": True,
+        "frequency": ind.frequency, "units": ind.units, "method_links": ind.method_links,
+        "status": "ok", "last_obs": last, "imf_view": view, "imf": data,
+        "source_files": [{"name": f"data/imf_program/{n}", "url": f"https://github.com/ncachanosky/argentina-economic-monitor/blob/main/data/imf_program/{n}"}
+                         for n in {"benchmarks": ("benchmarks.csv",), "purchases": ("purchases.csv",)}.get(view, ("targets.csv",))],
+    }
+    (out / f"{ind.id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {"id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title, "short_title": ind.short_title,
+            "status": "ok", "last_obs": last, "headline": False}
+
+
 def export_scorecard(ind, out: Path, reg, status: dict) -> dict | None:
     """The economy under each presidency (pipeline/scorecard.py), from the cards just exported."""
     from . import scorecard
@@ -558,6 +586,11 @@ def export(out: Path) -> None:
             continue
         if ind.kind == "scorecard":        # built from the other cards' exported data, after them
             deferred.append((len(manifest_inds), ind))
+            continue
+        if ind.kind == "imf":
+            entry = export_imf(ind, out, reg)
+            if entry:
+                manifest_inds.append(entry)
             continue
         if ind.kind in registry.TABLE_KINDS:
             entry = export_turns(ind, out) if ind.kind == "turns" else export_ngdp(ind, out) if ind.kind == "ngdp" else export_table(ind, out, status, meta)

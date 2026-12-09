@@ -13,6 +13,15 @@ section becomes its notes.
 
 ### Added
 
+- IMF Program page (Public Sector). Argentina's 2025 Extended Fund Facility: every quantitative
+  target at every test date (first-review target, second-review revision, adjusted target,
+  outcome and the IMF's status as printed), the 19 structural benchmarks with their status, and
+  the schedule of reviews and disbursements, in hand-kept files with page references
+  (`data/imf_program/`). Two estimates between reviews, labelled as the Monitor's and not the
+  IMF's assessment, each tested against the IMF's reported outcomes before publishing: net
+  international reserves under the program's definition (-12.0 and -10.5 against the IMF's -12.1
+  and -10.5 for end-2025 and end-March 2026) and the federal primary balance (exact for 2025;
+  4,564 against 4,427 for end-March 2026) (`pipeline/imf_program.py`).
 - Banks: Reserve Requirements: How Banks Meet Them. The peso reserve requirement and what banks
   hold against it (current accounts at the BCRA, LELIQ until 2024, Treasury bonds bought at primary
   auctions), % of peso deposits, monthly since October 2018. From the BCRA's monthly monetary

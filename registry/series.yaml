@@ -900,6 +900,17 @@ topics:
       capitalized outside the budget, the debt stock, the maturity profile,
       payments, and Treasury placements and auctions.
 
+  - id: imf_program
+    slug: imf-program
+    group: Public Sector
+    title: IMF Program
+    description: >-
+      Argentina's 2025 Extended Fund Facility with the IMF (US$20 billion,
+      48 months): the targets it sets, the outcomes as the IMF reports them at
+      each review, the reforms it commits to, the disbursements, and the
+      Monitor's estimates of the two main targets between reviews. Whether a
+      target is met is the IMF's assessment; the estimates here are not.
+
   - id: institutions
     slug: institutions
     group: Institutions
@@ -6310,6 +6321,147 @@ indicators:
       variants:
         pesos: {label: In pesos,            expr: "(tot - nz(fxd)) / 1000"}
         fx:    {label: In foreign currency, expr: "nz(fxd) / 1000"}
+
+  # ---------------------------------------------------------------- IMF program
+  # data/imf_program/*.csv, built by pipeline/imf_program.py at export time.
+  - id: imf_targets
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Program Targets: What the IMF Reported"
+    short_title: Program targets
+    description: >-
+      Every quantitative target of the program at each test date: the target
+      set at the first review, its revision at the second, the target after
+      the IMF's adjustments, the outcome and the status as printed in the IMF
+      staff report. The IMF's own figures and assessment.
+    source: table
+    source_label: "IMF staff reports: first review (CR 25/219) and second review (CR 26/105); third review statement (Press Release 26/342)"
+    frequency: Q
+    units: various
+    table: {source: imf_program}
+    imf_view: targets
+    note: >-
+      Performance criteria are the binding targets; missing one needs a
+      waiver from the IMF's Executive Board for the review to be completed.
+      Indicative targets are monitored without that consequence. Targets are
+      measured as the program's technical memorandum defines them (program
+      exchange rates, adjustors for official borrowing), which differ from
+      the usual published figures. The IMF revises future targets at each
+      review; both the first-review figure and the revision are shown. Where
+      the report prints no status (indicative targets at end-March 2026), only
+      the numbers are shown. Outcomes for end-June 2026 come with the third
+      review's staff report; until then the line gives the IMF's statement.
+
+  - id: imf_nir
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Net International Reserves: Program Definition (Monitor's Estimate)"
+    short_title: Reserves vs. target
+    description: >-
+      The Monitor's estimate of the change in the BCRA's net international
+      reserves since December 2024, as the program defines them, at each
+      weekly balance; against the target at each test date and the outcome
+      the IMF reported. US$ billions.
+    source: table
+    source_label: "Monitor's estimate from the BCRA's weekly balance sheet; targets and outcomes from IMF staff reports"
+    frequency: D
+    units: US$ billions
+    table: {source: imf_program}
+    imf_view: nir
+    note: >-
+      The program counts as net reserves the BCRA's gross reserves minus
+      short-term foreign-currency liabilities: banks' dollar reserve
+      requirements, the swaps with China, the BIS and the US Treasury, other
+      short-term debts with international agencies, the deposit insurance
+      fund and every IMF purchase under this program. The Treasury's dollar
+      deposits at the BCRA count as reserves, and repos with original
+      maturity over a year are not deducted. Gold and other currencies are
+      valued at fixed program rates. The estimate starts from the IMF-style
+      net reserves of the Net Reserves card and holds gold at its end-2024
+      value; items not in the weekly balance (the deposit insurance fund,
+      ALADI) barely move, and the target is a change. Tested against the
+      IMF's outcomes: -12.0 for end-December 2025 (IMF: -12.1) and -10.5 for
+      end-March 2026 (IMF: -10.5); for June 13, 2025 the nearest weekly
+      balance (June 7) is before the US$2 billion bank repo of June 11. It
+      does not apply the adjustors for official borrowing against the
+      program's baseline, which move the target. The Monitor's estimate,
+      not the IMF's assessment.
+
+  - id: imf_fiscal
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Federal Primary Balance: Program Floor (Monitor's Estimate)"
+    short_title: Primary balance vs. floor
+    description: >-
+      The Monitor's estimate of the federal primary balance as the program
+      measures it, cumulative from January of each year, by month; against
+      the floor at each test date and the outcome the IMF reported. Billions
+      of pesos.
+    source: table
+    source_label: "Monitor's estimate from the Treasury's cash accounts (Ministry of Economy); targets and outcomes from IMF staff reports"
+    frequency: M
+    units: billions of pesos
+    table: {source: imf_program}
+    imf_view: fiscal
+    note: >-
+      The program measures the primary balance of the national non-financial
+      public sector on a cash basis, excluding transfers from the BCRA,
+      interest on debt held within the public sector, debt-related property
+      income and proceeds of asset and license sales. The IMF does not publish
+      the excluded items month by month, so the estimate uses the public
+      series that matched its outcomes: for 2025 the published primary
+      balance (6,900 to May and 11,769 for the year, as the IMF reported);
+      from 2026 the balance excluding property income (4,564 for end-March
+      2026 against the IMF's 4,427), since property income in 2026 is mostly
+      of the excluded kinds. Only one 2026 outcome has been published, so the
+      estimate may drift. The Monitor's estimate, not the IMF's assessment;
+      the floors are cumulative from January, so each year starts again from
+      zero.
+
+  - id: imf_benchmarks
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Structural Benchmarks: Committed Reforms"
+    short_title: Structural benchmarks
+    description: >-
+      The reforms the program commits to, with the date set for each and the
+      status the IMF gave it at the latest review.
+    source: table
+    source_label: "IMF staff report, second review (CR 26/105), Table 3"
+    frequency: Q
+    units: none
+    table: {source: imf_program}
+    imf_view: benchmarks
+    note: >-
+      Structural benchmarks are not binding: missing one does not stop a
+      review, but the IMF reports on each. "Modified" means the review
+      changed its content or its date. Benchmarks due after the second
+      review are assessed at the next one.
+
+  - id: imf_purchases
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Reviews and Disbursements"
+    short_title: Disbursements
+    description: >-
+      The program's schedule: what the IMF disburses at approval and at each
+      review, and the test dates each review assesses. SDR millions.
+    source: table
+    source_label: "IMF staff report, second review (CR 26/105), Table 13; IMF press releases 26/165 and 26/342"
+    frequency: Q
+    units: SDR millions
+    table: {source: imf_program}
+    imf_view: purchases
+    note: >-
+      Amounts in SDR, the IMF's unit of account (US$1.37 per SDR at the
+      program's exchange rates of December 31, 2025). Each disbursement depends on the Executive Board
+      completing that review. Dates are when an amount becomes available, not
+      when it was paid.
 
   - id: debt_schedule
     topic: fiscal

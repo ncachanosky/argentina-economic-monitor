@@ -676,3 +676,22 @@ table.statement th.st-cur, table.statement td.st-cur { border-left: 2px solid va
 .rc-post span { display: block; font-size: .8rem; color: var(--ink-2); }
 .rc-post textarea { width: 100%; font: inherit; font-size: .85rem; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); resize: vertical; }
 @media (max-width: 720px) { .rc { grid-template-columns: 1fr; } }
+
+/* IMF program page */
+.imf-wrap { overflow-x: auto; }
+.imf-pick { font: inherit; font-family: var(--font-ui); font-size: 14px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); max-width: 100%; }
+.imf-table { width: 100%; font-family: var(--font-ui); font-size: 14px; }
+table.data.imf-table td, table.data.imf-table th { vertical-align: top; white-space: normal; }
+table.data.imf-table td:last-child { white-space: nowrap; }
+table.data.imf-table td.imf-bm, table.data.imf-table td.imf-txt, table.data.imf-table th.imf-txt { text-align: left; min-width: 18em; }
+.imf-table tr.imf-has-note td { border-bottom: 0; }
+.imf-table tr.imf-note-row td { color: var(--ink-3); font-size: 12px; padding-top: 0; }
+.imf-table .imf-kind, .imf-units { color: var(--ink-3); font-size: 12px; font-weight: normal; }
+.imf-table .imf-note { color: var(--ink-3); font-size: 12px; max-width: 26em; }
+.imf-table .imf-rev { font-weight: 600; }
+.imf-table .imf-bm { max-width: 40em; }
+.imf-st { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; border: 1px solid var(--rule); color: var(--ink-2); }
+.imf-st.met { border-color: var(--ink-3); }
+.imf-st.not { border-color: var(--ink-2); font-weight: 600; }
+.imf-st.pending, .imf-st.none { color: var(--ink-3); border-style: dashed; }
+.imf-st.mod { color: var(--ink-2); border-style: dotted; }
