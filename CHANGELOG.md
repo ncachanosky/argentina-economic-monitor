@@ -34,6 +34,15 @@ section becomes its notes.
   `data/manual/bcra_reserve_requirements.csv`; the update reads each new report
   (`pipeline/sources/bcra_imm.py`). In October 2026 Treasury bonds were 34.3% of peso deposits
   against a requirement of 31.2%.
+- Poverty and Indigence: poverty with the 2017/18 spending survey (Monitor estimate). INDEC's
+  method for the poverty line (Metodología 22) applied to the ENGHo 2017/18 microdata instead of
+  the 2004/05 survey INDEC still uses: the reference population (percentiles 29-48 of income net
+  of rent) spends 33.2% on food against 38.4%, so the inverse Engel coefficient is 3.01 against
+  2.52 in May 2018 (Equilibra: 33.4%). Regional coefficients updated monthly with INDEC's CPI by
+  region and division (the same update reproduces INDEC's official coefficient within about 1%),
+  applied to the EPH microdata as in the nowcast. H1 2025: 40.3% against INDEC's 31.5%.
+  Indigence unchanged. Shares in `data/manual/engho1718_reference_shares.csv`, from
+  `scripts/engho1718_engel.py`; methodology section "Poverty with the 2017/18 spending survey".
 
 ### Changed
 

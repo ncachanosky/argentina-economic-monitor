@@ -35,6 +35,16 @@ Inputs, refreshed by `fetch`:
         per adult equivalent (serie_cba_cbt.xls).
   data/manual/eph_regional_baskets.csv     regional baskets by quarter (INDEC), for the ratios.
   data/manual/eph_adult_equivalents.csv    INDEC's adult-equivalent scale by sex and age.
+Also, with the 2017/18 spending survey (ENGHo): the same method with the poverty line that
+INDEC's own rules give when the 2004/05 survey is replaced by the 2017/18 one. The food basket
+(CBA) stays INDEC's; the total basket is CBA times the inverse Engel coefficient of the 2017/18
+reference population (data/manual/engho1718_reference_shares.csv, from scripts/
+engho1718_engel.py), set in May 2018 (the survey's middle month) and moved each month, as INDEC
+moves its own, by the reference group's non-food prices relative to food, with INDEC's CPI by
+region and division (serie_ipc_divisiones.csv, saved trimmed as ipc_divisions_regional.csv).
+The same update with the 2004/05 shares reproduces INDEC's published coefficient for GBA within
+about 1% (at most 4%) since 2017. Id nowcast:poverty_engho1718.
+
 Ids: nowcast:poverty, nowcast:indigence (% of persons) and nowcast:projected (1 for windows
 that include a quarter without microdata), each window dated at its first month, as the
 poverty card dates INDEC's semesters: the window starting in January is INDEC's first semester.
@@ -58,16 +68,20 @@ from . import FetchResult
 USER_AGENT = "argentina-economic-monitor (+https://github.com/ncachanosky/argentina-economic-monitor)"
 EPH_URL = "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_{q}_Trim_{y}_txt.zip"
 BASKETS_URL = "https://www.indec.gob.ar/ftp/cuadros/sociedad/serie_cba_cbt.xls"
+DIVISIONS_URL = "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv"
 DIR = ROOT / "data" / "tables" / "poverty_nowcast"
 EPH_DIR = DIR / "eph"
 BASKETS_CSV = DIR / "baskets.csv"
+DIVISIONS_CSV = DIR / "ipc_divisions_regional.csv"
+SHARES_CSV = ROOT / "data" / "manual" / "engho1718_reference_shares.csv"
+ENGHO_BASE = pd.Timestamp("2018-05-01")   # middle month of the ENGHo 2017/18 (Nov 2017 - Nov 2018)
 REGIONAL_CSV = ROOT / "data" / "manual" / "eph_regional_baskets.csv"
 AE_CSV = ROOT / "data" / "manual" / "eph_adult_equivalents.csv"
 WAGES = "149.1_TL_INDIIOS_OCTU_0_21"     # INDEC wage index, all workers
 FIRST_Q = pd.Period("2017Q2")           # first quarter with microdata at the standard address
 MAX_DOWNLOADS = 8                       # quarters fetched per run (the backfill takes a few runs)
 MAX_AHEAD = 2                           # quarters projected past the latest microdata
-VERSION = 2                             # 2: windows dated at their first month
+VERSION = 3                             # 2: windows dated at their first month; 3: ENGHo 2017/18 line
 REGIONS = {1: "GBA", 40: "NOA", 41: "NEA", 42: "Cuyo", 43: "Pampeana", 44: "Patagonia"}
 LAST: dict | None = None
 
@@ -216,6 +230,54 @@ def regional_ratios() -> dict[str, pd.DataFrame]:
     return out
 
 
+# ---------- the 2017/18 spending survey ----------------------------------------------------
+
+DIV_REGIONS = {"GBA": "GBA", "Pampeana": "Pampeana", "Noroeste": "NOA", "Noreste": "NEA", "Cuyo": "Cuyo", "Patagonia": "Patagonia"}
+EPH_CODE = {"GBA": 1, "NOA": 40, "NEA": 41, "Cuyo": 42, "Pampeana": 43, "Patagonia": 44}
+FOOD = ("01", "02a", "11a")      # food and non-alcoholic drinks, alcoholic drinks, meals out
+
+
+def parse_divisions(raw: bytes) -> pd.DataFrame:
+    """INDEC's CPI by region and COICOP division: month x (region, division) index, Dec 2016 = 100."""
+    d = pd.read_csv(io.BytesIO(raw), sep=";", encoding="latin-1", decimal=",")
+    d = d[d.Clasificador.str.startswith("Nivel general") & d.Region.isin(DIV_REGIONS)]
+    d = d.assign(month=pd.to_datetime(d.Periodo.astype(str), format="%Y%m"),
+                 region=d.Region.map(DIV_REGIONS), division=d.Codigo.astype(str).str.zfill(2))
+    d = d[d.division != "00"]
+    if d.division.nunique() != 12 or d.region.nunique() != 6:
+        raise ValueError(f"expected 12 divisions in 6 regions, got {d.division.nunique()} in {d.region.nunique()}")
+    return d[["month", "region", "division", "Indice_IPC"]].rename(columns={"Indice_IPC": "index"})
+
+
+def engho_ice(div: pd.DataFrame, shares: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Inverse Engel coefficient of the 2017/18 reference population, by region and month."""
+    shares = pd.read_csv(SHARES_CSV, comment="#", dtype={"component": str}) if shares is None else shares
+    div = div.assign(division=div.division.astype(str).str.zfill(2))
+    out = {}
+    for reg, g in div.groupby("region"):
+        P = g.pivot(index="month", columns="division", values="index")
+        P = P / P.loc[ENGHO_BASE]
+        s = shares[shares.region == reg].set_index("component").share
+        food = s[list(FOOD)].sum()
+        total = sum(v * P[k[:2]] for k, v in s.items())
+        food_p = sum(s[k] * P[k[:2]] for k in FOOD) / food
+        out[reg] = (1 / food) * total / food_p
+    return pd.DataFrame(out).dropna()
+
+
+def engho_baskets(b: pd.DataFrame, ratios: dict, ice: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """GBA baskets and regional ratios with the 2017/18 total basket (the food basket unchanged)."""
+    months = b.index.intersection(ice.index)
+    b2 = b.loc[months].copy()
+    b2["cbt"] = b2.cba * ice.loc[months, "GBA"]
+    iq = ice.groupby(pd.PeriodIndex(ice.index, freq="Q")).mean()
+    cbt = ratios["cba"].copy()
+    common = cbt.index.intersection(iq.index)
+    for reg, code in EPH_CODE.items():
+        cbt.loc[common, code] = ratios["cba"].loc[common, code] * iq.loc[common, reg] / iq.loc[common, "GBA"]
+    return b2, {"cba": ratios["cba"], "cbt": cbt.loc[common]}
+
+
 # ---------- poverty -------------------------------------------------------------------------
 
 def rates(h: pd.DataFrame, cba: float, cbt: float, ratios: dict, q: pd.Period) -> tuple[float, float]:
@@ -339,18 +401,28 @@ def fetch(ids, get=_http_get, head=_http_head) -> FetchResult:
                 b.reset_index().to_csv(BASKETS_CSV, index=False, date_format="%Y-%m-%d")
         except Exception as exc:
             print(f"poverty_nowcast: baskets: {exc}")
+        try:
+            div = parse_divisions(get(DIVISIONS_URL))
+            div.to_csv(DIVISIONS_CSV, index=False, date_format="%Y-%m-%d")
+        except Exception as exc:
+            print(f"poverty_nowcast: CPI divisions: {exc}")
         b = baskets()
         qs = stored_quarters()
         wages = store.as_of(WAGES).astype(float)
         cache_file = DIR / "nowcast.json"
         cached = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+        div_text = DIVISIONS_CSV.read_text(encoding="utf-8") if DIVISIONS_CSV.exists() else ""
         key = _hash(VERSION, [str(q) for q in qs], [p.stat().st_size for p in map(_qpath, qs)],
-                    b.round(2).to_csv(), wages.round(4).to_csv())
+                    b.round(2).to_csv(), wages.round(4).to_csv(), div_text, SHARES_CSV.read_text(encoding="utf-8"))
         if cached.get("inputs") == key:
             model = cached
         else:
             quarters = {q: load_quarter(q) for q in qs}
             series = nowcast(quarters, b, regional_ratios(), wages)
+            if div_text:
+                div = pd.read_csv(DIVISIONS_CSV, parse_dates=["month"])
+                b2, r2 = engho_baskets(b, regional_ratios(), engho_ice(div))
+                series["poverty_engho1718"] = nowcast(quarters, b2, r2, wages)["poverty"]
             model = {"version": VERSION, "inputs": key, "series": series,
                      "last_microdata": str(qs[-1]) if qs else None,
                      "last_basket": b.index.max().strftime("%Y-%m") if len(b) else None,

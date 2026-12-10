@@ -487,6 +487,7 @@ inputs:
   - {id: "recession:realtime", source: recession, frequency: M, measure: flow, stale_days: 120, allow_gaps: true, label: "Recession probability (EMAE-based): real-time record, each release as published"}
   # Poverty nowcast: the Monitor's replication of González-Rozada's method (pipeline/sources/poverty_nowcast.py).
   - {id: "nowcast:poverty", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 240, label: "Poverty nowcast, six months from the month (dated at the window's first month), % of persons"}
+  - {id: "nowcast:poverty_engho1718", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 240, label: "Poverty with the ENGHo 2017/18 poverty line (INDEC method), six months from the month, % of persons"}
   - {id: "nowcast:indigence", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 240, label: "Indigence nowcast, six months from the month (dated at the window's first month), % of persons"}
   - {id: "nowcast:projected", source: poverty_nowcast, frequency: M, measure: flow, stale_days: 240, label: "Poverty nowcast: 1 if the window includes a quarter without microdata"}
   - {id: "recession:smoothed", source: recession, frequency: M, measure: flow, stale_days: 120, label: "Recession probability (EMAE-based): full-sample estimate"}
@@ -5064,7 +5065,7 @@ indicators:
       and the indigence (extreme poverty) line, urban areas, by semester,
       as published by INDEC since 2003.
     source: manual
-    source_label: "INDEC (Incidencia de la pobreza y la indigencia), from its reports; CEDLAS (UNLP); UCA-ODSA; nowcast: Argentina Economic Monitor, after González-Rozada (UTDT)"
+    source_label: "INDEC (Incidencia de la pobreza y la indigencia), from its reports; CEDLAS (UNLP); UCA-ODSA; nowcast: Argentina Economic Monitor, after González-Rozada (UTDT); 2017/18 survey line: Argentina Economic Monitor, from INDEC (ENGHo 2017/18, IPC by division)"
     frequency: S
     units: "%"
     transforms: [level]
@@ -5094,13 +5095,20 @@ indicators:
       and July are INDEC's semesters, which it reproduces within about 0.3
       points), with incomes projected by decile for up to two quarters after
       the latest microdata; those windows are revised when INDEC publishes the
-      quarter.
-    method_links: [{anchor: poverty-nowcast, label: "How the nowcast is computed"}]
+      quarter. The estimate with the 2017/18 spending survey applies INDEC's
+      own rules for the poverty line to the ENGHo 2017/18 instead of the
+      2004/05 survey INDEC still uses: same food basket, but the reference
+      households now spend 33% of their budget on food instead of 38%, so the
+      total basket is larger (inverse Engel coefficient 3.0 instead of 2.5 in
+      May 2018). The rest is the nowcast's method. It is the Monitor's
+      estimate; INDEC has not published new baskets.
+    method_links: [{anchor: poverty-nowcast, label: "How the nowcast is computed"}, {anchor: poverty-engho, label: "Poverty with the 2017/18 survey"}]
     variants:
       persons:    {label: "Poverty, persons",      id: "indec_poverty"}
       cedlas:     {label: "Poverty, persons: CEDLAS comparable (alternative)", id: "poverty_cedlas"}
       uca:        {label: "Poverty, persons: UCA-ODSA survey (alternative)",   id: "poverty_uca"}
       nowcast:    {label: "Poverty, persons: monthly nowcast, six months (alternative)", id: "nowcast:poverty"}
+      engho1718:  {label: "Poverty, persons: INDEC method with the 2017/18 spending survey, six months (estimate)", id: "nowcast:poverty_engho1718"}
     default: {variant: persons, transform: level, range: Max}
 
   - id: poverty_indigence

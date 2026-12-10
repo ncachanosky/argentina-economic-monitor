@@ -79,3 +79,42 @@ def test_refresh_downloads_a_reissued_quarter_again(tmp_path, monkeypatch):
     ident["v"] = "b|12"                                            # INDEC re-issued the file
     assert P.refresh(head, get) == ["2026Q1"] and len(got) == 1
     assert len(P.load_quarter(q)) == 2                            # the new file's households
+
+
+def test_engho_shares_sum_to_one():
+    s = pd.read_csv(P.SHARES_CSV, comment="#", dtype={"component": str})
+    sums = s.groupby("region")["share"].sum()
+    assert set(sums.index) == {"National", "GBA", "Pampeana", "NOA", "NEA", "Cuyo", "Patagonia"}
+    assert np.allclose(sums, 1, atol=1e-4)
+    food = s[s.component.isin(P.FOOD)].groupby("region")["share"].sum()
+    assert abs(food["National"] - 0.332) < 0.002          # Engel share of the reference population
+
+
+def _div(months, food_growth=1.0):
+    rows = []
+    for i, m in enumerate(months):
+        for r in P.DIV_REGIONS.values():
+            for d in range(1, 13):
+                k = food_growth ** i if d == 1 else 1.0
+                rows.append({"month": m, "region": r, "division": f"{d:02d}", "index": 100 * k})
+    return pd.DataFrame(rows)
+
+
+def test_engho_ice_base_and_update():
+    months = pd.date_range(P.ENGHO_BASE, periods=3, freq="MS")
+    s = pd.read_csv(P.SHARES_CSV, comment="#", dtype={"component": str})
+    ice = P.engho_ice(_div(months, food_growth=1.1), s)
+    gba = s[s.region == "GBA"].set_index("component")["share"]
+    assert abs(ice.loc[P.ENGHO_BASE, "GBA"] - gba.sum() / gba[list(P.FOOD)].sum()) < 1e-9
+    assert ice["GBA"].iloc[2] < ice["GBA"].iloc[1] < ice["GBA"].iloc[0]   # food dearer -> smaller ICE
+
+
+def test_parse_divisions():
+    head = "Codigo;Descripcion;Clasificador;Periodo;Indice_IPC;v_m_IPC;v_i_a_IPC;Region\n"
+    regions = ["GBA", "Pampeana", "Noreste", "Noroeste", "Cuyo", "Patagonia", "Nacional"]
+    lines = [f"{d:02d};x;Nivel general y divisiones COICOP;201805;{100 + d},5;1;1;{r}"
+             for r in regions for d in range(0, 13)]
+    lines.append("01;x;Bienes y servicios;201805;99;1;1;GBA")
+    out = P.parse_divisions((head + "\n".join(lines)).encode("latin-1"))
+    assert len(out) == 72 and "00" not in set(out.division)
+    assert out.query("division=='03'")["index"].iloc[0] == 103.5
