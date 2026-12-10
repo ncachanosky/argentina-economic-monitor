@@ -13,6 +13,10 @@ section becomes its notes.
 
 ### Added
 
+- IMF Program: a "Where the Program Stands" card with links to the latest IMF documents and the
+  next dates (board meeting, test dates, reviews; `data/imf_program/calendar.csv`), and status
+  colors across the page: green met, red not met, amber to be assessed, gray where the IMF printed
+  no status (also on the IMF's outcome dots in the two estimate charts).
 - IMF Program page (Public Sector). Argentina's 2025 Extended Fund Facility: every quantitative
   target at every test date (first-review target, second-review revision, adjusted target,
   outcome and the IMF's status as printed), the 19 structural benchmarks with their status, and

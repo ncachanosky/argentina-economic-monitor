@@ -40,3 +40,10 @@ def test_fiscal_estimate_reproduces_the_imf_outcomes():
     assert abs(at("2025-05-31") - 6900.1) < 1
     assert abs(at("2025-12-31") - 11769.2) < 1
     assert abs(at("2026-03-31") - 4426.8) < 250
+
+
+def test_calendar_has_documents_with_links_and_dated_next_steps():
+    cal = P.calendar()
+    docs = [r for r in cal if r["kind"] == "document"]
+    assert docs and all(r["url"].startswith("https://www.imf.org/") for r in docs)
+    assert all(len(r["date"]) == 10 and r["label_es"] for r in cal)

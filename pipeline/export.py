@@ -485,7 +485,7 @@ def export_imf(ind, out: Path, reg) -> dict | None:
         "frequency": ind.frequency, "units": ind.units, "method_links": ind.method_links,
         "status": "ok", "last_obs": last, "imf_view": view, "imf": data,
         "source_files": [{"name": f"data/imf_program/{n}", "url": f"https://github.com/ncachanosky/argentina-economic-monitor/blob/main/data/imf_program/{n}"}
-                         for n in {"benchmarks": ("benchmarks.csv",), "purchases": ("purchases.csv",)}.get(view, ("targets.csv",))],
+                         for n in {"benchmarks": ("benchmarks.csv",), "purchases": ("purchases.csv",), "status": ("calendar.csv",)}.get(view, ("targets.csv",))],
     }
     (out / f"{ind.id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {"id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title, "short_title": ind.short_title,

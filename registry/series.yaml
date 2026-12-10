@@ -6324,6 +6324,27 @@ indicators:
 
   # ---------------------------------------------------------------- IMF program
   # data/imf_program/*.csv, built by pipeline/imf_program.py at export time.
+  - id: imf_status
+    topic: imf_program
+    wide: true
+    kind: imf
+    title: "Where the Program Stands"
+    short_title: Program status
+    description: >-
+      The latest IMF documents on the program and the next dates: Executive
+      Board meetings, test dates and reviews.
+    source: table
+    source_label: "IMF staff reports and press releases"
+    frequency: Q
+    units: none
+    table: {source: imf_program}
+    imf_view: status
+    note: >-
+      Board dates are set by the IMF and often move; until the IMF publishes
+      one, the line gives what has been reported. Status colors on this page:
+      green for met, red for not met, amber for still to be assessed, gray
+      where the IMF printed no status.
+
   - id: imf_targets
     topic: imf_program
     wide: true

@@ -7,6 +7,7 @@ Hand-kept files in data/imf_program/, each line with the report and page it come
                   report gives none)
   benchmarks.csv  the structural benchmarks and their status at the latest review
   purchases.csv   the schedule of reviews and purchases
+  calendar.csv    the latest IMF documents and the next dates (board meetings, test dates)
 
 Two estimates between reviews, the Monitor's own, tested against the IMF's reported outcomes:
   - Net international reserves, program definition: the IMF-style net reserves of the Net
@@ -70,6 +71,11 @@ def targets() -> dict:
     return out
 
 
+def calendar() -> list[dict]:
+    """Latest IMF documents and the next dates (data/imf_program/calendar.csv)."""
+    return _rows("calendar.csv")
+
+
 def benchmarks() -> list[dict]:
     return [{**r, "id": int(r["id"])} for r in _rows("benchmarks.csv")]
 
@@ -115,6 +121,7 @@ def build(reg) -> dict:
         "targets": [T[k] for k in TARGETS],
         "benchmarks": benchmarks(),
         "purchases": purchases(),
+        "calendar": calendar(),
         "nir": {"dates": [d.strftime("%Y-%m-%d") for d in nir.index], "values": nir.tolist(),
                 "tests": T["nir"]["dates"], "latest": nir.index[-1].strftime("%Y-%m-%d")},
         "fiscal": {"dates": [d.strftime("%Y-%m-%d") for d in fis.index], "values": fis.tolist(),

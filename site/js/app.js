@@ -2397,6 +2397,28 @@
       onclick: () => downloadBlob(toCSV(header, rows), name, "text/csv") }, "CSV");
     const note = ind.note ? h("p", { class: "chips-note" }, ind.note) : null;
 
+    const legend = () => h("div", { class: "imf-legend", "aria-label": ES ? "Colores de estado" : "Status colors" },
+      h("span", { class: "imf-st met" }, ES ? "Cumplido" : "Met"),
+      h("span", { class: "imf-st not" }, ES ? "No cumplido" : "Not met"),
+      h("span", { class: "imf-st pending" }, ES ? "por evaluar" : "to be assessed"),
+      h("span", { class: "imf-st none" }, ES ? "sin estado impreso" : "no status printed"));
+
+    if (ind.imf_view === "status") {
+      const docs = D.calendar.filter((r) => r.kind === "document").sort((a, b) => (a.date < b.date ? 1 : -1));
+      const today = new Date().toISOString().slice(0, 10);
+      const next = D.calendar.filter((r) => r.kind === "next" && r.date >= today).sort((a, b) => (a.date < b.date ? -1 : 1));
+      const item = (r, isDoc) => h("li", {},
+        h("span", { class: "when" }, r.date_text ? tr(r.date_text) : fmtDate(r.date)),
+        r.url ? h("a", { href: (ES && r.url_es) || r.url, target: "_blank", rel: "noopener" }, ES ? r.label_es : r.label) : (ES ? r.label_es : r.label));
+      appendAll(card, h("div", { class: "imf-status" },
+        h("div", {}, h("h4", {}, ES ? "Últimos documentos del FMI" : "Latest IMF documents"), h("ul", {}, docs.map((r) => item(r, true)))),
+        h("div", {}, h("h4", {}, ES ? "Próximas fechas" : "Next dates"),
+          next.length ? h("ul", {}, next.map((r) => item(r, false))) : h("p", {}, ES ? "Sin fechas anunciadas." : "No dates announced."))),
+        note, foot([]));
+      card.draw = () => {};
+      return card;
+    }
+
     if (ind.imf_view === "targets") {
       const tbody = h("tbody", {});
       const pick = h("select", { class: "imf-pick", "aria-label": ES ? "Meta" : "Target" },
@@ -2431,7 +2453,7 @@
       };
       pick.addEventListener("change", show);
       show();
-      appendAll(card, h("div", { class: "controls" }, pick), h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
+      appendAll(card, h("div", { class: "controls" }, pick), legend(), h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
         h("thead", {}, h("tr", {}, head.map((x) => h("th", {}, x)))), tbody)), note, methodLine(ind),
         foot(csvBtn(["target", "test_date", "kind", "target_first_review", "target_second_review", "adjusted", "outcome", "status", "note", "source"], csv, "imf_program_targets.csv")));
       card.draw = () => {};
@@ -2458,7 +2480,7 @@
       const rows = D.purchases.map((p) => h("tr", {},
         h("td", { class: "pres" }, fmtDate(p.available)), h("td", {}, num(p.sdr_m, 0)), h("td", {}, `${p.quota_pct}%`),
         h("td", { class: "imf-txt" }, tr(p.condition), p.note ? h("div", { class: "imf-kind" }, tr(p.note)) : null),
-        h("td", {}, h("span", { class: `imf-st ${p.status === "Disbursed" ? "met" : p.status === "Scheduled" ? "pending" : "mod"}` }, st(p.status)))));
+        h("td", {}, h("span", { class: `imf-st ${p.status === "Disbursed" ? "met" : p.status === "Scheduled" ? "sched" : "pending"}` }, st(p.status)))));
       rows.push(h("tr", { class: "total" }, h("td", { class: "pres" }, h("b", {}, "Total")), h("td", {}, h("b", {}, num(total, 0))), h("td", {}, "479%"),
         h("td", {}, ES ? `Desembolsado: ${num(done, 0)} (${Math.round(100 * done / total)}%)` : `Disbursed: ${num(done, 0)} (${Math.round(100 * done / total)}%)`), h("td", {})));
       const head = ES ? ["Disponible desde", "DEG millones", "% de la cuota", "Condición", "Estado"] : ["Available on or after", "SDR millions", "% of quota", "Condition", "Status"];
@@ -2501,9 +2523,11 @@
         marker: { symbol: "line-ew-open", size: 22, line: { width: 2, color: groupColor("copper"), dash: "dot" }, color: groupColor("copper"), opacity: 0.55 },
         hovertemplate: `${ES ? "Meta original" : "Original target"} %{x|%d %b %Y}: <b>%{y:,.1f}</b><extra></extra>` });
       const act = tests.filter((x) => x.actual !== null);
-      out.push({ type: "scatter", mode: "markers", name: ES ? "Resultado informado por el FMI" : "Outcome reported by the IMF", x: act.map((x) => x.date), y: act.map((x) => x.actual),
-        marker: { symbol: "circle", size: 10, color: ink, line: { color: cssVar("--surface"), width: 1.5 } }, _light: "#36454F",
-        hovertemplate: `${ES ? "FMI" : "IMF"} %{x|%d %b %Y}: <b>%{y:,.1f}</b><extra></extra>` });
+      const dot = (x) => (x.status === "Met" ? cssVar("--pos") : x.status === "Not met" ? cssVar("--neg") : ink);
+      out.push({ type: "scatter", mode: "markers", name: ES ? "Resultado informado por el FMI (color: estado)" : "Outcome reported by the IMF (color: status)", x: act.map((x) => x.date), y: act.map((x) => x.actual),
+        marker: { symbol: "circle", size: 10, color: act.map(dot), line: { color: cssVar("--surface"), width: 1.5 } },
+        customdata: act.map((x) => (x.status ? st(x.status) : (ES ? "sin estado impreso" : "no status printed"))),
+        hovertemplate: `${ES ? "FMI" : "IMF"} %{x|%d %b %Y}: <b>%{y:,.1f}</b> (%{customdata})<extra></extra>` });
       return out;
     }
     function draw() {
