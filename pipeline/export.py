@@ -536,8 +536,15 @@ def first_seen(series_id: str) -> tuple[str, str] | None:
     return pd.Timestamp(last).strftime("%Y-%m-%d"), str(seen)
 
 
-def updates(reg, days_back: int = 21, days_ahead: int = 21) -> dict:
-    """Recent releases (new periods seen in the last weeks) and scheduled releases ahead (INDEC and the BCRA's reports)."""
+SPAN_MONTHS = {"Q": 2, "S": 5, "Y": 11, "A": 11}
+
+
+def updates(reg, days_back: int = 21, days_ahead: int = 21, card_last: dict | None = None) -> dict:
+    """Recent releases (new periods seen in the last weeks) and scheduled releases ahead (INDEC and the BCRA's reports).
+
+    `card_last` (card id -> its last observation, as exported) keeps a card from being listed
+    with a period its chart does not show yet: an input that runs ahead of the card (the
+    Finanzas interest lines of the budget table, say) is a new month for that input only."""
     today = pd.Timestamp(datetime.now(timezone.utc).date())
     recent = []
     meta = reg.series_meta()
@@ -547,6 +554,9 @@ def updates(reg, days_back: int = 21, days_ahead: int = 21) -> dict:
         # Only releases of monthly or slower source series (daily inputs change every day).
         ids = [sid for sid in ind.input_ids() if sid in meta and meta[sid]["frequency"] != "D"]
         seen = [x for x in (first_seen(sid) for sid in ids) if x]
+        if card_last and card_last.get(ind.id):
+            limit = (pd.Timestamp(card_last[ind.id]) + pd.DateOffset(months=SPAN_MONTHS.get(ind.frequency, 0))).strftime("%Y-%m-%d")
+            seen = [x for x in seen if x[0] <= limit]
         if not seen:
             continue
         period, vintage = max(seen, key=lambda x: (x[1], x[0]))
@@ -788,7 +798,8 @@ def export(out: Path) -> None:
     print(f"exported {len(manifest_inds)} indicators to {out}")
     from . import dashboard
     dashboard.write(out)
-    (out / "updates.json").write_text(json.dumps(updates(reg), separators=(",", ":")), encoding="utf-8")
+    card_last = {e["id"]: e["last_obs"] for e in manifest_inds if e.get("last_obs")}
+    (out / "updates.json").write_text(json.dumps(updates(reg, card_last=card_last), separators=(",", ":")), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

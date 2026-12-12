@@ -52,7 +52,11 @@ section becomes its notes.
   monthly nowcast. A switch can now have several dimensions (`switch.dims` in the registry).
 
 ### Fixed
-
+- Home page "New data" and the releases feed listed a card with a new month when only one of
+  its inputs had one: on 11 December the budget table, the adjusted balance, interest on the
+  debt and the CER adjustment were announced as November 2026 (the Secretaría de Finanzas lines
+  had November) while their charts end in October, waiting for Hacienda's November accounts. A
+  card is now listed only for a period its chart shows.
 - Charts: hiding a line from the legend now also removes its latest-value label (or dashed line),
   and the marks for the remaining lines are redone.
 - Page counts go to the GoatCounter site meant for the Monitor (`argentina`); since October 20
