@@ -46,6 +46,11 @@ section becomes its notes.
 
 ### Changed
 
+- IMF Program: third review completed by the Executive Board on 15 December 2026 (Press Release
+  26/412). The about US$900 million purchase is marked disbursed (about US$16.7 billion to date);
+  end-June 2026 net reserves marked met (substantially exceeded) and the primary balance not met
+  (waiver approved); the other end-June performance criteria marked met, since the primary balance
+  was the only one waived. Outcomes and the indicative targets wait for the staff report.
 - Poverty and Indigence: a second switch, Poverty | Indigence, next to Persons | Households (four
   views). The indigence view for persons has the same alternatives as poverty: CEDLAS's comparable
   series and the UCA-ODSA survey (both from the files already kept, which carry indigence) and the

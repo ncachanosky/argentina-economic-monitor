@@ -6365,7 +6365,7 @@ indicators:
       the IMF's adjustments, the outcome and the status as printed in the IMF
       staff report. The IMF's own figures and assessment.
     source: table
-    source_label: "IMF staff reports: first review (CR 25/219) and second review (CR 26/105); third review statement (Press Release 26/342)"
+    source_label: "IMF staff reports: first review (CR 25/219) and second review (CR 26/105); third review: staff-level agreement (Press Release 26/342) and Executive Board (Press Release 26/412)"
     frequency: Q
     units: various
     table: {source: imf_program}

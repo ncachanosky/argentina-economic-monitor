@@ -14,7 +14,7 @@ def test_target_files_are_consistent():
         assert dates == sorted(dates)
         for d in t["dates"]:
             assert d["status"] in (None, "Met", "Not met")
-            assert d["status"] is None or d["actual"] is not None      # a status needs an outcome
+            assert d["status"] is None or d["actual"] is not None or d["note"]   # a status needs an outcome, or a note on its source
             assert d["source"].startswith("IMF CR")
     nir = {d["date"]: d for d in T["nir"]["dates"]}
     assert nir["2025-12-31"]["actual"] == -12.1 and nir["2025-12-31"]["status"] == "Not met"
