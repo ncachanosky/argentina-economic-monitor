@@ -2400,7 +2400,7 @@
     const key = (d) => (d.length === 7 ? d + "-31" : d);   // a month-only date goes after the dated events of that month
     const events = D.events.slice().sort((a, b) => (key(a.date) < key(b.date) ? 1 : -1)).map((e) => h("li", {},
       h("span", { class: "when" }, dayLabel(e.date)),
-      e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener" }, ES ? e.event_es : e.event_en) : (ES ? e.event_es : e.event_en),
+      e.url ? h("a", { href: (ES && e.url_es) || e.url, target: "_blank", rel: "noopener" }, ES ? e.event_es : e.event_en) : (ES ? e.event_es : e.event_en),
       h("span", { class: "who" }, tr(e.source))));
     const rows = D.statements.slice().reverse().map((r) => h("tr", {},
       h("td", { class: "pres" }, h("a", { href: r.url, target: "_blank", rel: "noopener" }, monthLabel(r.month))),
