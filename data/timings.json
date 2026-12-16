@@ -1,108 +1,83 @@
 [
  {
-  "source": "intl (Y)",
-  "seconds": 341.5,
-  "series": 13
- },
- {
   "source": "bcra (D)",
-  "seconds": 77.7,
+  "seconds": 71.9,
   "series": 46
  },
  {
   "source": "datos_gob (M)",
-  "seconds": 47.7,
+  "seconds": 27.2,
   "series": 148
  },
  {
   "source": "poverty_nowcast (M)",
-  "seconds": 41.5,
+  "seconds": 25.2,
   "series": 4
  },
  {
   "source": "x13 (M)",
-  "seconds": 37.1,
+  "seconds": 23.5,
   "series": 16
  },
  {
   "source": "finanzas (M)",
-  "seconds": 36.7,
+  "seconds": 23.0,
   "series": 40
  },
  {
   "source": "bcra_entities (M)",
-  "seconds": 25.2,
+  "seconds": 19.2,
   "series": 32
  },
  {
   "source": "datos_gob (Q)",
-  "seconds": 22.9,
+  "seconds": 13.1,
   "series": 101
  },
  {
   "source": "bcra_fx (D)",
-  "seconds": 12.0,
+  "seconds": 10.0,
   "series": 1
  },
  {
   "source": "itcrm (D)",
-  "seconds": 6.9,
+  "seconds": 4.1,
   "series": 5
  },
  {
   "source": "vdem (Y)",
-  "seconds": 5.5,
+  "seconds": 3.4,
   "series": 90
  },
  {
   "source": "efw (Y)",
-  "seconds": 3.8,
+  "seconds": 2.1,
   "series": 92
  },
  {
-  "source": "bcra_banks (M)",
-  "seconds": 3.0,
-  "series": 67
- },
- {
   "source": "datos_gob (Y)",
-  "seconds": 2.6,
-  "series": 2
- },
- {
-  "source": "ipc_diffusion (M)",
-  "seconds": 2.3,
-  "series": 3
- },
- {
-  "source": "rem (M)",
-  "seconds": 2.3,
-  "series": 8
- },
- {
-  "source": "officials (Y)",
   "seconds": 2.1,
   "series": 2
  },
  {
-  "source": "riesgo (D)",
-  "seconds": 1.5,
-  "series": 12
+  "source": "bcra_banks (M)",
+  "seconds": 2.0,
+  "series": 67
+ },
+ {
+  "source": "intl (Y)",
+  "seconds": 1.7,
+  "series": 13
+ },
+ {
+  "source": "ipc_diffusion (M)",
+  "seconds": 1.7,
+  "series": 3
  },
  {
   "source": "dolar (D)",
-  "seconds": 1.4,
+  "seconds": 1.6,
   "series": 5
- },
- {
-  "source": "bcra_cambiario (M)",
-  "seconds": 1.2,
-  "series": 14
- },
- {
-  "source": "pcps (M)",
-  "seconds": 1.2,
-  "series": 9
  },
  {
   "source": "bcra_weekly (D)",
@@ -110,24 +85,29 @@
   "series": 6
  },
  {
-  "source": "bcra_balance (M)",
-  "seconds": 1.1,
-  "series": 20
- },
- {
   "source": "ipmp (M)",
-  "seconds": 0.9,
+  "seconds": 1.1,
   "series": 8
  },
  {
-  "source": "a3 (D)",
-  "seconds": 0.8,
-  "series": 3
+  "source": "riesgo (D)",
+  "seconds": 1.0,
+  "series": 12
  },
  {
-  "source": "smi (Y)",
+  "source": "bcra_balance (M)",
+  "seconds": 0.8,
+  "series": 20
+ },
+ {
+  "source": "rem (M)",
   "seconds": 0.6,
-  "series": 2
+  "series": 8
+ },
+ {
+  "source": "pcps (M)",
+  "seconds": 0.5,
+  "series": 9
  },
  {
   "source": "bcra (M)",
@@ -135,29 +115,49 @@
   "series": 1
  },
  {
+  "source": "bcra_cambiario (M)",
+  "seconds": 0.3,
+  "series": 14
+ },
+ {
+  "source": "smi (Y)",
+  "seconds": 0.3,
+  "series": 2
+ },
+ {
   "source": "maddison (Y)",
-  "seconds": 0.5,
+  "seconds": 0.3,
   "series": 1
  },
  {
-  "source": "ustreasury (D)",
-  "seconds": 0.4,
-  "series": 1
+  "source": "a3 (D)",
+  "seconds": 0.2,
+  "series": 3
+ },
+ {
+  "source": "officials (Y)",
+  "seconds": 0.2,
+  "series": 2
  },
  {
   "source": "revisions (M)",
-  "seconds": 0.3,
+  "seconds": 0.2,
   "series": 1
  },
  {
   "source": "revisions (Q)",
-  "seconds": 0.3,
+  "seconds": 0.2,
   "series": 1
  },
  {
   "source": "aif (M)",
-  "seconds": 0.3,
+  "seconds": 0.1,
   "series": 35
+ },
+ {
+  "source": "ustreasury (D)",
+  "seconds": 0.1,
+  "series": 1
  },
  {
   "source": "lallpi (Y)",
