@@ -6747,6 +6747,35 @@ indicators:
       over inflation implied by the issue price and the CER from issue to
       settlement. Recent months are preliminary.
 
+  - id: us_swap
+    topic: fiscal
+    kind: swap
+    wide: true
+    title: US Treasury Swap Line with the BCRA
+    short_title: US swap line
+    description: >-
+      The Exchange Stabilization Agreement between the US Treasury and the
+      BCRA: its ceiling, what has been drawn and repaid, and what the
+      Treasury's monthly statements report, with a timeline of what each side
+      has said.
+    source: table
+    source_label: "US Treasury, Exchange Stabilization Fund monthly financial statements; BCRA; US Treasury readouts"
+    frequency: M
+    units: Billions of US dollars
+    default: {}
+    table:
+      source: esf
+      source_url: https://home.treasury.gov/policy-issues/international/exchange-stabilization-fund/esf-reports
+    method_links: [{anchor: us-swap, label: "About this card"}]
+    note: >-
+      The agreement is not public: its term, cost and conditions have not been
+      published by either side. The ceiling and the drawings come from the
+      notes to the ESF's monthly statements, posted about six weeks after the
+      month ends; a drawing shows there the month it is made. The SDR sales
+      are separate from the swap: Argentina buys SDRs from the ESF with
+      dollars, through the IMF's voluntary trading market, most likely to pay
+      the IMF.
+
 
   # ---------------- Exchange rate ----------------
 

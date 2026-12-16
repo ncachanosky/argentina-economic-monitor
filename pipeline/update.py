@@ -134,6 +134,11 @@ def run(dry_run: bool = False, strict: bool = False, only: set[str] | None = Non
         for msg in bcra_imm.refresh():
             lines.append(f"- ⚠️ {msg}")
             notices.warn("bcra_imm:unread", msg, title="bcra_imm")
+        # The US Treasury's ESF monthly statements: the swap line with the BCRA.
+        from .sources import esf
+        for msg in esf.refresh():
+            lines.append(f"- ⚠️ {msg}")
+            notices.warn("esf:" + ("drawn" if "outstanding" in msg else "unread"), msg, title="esf")
 
     # Flag indicators whose release calendar has run out, so it gets updated.
     for ind in reg.indicators:

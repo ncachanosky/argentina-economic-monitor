@@ -13,6 +13,12 @@ section becomes its notes.
 
 ### Added
 
+- Fiscal: US Treasury swap line with the BCRA (new card at the end of the page). The ceiling of the
+  Exchange Stabilization Agreement, what is drawn at month-end, the pesos the ESF holds and the SDRs it
+  sold to Argentina, read from every ESF monthly statement since September 2025
+  (`pipeline/sources/esf.py`, `data/tables/esf/statements.csv`), with a sourced timeline of the
+  official statements (`data/manual/us_swap_events.csv`). A statement reporting a drawing raises a
+  warning. Methodology section "US Treasury swap line with the BCRA".
 - IMF Program: a "Where the Program Stands" card with links to the latest IMF documents and the
   next dates (board meeting, test dates, reviews; `data/imf_program/calendar.csv`), and status
   colors across the page: green met, red not met, amber to be assessed, gray where the IMF printed

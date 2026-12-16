@@ -11,6 +11,7 @@ Produces:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 from datetime import datetime, timezone
@@ -492,6 +493,33 @@ def export_imf(ind, out: Path, reg) -> dict | None:
             "status": "ok", "last_obs": last, "headline": False}
 
 
+def export_swap(ind, out: Path) -> dict | None:
+    """The US Treasury's swap line with the BCRA: the ESF's monthly statements and a timeline."""
+    from .sources import esf
+    rows = esf.load()
+    events_path = Path(__file__).resolve().parent.parent / "data" / "manual" / "us_swap_events.csv"
+    if not rows or not events_path.exists():
+        print(f"skip {ind.id}: no ESF statements or events")
+        return None
+    num = lambda v: None if v in (None, "") else float(v)
+    stm = [{"month": k, "url": r["url"], "note": r["note"], **{c: num(r[c]) for c in esf.FIELDS[1:6]}}
+           for k, r in sorted(rows.items())]
+    with events_path.open(encoding="utf-8") as f:
+        events = [r for r in csv.DictReader(line for line in f if not line.startswith("#"))]
+    last = stm[-1]["month"] + "-01"
+    payload = {
+        "id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title, "short_title": ind.short_title,
+        "description": ind.description, "note": ind.note, "source_label": ind.source_label, "wide": True,
+        "frequency": ind.frequency, "units": ind.units, "method_links": ind.method_links,
+        "status": "ok", "last_obs": last, "swap": {"statements": stm, "events": events},
+        "source_files": [{"name": n, "url": f"https://github.com/ncachanosky/argentina-economic-monitor/blob/main/{n}"}
+                         for n in ("data/tables/esf/statements.csv", "data/manual/us_swap_events.csv")],
+    }
+    (out / f"{ind.id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {"id": ind.id, "topic": ind.topic, "kind": ind.kind, "title": ind.title, "short_title": ind.short_title,
+            "status": "ok", "last_obs": last, "headline": False}
+
+
 def export_scorecard(ind, out: Path, reg, status: dict) -> dict | None:
     """The economy under each presidency (pipeline/scorecard.py), from the cards just exported."""
     from . import scorecard
@@ -596,6 +624,11 @@ def export(out: Path) -> None:
             continue
         if ind.kind == "scorecard":        # built from the other cards' exported data, after them
             deferred.append((len(manifest_inds), ind))
+            continue
+        if ind.kind == "swap":
+            entry = export_swap(ind, out)
+            if entry:
+                manifest_inds.append(entry)
             continue
         if ind.kind == "imf":
             entry = export_imf(ind, out, reg)

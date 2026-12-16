@@ -710,3 +710,13 @@ table.data.imf-table td.imf-bm, table.data.imf-table td.imf-txt, table.data.imf-
 .imf-status ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .imf-status .when { color: var(--ink-3); font-size: 12px; display: block; }
 @media (max-width: 700px) { .imf-status { grid-template-columns: 1fr; } }
+.swap-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 4px 0 18px; font-family: var(--font-ui); }
+.swap-fig .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; }
+.swap-fig .val { font-size: 26px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.swap-fig.neg .val { color: var(--neg); }
+.swap-fig .sub { font-size: 13px; color: var(--ink-3); }
+.swap-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.swap-events .who { display: block; font-size: 12px; color: var(--ink-3); }
+.swap-table td, .swap-table th { white-space: nowrap; }
+.swap-table th { white-space: normal; }
+@media (max-width: 700px) { .swap-figs { grid-template-columns: 1fr; } .swap-body { grid-template-columns: 1fr; } }

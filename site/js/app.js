@@ -2379,6 +2379,50 @@
   // The economy under each presidency: rows of measures, one column per term. No colors, no ranks.
   // IMF program page (pipeline/imf_program.py): five cards from one payload, by `ind.imf_view`.
   // Wording: the IMF's status exactly as printed; the Monitor's numbers are called estimates.
+  // The US Treasury's swap line with the BCRA: ESF monthly statements and a timeline.
+  function swapCard(ind) {
+    const D = ind.swap;
+    const card = cardFrame(ind, true);
+    const ES = LANG === "es";
+    const monthLabel = (ym) => new Date(ym + "-01T00:00:00Z").toLocaleDateString(LOCALE, { month: "short", year: "numeric", timeZone: "UTC" });
+    const dayLabel = (d) => (d.length === 7 ? monthLabel(d) : new Date(d + "T00:00:00Z").toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
+    const num = (v, d = 1) => (v === null || v === undefined ? "–" : v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
+    const S = D.statements.filter((r) => r.ceiling_usd_bn !== null);
+    const last = S[S.length - 1];
+    const drawn = last.outstanding_usd_bn || 0;
+    const fig = (label, value, sub, cls) => h("div", { class: "swap-fig" + (cls ? " " + cls : "") },
+      h("div", { class: "lab" }, label), h("div", { class: "val" }, value), sub ? h("div", { class: "sub" }, sub) : null);
+    const figs = h("div", { class: "swap-figs" },
+      fig(ES ? "Monto máximo" : "Ceiling", `US$${num(last.ceiling_usd_bn, 0)} ${ES ? "mil millones" : "billion"}`, ES ? "Acuerdo de Estabilización Cambiaria" : "Exchange Stabilization Agreement"),
+      fig(ES ? "Utilizado al cierre del mes" : "Drawn at month-end", (drawn > 0 ? `US$${num(drawn, 1)} ${ES ? "mil millones" : "billion"}` : "US$0"),
+        drawn > 0 ? (ES ? "uso vigente" : "drawing outstanding") : (ES ? "sin uso vigente" : "nothing outstanding"), drawn > 0 ? "neg" : null),
+      fig(ES ? "Último estado del ESF" : "Latest ESF statement", monthLabel(last.month), h("a", { href: last.url, target: "_blank", rel: "noopener" }, ES ? "Notas (PDF)" : "Notes (PDF)")));
+    const key = (d) => (d.length === 7 ? d + "-31" : d);   // a month-only date goes after the dated events of that month
+    const events = D.events.slice().sort((a, b) => (key(a.date) < key(b.date) ? 1 : -1)).map((e) => h("li", {},
+      h("span", { class: "when" }, dayLabel(e.date)),
+      e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener" }, ES ? e.event_es : e.event_en) : (ES ? e.event_es : e.event_en),
+      h("span", { class: "who" }, tr(e.source))));
+    const rows = D.statements.slice().reverse().map((r) => h("tr", {},
+      h("td", { class: "pres" }, h("a", { href: r.url, target: "_blank", rel: "noopener" }, monthLabel(r.month))),
+      h("td", {}, num(r.ceiling_usd_bn, 1)), h("td", {}, num(r.outstanding_usd_bn, 1)),
+      h("td", {}, num(r.pesos_held_usd_m, 0)), h("td", {}, r.sdr_sold_m === null ? "–" : `${num(r.sdr_sold_m, 0)} / ${num(r.sdr_usd_m, 0)}`)));
+    const head = ES ? ["Estado del ESF", "Monto máximo, US$ mil M", "Utilizado, US$ mil M", "Pesos en el ESF, US$ M", "DEG vendidos a la Argentina, M / US$ M"]
+                    : ["ESF statement", "Ceiling, US$ bn", "Drawn, US$ bn", "Pesos held by the ESF, US$ m", "SDRs sold to Argentina, m / US$ m"];
+    const note = ind.note ? h("p", { class: "chips-note" }, ind.note) : null;
+    const csv = h("button", { class: "btn", type: "button", title: "Download as CSV",
+      onclick: () => downloadBlob(toCSV(["month", "ceiling_usd_bn", "outstanding_usd_bn", "pesos_held_usd_m", "sdr_sold_m", "sdr_usd_m", "url"],
+        D.statements.map((r) => [r.month, r.ceiling_usd_bn, r.outstanding_usd_bn, r.pesos_held_usd_m, r.sdr_sold_m, r.sdr_usd_m, r.url])), "us_swap_esf_statements.csv", "text/csv") }, "CSV");
+    appendAll(card, figs,
+      h("div", { class: "imf-status swap-body" },
+        h("div", {}, h("h4", {}, ES ? "Cronología" : "Timeline"), h("ul", { class: "swap-events" }, events)),
+        h("div", {}, h("h4", {}, ES ? "Lo que informa el Tesoro cada mes" : "What the Treasury reports each month"),
+          h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table swap-table" },
+            h("thead", {}, h("tr", {}, head.map((x) => h("th", {}, x)))), h("tbody", {}, rows))))),
+      note, methodLine(ind),
+      h("div", { class: "card-foot" }, h("span", {}, (ES ? "Fuente: " : "Source: "), ind.source_label, ...srcTail(ind)), h("div", { class: "actions" }, csv)));
+    card.draw = () => {};
+    return card;
+  }
   function imfCard(ind) {
     const D = ind.imf;
     const card = cardFrame(ind, true);
@@ -6158,6 +6202,7 @@
         : ind.kind === "top10" ? top10Card(ind)
         : ind.kind === "schedule" ? scheduleCard(ind)
         : ind.kind === "imf" ? imfCard(ind)
+        : ind.kind === "swap" ? swapCard(ind)
         : ind.kind === "placements" ? placementsCard(ind)
         : ind.kind === "curve" ? curveCard(ind)
         : ind.kind === "tenure" ? tenureCard(ind)
