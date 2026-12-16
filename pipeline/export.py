@@ -703,6 +703,7 @@ def export(out: Path) -> None:
             "overlay_default": ind.overlay_default,
             "muted": ind.muted,
             "term_shading": ind.term_shading,
+            "term_marks": ind.term_marks,
             "term_colored": ind.term_colored,
             "forecast": rem_forecast(ind),
             "fan": ind.fan,

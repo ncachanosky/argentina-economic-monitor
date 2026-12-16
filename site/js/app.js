@@ -385,7 +385,7 @@
       shapes: (extras.shapes || []).map((sh) => ({ ...sh, ...(sh._lightFill ? { fillcolor: sh._lightFill } : {}), line: { ...(sh.line || {}), color: (sh.line && sh.line._light) || light.ink3 } })),
       annotations: [
         ...(extras.annotations || []).map((a) => (a._endLabel ? { ...a, xshift: 9, font: { ...(a.font || {}), size: 16, color: a._lightColor || light.ink } }
-          : { ...a, font: { ...(a.font || {}), size: 15, color: (a._latestLine && a._lightColor) || light.ink2 } })),
+          : { ...a, font: { ...(a.font || {}), size: 15, color: ((a._latestLine || a._termLabel) && a._lightColor) || light.ink2 } })),
         { text: srcLines.join("<br>"), xref: "paper", yref: "paper", x: 0, y: -0.13, xanchor: "left", yanchor: "top", align: "left", showarrow: false, font: { size: 15, color: light.ink3 } },
         { text: "<b>Argentina Economic Monitor</b> · Economic Order", xref: "paper", yref: "paper", x: 1, y: -0.13, xanchor: "right", yanchor: "top", showarrow: false, font: { size: 15, color: "#B87333" } },
       ],
@@ -1342,6 +1342,9 @@
     const realSeg = realSwitch(ind, () => draw());
     const remBtn = ind.forecast && ind.forecast.items && ind.forecast.items.length ? h("button", { class: "btn toggle", type: "button", "aria-pressed": "true",
       title: "Show or hide the expectations of the BCRA's survey of analysts (REM)", onclick: () => { state.rem = !state.rem; draw(); } }, "REM expectations") : null;
+    // Presidential handovers as dotted lines, names in the party's color (term_marks), off by default.
+    const marksBtn = PRESIDENCIES.length && ind.term_marks ? h("button", { class: "btn toggle", type: "button", "aria-pressed": "false",
+      title: "Mark each change of president on the chart", onclick: () => { state.marks = !state.marks; draw(); } }, "Presidential terms") : null;
     const presBtn = PRESIDENCIES.length && !ind.plain_level && !ind.no_presidency ? h("button", { class: "btn toggle", type: "button", "aria-pressed": "false", onclick: () => { state.byPres = !state.byPres; draw(); } }, "By presidency") : null;
     let table;
     // Presidency colors on the emphasized line: always on, or (term_toggle) off by default with a button.
@@ -1417,6 +1420,19 @@
             fillcolor: termColor(p), opacity: 0.13, line: { width: 0 }, _lightFill: termLight(p) });
           annotations.push({ xref: "x", yref: "paper", x: a < x0 ? x0 : a, y: 1, xanchor: "left", yanchor: "top", showarrow: false, textangle: -90,
             text: p.short, font: { size: 9, color: cssVar("--ink-3") } });
+        });
+      }
+      if (ind.term_marks && state.marks && x.length) {
+        // A dotted line at each handover inside the range; each name at the top, in its party's color.
+        const x0 = x[0], x1 = x[x.length - 1];
+        PRESIDENCIES.forEach((p) => {
+          const b = p.end || "9999";
+          if (b <= x0 || p.start > x1) return;
+          const at = p.start < x0 ? x0 : p.start;
+          if (p.start > x0) shapes.push({ type: "line", xref: "x", yref: "paper", x0: p.start, x1: p.start, y0: 0, y1: 1, layer: "below",
+            line: { color: termColor(p), width: 1.4, dash: "dot", _light: termLight(p) } });
+          annotations.push({ xref: "x", yref: "paper", x: at, y: 1, xanchor: "left", yanchor: "top", xshift: 4, showarrow: false,
+            text: `<b>${p.short}</b>`, font: { size: 11, color: termColor(p) }, _termLabel: true, _lightColor: termLight(p) });
         });
       }
       const BANDS = curBands();
@@ -1883,6 +1899,7 @@
       rSeg.update(state.range);
       presBtn && presBtn.setAttribute("aria-pressed", String(state.byPres));
       epBtn && epBtn.setAttribute("aria-pressed", String(state.episodes));
+      marksBtn && marksBtn.setAttribute("aria-pressed", String(!!state.marks));
       remBtn && remBtn.setAttribute("aria-pressed", String(state.rem));
       if (epKey) epKey.hidden = !state.episodes;
       baseSel.disabled = state.transform !== "level";
@@ -1895,10 +1912,10 @@
       if (rdWrap) rdWrap.hidden = !state.radar;
       if (state.radar) {
         // Line controls do not apply to the web.
-        for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn]) if (el) el.style.display = "none";
+        for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn, marksBtn]) if (el) el.style.display = "none";
         drawRadar(); statsLine(sumEl, radarItems()); return;
       }
-      for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn]) if (el) el.style.display = "";
+      for (const el of [tSeg, presBtn, baseWrap, vSeg, rSeg, chipRow, termBtn, epBtn, marksBtn]) if (el) el.style.display = "";
 
       const { traces, shapes, annotations, main, t, x, y } = build();
       // One latest-value marker per chart: where the dashed line to the axis is drawn, no label at the line's end.
@@ -2060,7 +2077,7 @@
     appendAll(card, 
       h("div", { class: "controls" }, ySeg, rdSeg, vSeg, tSeg, h("span", { class: "spacer" }), ind.view_start ? null : rSeg), rdWrap,
       // A short fixed window (view_start) has no use for rebasing or presidencies.
-      ind.view_start ? (remBtn ? h("div", { class: "controls" }, remBtn) : null) : h("div", { class: "controls" }, realSeg, baseWrap, presBtn, epBtn, remBtn, termBtn, revBtn),
+      ind.view_start ? (remBtn ? h("div", { class: "controls" }, remBtn) : null) : h("div", { class: "controls" }, realSeg, baseWrap, presBtn, marksBtn, epBtn, remBtn, termBtn, revBtn),
       rrWrap ? h("div", { class: "controls" }, rrWrap) : null, methWrap, lagWrap,
       ind.caveat ? h("p", { class: "caveat" }, ind.caveat) : null,
       trackerLine(), sumEl, summaryEl, hint, methodLine(ind), bandKey, termKeyEl, epKey, rrKey, rrStatsEl, revEl, chartEl, methTable(), chipRow, statsEl);

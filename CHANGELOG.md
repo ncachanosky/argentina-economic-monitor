@@ -51,6 +51,9 @@ section becomes its notes.
 
 ### Changed
 
+- Fiscal: Financial Balance: Cash, Accrual and Operational no longer shades presidential terms
+  behind the lines. A "Presidential terms" toggle (off by default) draws a dotted line at each
+  change of president, with the names in their party's color.
 - IMF Program: third-review staff report (Country Report 26/317). End-March and end-June 2026
   outcomes and statuses as printed (end-June: primary balance missed by ARS 574 billion, waived;
   social assistance coverage missed; reserves met by US$3.9 billion; net domestic assets met),

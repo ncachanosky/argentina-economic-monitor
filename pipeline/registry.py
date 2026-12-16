@@ -103,6 +103,7 @@ class Indicator:
     overlay_default: list | None = None  # overlay cards: variants drawn at first; the rest are toggled with chips
     muted: list | None = None          # overlay cards: variants drawn as thin grey reference lines (e.g. a regional median)
     term_shading: bool = False         # shade presidential terms behind the chart (annual series)
+    term_marks: bool = False           # a toggle that draws a dotted line at each presidential handover, names in party colors
     term_colored: bool = False         # overlay cards: the emphasis variant drawn in presidency colors
     unlisted: bool = False             # exported (for the dashboard and links) but not shown on a topic page
     display: dict | None = None        # display-only options passed to the site as is (DISPLAY_KEYS)
@@ -390,6 +391,7 @@ def load(path: Path = REGISTRY_PATH, releases_path: Path = RELEASES_PATH) -> Reg
                 overlay_default=item.get("overlay_default"),
                 muted=item.get("muted"),
                 term_shading=bool(item.get("term_shading", False)),
+                term_marks=bool(item.get("term_marks", False)),
                 term_colored=bool(item.get("term_colored", False)),
                 secondary_bar=item.get("secondary_bar"),
                 unlisted=bool(item.get("unlisted", False)),

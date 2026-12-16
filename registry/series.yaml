@@ -5942,7 +5942,7 @@ indicators:
       through inflation, not fiscal effort.
     method_links: [{anchor: capitalized-interest, label: "How capitalized interest is estimated"}, {anchor: operational-balance, label: "The operational balance"}]
     no_presidency: true
-    term_shading: true     # terms shaded behind the lines instead of a by-presidency view
+    term_marks: true       # toggle: dotted line at each presidential handover, names in party colors
     default: {variant: official, transform: level, range: Max}
     derive:
       method: formula
