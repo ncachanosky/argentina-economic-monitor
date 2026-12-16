@@ -2,8 +2,8 @@
 
 Hand-kept files in data/imf_program/, each line with the report and page it comes from:
   targets.csv     every quantitative target at every test date: the target set at the first
-                  review (IMF CR 25/219), the revision at the second review (CR 26/105), the
-                  adjusted target, the outcome and the IMF's status, as printed (blank where the
+                  review (IMF CR 25/219), the revisions at the second (CR 26/105) and third
+                  (CR 26/317) reviews, the adjusted target, the outcome and the IMF's status, as printed (blank where the
                   report gives none)
   benchmarks.csv  the structural benchmarks and their status at the latest review
   purchases.csv   the schedule of reviews and purchases
@@ -60,13 +60,15 @@ def targets() -> dict:
     out = {k: {**meta, "key": k, "dates": []} for k, meta in TARGETS.items()}
     for r in _rows("targets.csv"):
         t = out[r["key"]]
-        first, second, adj, act = (_f(r[c]) for c in ("target_first_review", "target_second_review", "adjusted", "actual"))
-        current = adj if adj is not None else (second if second is not None else first)
+        first, second, third, adj, act = (_f(r[c]) for c in ("target_first_review", "target_second_review",
+                                                             "target_third_review", "adjusted", "actual"))
+        latest = third if third is not None else second          # the latest revision, if any
+        current = adj if adj is not None else (latest if latest is not None else first)
         gap = None
         if act is not None and current is not None:
             gap = round(act - current if t["dir"] == "floor" else current - act, 2)   # >= 0: on the right side
         t["dates"].append({"date": r["test_date"], "kind": r["kind"], "kind_label": KIND_LABEL[r["kind"]],
-                           "first": first, "second": second, "adjusted": adj, "actual": act, "current": current,
+                           "first": first, "second": second, "third": third, "revised": latest, "adjusted": adj, "actual": act, "current": current,
                            "margin": gap, "status": r["status"] or None, "note": r["note"] or None, "source": r["source"]})
     return out
 

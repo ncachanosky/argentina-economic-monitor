@@ -6361,11 +6361,11 @@ indicators:
     short_title: Program targets
     description: >-
       Every quantitative target of the program at each test date: the target
-      set at the first review, its revision at the second, the target after
-      the IMF's adjustments, the outcome and the status as printed in the IMF
+      set at the first review, its latest revision (second or third review),
+      the target after the IMF's adjustments, the outcome and the status as printed in the IMF
       staff report. The IMF's own figures and assessment.
     source: table
-    source_label: "IMF staff reports: first review (CR 25/219) and second review (CR 26/105); third review: staff-level agreement (Press Release 26/342) and Executive Board (Press Release 26/412)"
+    source_label: "IMF staff reports: first review (CR 25/219), second review (CR 26/105) and third review (CR 26/317)"
     frequency: Q
     units: various
     table: {source: imf_program}
@@ -6377,10 +6377,9 @@ indicators:
       measured as the program's technical memorandum defines them (program
       exchange rates, adjustors for official borrowing), which differ from
       the usual published figures. The IMF revises future targets at each
-      review; both the first-review figure and the revision are shown. Where
-      the report prints no status (indicative targets at end-March 2026), only
-      the numbers are shown. Outcomes for end-June 2026 come with the third
-      review's staff report; until then the line gives the IMF's statement.
+      review; both the first-review figure and the latest revision are shown
+      (hover over a revision made at the third review). Outcomes through
+      end-June 2026 are from the third-review staff report.
 
   - id: imf_nir
     topic: imf_program

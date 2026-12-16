@@ -51,6 +51,13 @@ section becomes its notes.
 
 ### Changed
 
+- IMF Program: third-review staff report (Country Report 26/317). End-March and end-June 2026
+  outcomes and statuses as printed (end-June: primary balance missed by ARS 574 billion, waived;
+  social assistance coverage missed; reserves met by US$3.9 billion; net domestic assets met),
+  targets modified at the third review (a new "target_third_review" column; the table shows the
+  latest revision), the IFRS benchmark marked not met and reset to end-June 2027, the 2027
+  budget and tax-data benchmarks met, two new benchmarks, the fourth review available from
+  March 31, 2027, and the report in the calendar.
 - IMF Program: third review completed by the Executive Board on 15 December 2026 (Press Release
   26/412). The about US$900 million purchase is marked disbursed (about US$16.7 billion to date);
   end-June 2026 net reserves marked met (substantially exceeded) and the primary balance not met

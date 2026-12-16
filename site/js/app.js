@@ -2474,23 +2474,23 @@
         const tag = (el) => { el._key = t.key; rows.push(el); };
         tag(h("tr", { class: "sc-sec" }, h("td", { colspan: 6 }, tr(t.label), h("span", { class: "imf-units" }, ` · ${tr(t.units)}`))));
         t.dates.forEach((x) => {
-          const revised = x.second !== null && x.first !== null && x.second !== x.first;
+          const revised = x.revised !== null && x.first !== null && x.revised !== x.first;
           const status = x.status ? h("span", { class: `imf-st ${x.status === "Met" ? "met" : "not"}` }, st(x.status))
             : x.actual !== null ? h("span", { class: "imf-st none", title: ES ? "El informe no imprime un estado para esta fecha" : "The report prints no status for this date" }, ES ? "sin estado impreso" : "no status printed")
             : h("span", { class: "imf-st pending" }, ES ? "por evaluar" : "to be assessed");
           tag(h("tr", { class: x.note ? "imf-has-note" : null },
             h("td", { class: "pres" }, testLabel(x.date), h("div", { class: "imf-kind" }, tr(x.kind_label))),
             h("td", {}, num(x.first, d1)),
-            h("td", { class: revised ? "imf-rev" : null }, x.second === null ? "–" : num(x.second, d1)),
+            h("td", { class: revised ? "imf-rev" : null, title: x.third !== null ? (ES ? "Modificada en la 3.ª revisión" : "Modified at the third review") : null }, x.revised === null ? "–" : num(x.revised, d1)),
             h("td", {}, num(x.adjusted, d1)),
             h("td", {}, h("b", {}, num(x.actual, d1))),
             h("td", {}, status)));
           if (x.note) tag(h("tr", { class: "imf-note-row" }, h("td", { colspan: 6 }, tr(x.note))));
-          csv.push([t.key, x.date, x.kind, x.first, x.second, x.adjusted, x.actual, x.status || "", x.note || "", x.source]);
+          csv.push([t.key, x.date, x.kind, x.first, x.second, x.third, x.adjusted, x.actual, x.status || "", x.note || "", x.source]);
         });
       });
-      const head = ES ? ["Fecha de evaluación", "Meta (1.ª revisión)", "Revisada (2.ª revisión)", "Ajustada", "Resultado", "Estado (FMI)"]
-        : ["Test date", "Target (first review)", "Revised (second review)", "Adjusted", "Outcome", "Status (IMF)"];
+      const head = ES ? ["Fecha de evaluación", "Meta (1.ª revisión)", "Revisada (revisiones posteriores)", "Ajustada", "Resultado", "Estado (FMI)"]
+        : ["Test date", "Target (first review)", "Revised (later reviews)", "Adjusted", "Outcome", "Status (IMF)"];
       const show = () => {
         const k = pick.value;
         tbody.replaceChildren(...rows.filter((r) => !k || r._key === k));
@@ -2499,7 +2499,7 @@
       show();
       appendAll(card, h("div", { class: "controls" }, pick), legend(), h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
         h("thead", {}, h("tr", {}, head.map((x) => h("th", {}, x)))), tbody)), note, methodLine(ind),
-        foot(csvBtn(["target", "test_date", "kind", "target_first_review", "target_second_review", "adjusted", "outcome", "status", "note", "source"], csv, "imf_program_targets.csv")));
+        foot(csvBtn(["target", "test_date", "kind", "target_first_review", "target_second_review", "target_third_review", "adjusted", "outcome", "status", "note", "source"], csv, "imf_program_targets.csv")));
       card.draw = () => {};
       return card;
     }
@@ -2510,7 +2510,7 @@
         h("td", { class: "imf-bm" }, ES ? b.benchmark_es : b.benchmark, h("div", { class: "imf-kind" }, tr(b.area))),
         h("td", {}, /^\d{4}-/.test(b.due) ? testLabel(b.due) : tr(b.due)),
         h("td", {}, h("span", { class: `imf-st ${b.status === "Met" || b.status.startsWith("Completed") ? "met" : b.status === "Not met" ? "not" : b.status.startsWith("Modified") ? "mod" : "pending"}` }, st(b.status)))));
-      const head = ES ? ["", "Reforma", "Plazo", "Estado (2.ª revisión)"] : ["", "Reform", "Due", "Status (second review)"];
+      const head = ES ? ["", "Reforma", "Plazo", "Estado (última revisión)"] : ["", "Reform", "Due", "Status (latest review)"];
       appendAll(card, h("div", { class: "imf-wrap" }, h("table", { class: "data imf-table" },
         h("thead", {}, h("tr", {}, head.map((x, j) => h("th", { class: j === 1 ? "imf-txt" : null }, x)))), h("tbody", {}, rows))), note, methodLine(ind),
         foot(csvBtn(["id", "area", "due", "status", "status_as_of", "benchmark", "source"], D.benchmarks.map((b) => [b.id, b.area, b.due, b.status, b.status_as_of, b.benchmark, b.source]), "imf_program_benchmarks.csv")));

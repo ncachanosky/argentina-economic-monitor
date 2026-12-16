@@ -19,7 +19,10 @@ def test_target_files_are_consistent():
     nir = {d["date"]: d for d in T["nir"]["dates"]}
     assert nir["2025-12-31"]["actual"] == -12.1 and nir["2025-12-31"]["status"] == "Not met"
     assert nir["2026-06-30"]["first"] == 3.2 and nir["2026-06-30"]["second"] == -8.6
-    assert len(P.benchmarks()) == 19
+    assert len(P.benchmarks()) == 21
+    pb = {d["date"]: d for d in T["primary_balance"]["dates"]}
+    assert pb["2026-06-30"]["actual"] == 6287.1 and pb["2026-06-30"]["status"] == "Not met"
+    assert pb["2027-06-30"]["third"] == 7691.5 and pb["2027-06-30"]["current"] == 7691.5   # third-review revision wins
     assert sum(p["sdr_m"] for p in P.purchases()) == 15267          # SDR 15.267 bn, 479% of quota
 
 
