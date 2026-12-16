@@ -36,7 +36,8 @@ class ParseError(ValueError):
 def statement_links(html: str) -> list[tuple[str, str]]:
     """(YYYY-MM, absolute PDF url) for each monthly statement listed, newest first as on the page."""
     out = []
-    for href, label in re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', html, re.I | re.S):
+    # the page is minified: attribute values may be unquoted
+    for href, label in re.findall(r'<a[^>]+href=["\']?([^"\'\s>]+\.pdf)["\']?[^>]*>(.*?)</a>', html, re.I | re.S):
         text = re.sub(r"<[^>]+>|&nbsp;|​", " ", label)
         m = re.search(r"Monthly Financial Statement for\s+([A-Za-z]+)\s+(\d{4})", text)
         if not m or m.group(1).lower() not in MONTHS:

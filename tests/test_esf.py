@@ -38,6 +38,11 @@ def test_links():
                                          ("2024-10", "https://home.treasury.gov/system/files/206/x.pdf")]
 
 
+def test_links_unquoted():
+    html = '<li><a href=/system/files/206/ESF-October-2026-FS_Trunc_Notes.pdf>ESF Monthly Financial Statement for October 2026</a>'
+    assert esf.statement_links(html) == [("2026-10", "https://home.treasury.gov/system/files/206/ESF-October-2026-FS_Trunc_Notes.pdf")]
+
+
 def test_refresh_flags_a_drawing(tmp_path):
     page = '<a href="/a.pdf">ESF Monthly Financial Statement for November 2026</a>'
     calls = {"https://home.treasury.gov/a.pdf": b"%PDF fake"}
