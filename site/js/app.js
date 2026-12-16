@@ -2405,13 +2405,13 @@
     const rows = D.statements.slice().reverse().map((r) => h("tr", {},
       h("td", { class: "pres" }, h("a", { href: r.url, target: "_blank", rel: "noopener" }, monthLabel(r.month))),
       h("td", {}, num(r.ceiling_usd_bn, 1)), h("td", {}, num(r.outstanding_usd_bn, 1)),
-      h("td", {}, num(r.pesos_held_usd_m, 0)), h("td", {}, r.sdr_sold_m === null ? "–" : `${num(r.sdr_sold_m, 0)} (${num(r.sdr_usd_m, 0)})`)));
-    const head = ES ? ["Estado del ESF", "Monto máximo, US$ mil M", "Utilizado, US$ mil M", "Pesos en el ESF, US$ M", "DEG que la Argentina compró al ESF: DEG M (US$ M pagados)"]
-                    : ["ESF statement", "Ceiling, US$ bn", "Drawn, US$ bn", "Pesos held by the ESF, US$ m", "SDRs Argentina bought from the ESF: SDR m (US$ m paid)"];
+      h("td", {}, num(r.pesos_held_usd_m, 0))));
+    const head = ES ? ["Estado del ESF", "Monto máximo, US$ mil M", "Utilizado, US$ mil M", "Pesos en el ESF, US$ M"]
+                    : ["ESF statement", "Ceiling, US$ bn", "Drawn, US$ bn", "Pesos held by the ESF, US$ m"];
     const note = ind.note ? h("p", { class: "chips-note" }, ind.note) : null;
     const csv = h("button", { class: "btn", type: "button", title: "Download as CSV",
-      onclick: () => downloadBlob(toCSV(["month", "ceiling_usd_bn", "outstanding_usd_bn", "pesos_held_usd_m", "sdr_sold_m", "sdr_usd_m", "url"],
-        D.statements.map((r) => [r.month, r.ceiling_usd_bn, r.outstanding_usd_bn, r.pesos_held_usd_m, r.sdr_sold_m, r.sdr_usd_m, r.url])), "us_swap_esf_statements.csv", "text/csv") }, "CSV");
+      onclick: () => downloadBlob(toCSV(["month", "ceiling_usd_bn", "outstanding_usd_bn", "pesos_held_usd_m", "url"],
+        D.statements.map((r) => [r.month, r.ceiling_usd_bn, r.outstanding_usd_bn, r.pesos_held_usd_m, r.url])), "us_swap_esf_statements.csv", "text/csv") }, "CSV");
     appendAll(card, figs,
       h("div", { class: "imf-status swap-body" },
         h("div", {}, h("h4", {}, ES ? "Cronología" : "Timeline"), h("ul", { class: "swap-events" }, events)),
