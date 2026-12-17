@@ -1,6 +1,6 @@
 {
  "source": "https://www.bcra.gob.ar/calendario-de-informes/",
- "fetched": "2026-12-16T20:14:00+00:00",
+ "fetched": "2026-12-17T01:36:59+00:00",
  "releases": {
   "rem_bcra": {
    "name": "Relevamiento de Expectativas de Mercado (REM)",
@@ -171,6 +171,10 @@
     {
      "date": "2026-11-27",
      "period": "2026-10"
+    },
+    {
+     "date": "2026-12-30",
+     "period": "2026-11"
     },
     {
      "date": "2026-12-31",
