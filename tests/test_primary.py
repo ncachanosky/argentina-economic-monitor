@@ -40,6 +40,7 @@ CASES = [
     ("read_ipim", "indice_ipim.csv", 5, "448.1_NIVEL_GENERAL_0_0_13_46", "2026-09-01", 17104.023329),
     ("read_cgi", "serie_cgi.xlsx", 3, "53.1_TRTA_0_0_37", "2026-04-01", 0.429375),
     ("read_gini", "serie_coeficiente_gini.xlsx", 1, "65.1_CGI_0_0_21", "2026-04-01", 0.428),
+    ("read_eph_rates", "cuadros_eph_informe.xls", 4, "45.2_ECTDT_0_T_33", "2026-07-01", 0.083),
 ]
 
 

@@ -563,14 +563,14 @@ def read_trade_1910(raw: bytes) -> dict[str, pd.Series]:
 
 # ── industry, wholesale prices, income distribution ─────────────────────────
 
-def dated_file(stem: str, ext: str = "xls", back: int = 14):
+def dated_file(stem: str, ext: str = "xls", back: int = 14, folder: str = "economia"):
     """Resolver for an INDEC file named after its publication month, e.g.
     sh_capacidad_10_26.xls (October 2026): tries this month and then earlier ones."""
     def resolve() -> str:
         today = datetime.now(timezone.utc).date()
         y, m = today.year, today.month
         for _ in range(back):
-            url = f"{INDEC}/economia/{stem}_{m:02d}_{y % 100:02d}.{ext}"
+            url = f"{INDEC}/{folder}/{stem}_{m:02d}_{y % 100:02d}.{ext}"
             try:
                 r = requests.get(url, timeout=30, headers={"User-Agent": USER_AGENT}, stream=True)
                 head = next(r.iter_content(8), b"") if r.ok else b""
@@ -657,6 +657,38 @@ def read_gini(raw: bytes) -> dict[str, pd.Series]:
         if year and q and pd.notna(v):
             vals[pd.Timestamp(year, 3 * q - 2, 1)] = float(v)
     return {"65.1_CGI_0_0_21": pd.Series(vals, dtype=float).sort_index()}
+
+
+EPH_RATES = {"43.2_ECTAT_0_T_33": r"^actividad$", "44.2_ECTET_0_T_30": r"^empleo$",
+             "45.2_ECTDT_0_T_33": r"^desocupaci[oó]n abierta$", "46.2_ECTST_0_T_36": r"^subocupaci[oó]n$"}
+
+
+def read_eph_rates(raw: bytes) -> dict[str, pd.Series]:
+    """EPH labor-market rates, 31 urban agglomerations (sheet 'Cuadro 1.1' of
+    cuadros_eph_informe_MM_YY.xls): a row of years ('Año 2026'), a row of quarters
+    ('3° trimestre*') and one row per rate, in percent (stored as shares, like datos.gob.ar)."""
+    x = pd.ExcelFile(io.BytesIO(raw))
+    sheet = next((sh for sh in x.sheet_names if re.match(r"cuadro 1\.1$", norm(sh))), None)
+    if sheet is None:
+        raise LayoutChanged(f"no sheet 'Cuadro 1.1'; sheets: {x.sheet_names}")
+    df = x.parse(sheet, header=None)
+    qrow = find_row(df, r"^[1-4]\s*[°º]?\s*trimestre")
+    rows = {sid: find_row(df, pat, col=0) for sid, pat in EPH_RATES.items()}
+    year, cols = None, {}
+    for j in range(1, df.shape[1]):
+        y = re.search(r"((?:19|20)\d{2})", norm(df.iat[qrow - 1, j]).replace(".0", ""))
+        if y:
+            year = int(y.group(1))
+        q = _quarter(df.iat[qrow, j]) if pd.notna(df.iat[qrow, j]) else None
+        if year and q:
+            cols[j] = pd.Timestamp(year, 3 * q - 2, 1)
+    if not cols:
+        raise LayoutChanged("no year/quarter header in 'Cuadro 1.1'", preview(df, 8, 10))
+    out = {}
+    for sid, r in rows.items():
+        vals = {d: pd.to_numeric(df.iat[r, j], errors="coerce") for j, d in cols.items()}
+        out[sid] = (pd.Series(vals, dtype=float) / 100).dropna().sort_index()
+    return out
 
 
 CGI_SHARES = {"53.1_TRTA_0_0_37": "RTA", "53.1_TIMB_0_0_25": "IBM", "53.1_EBE_0_0_27": "EEB"}
@@ -1054,6 +1086,10 @@ PROVIDERS = [
      "read": read_ipim, "mode": "full", "ids": list(IPIM_CODES)},
     {"name": "INDEC generation-of-income account (serie_cgi_MM_YY.xls)", "url": dated_file("serie_cgi"),
      "read": read_cgi, "mode": "full", "ids": list(CGI_SHARES)},
+    {"name": "INDEC EPH labor-market rates (cuadros_eph_informe_MM_YY.xls)",
+     "url": dated_file("cuadros_eph_informe", folder="sociedad"), "read": read_eph_rates,
+     # the file starts in 2016 Q2; older quarters stay as stored (datos.gob.ar)
+     "mode": "recent", "ids": list(EPH_RATES)},
     {"name": "INDEC Gini coefficient (serie_coeficiente_gini.xlsx)",
      "url": f"{INDEC}/sociedad/serie_coeficiente_gini.xlsx", "read": read_gini, "mode": "full",
      "ids": ["65.1_CGI_0_0_21"],
