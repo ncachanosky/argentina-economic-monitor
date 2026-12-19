@@ -103,6 +103,9 @@ def get_adapter(name: str):
     if name == "lallpi":
         from . import lallpi
         return lallpi
+    if name == "population":
+        from . import population
+        return population
     if name == "smi":
         from . import smi
 

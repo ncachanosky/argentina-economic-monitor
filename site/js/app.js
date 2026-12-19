@@ -2984,7 +2984,7 @@
       hint.textContent = state.view === "level"
         ? (state.base ? (ES ? `PIB per cápita, ${state.baseYear} = 100 (escala logarítmica). Versión ${state.release}.` : `GDP per capita, ${state.baseYear} = 100 (log scale). ${state.release} release.`)
           : (ES ? `PIB per cápita en ${unit} (escala logarítmica). Versión ${state.release}.` : `GDP per capita in ${unit} (log scale). ${state.release} release.`))
-          + (D.extension && !state.compare ? (ES ? ` Punteado: la Argentina después de ${D.extension.from}, con el crecimiento del PIB real del INDEC y un crecimiento de la población de ${fx(D.extension.pop_growth, 2)}% anual.` : ` Dotted: Argentina after ${D.extension.from}, with INDEC's real GDP growth and population growth of ${fx(D.extension.pop_growth, 2)}% a year.`) : "")
+          + (D.extension && !state.compare ? (ES ? ` Punteado: la Argentina después de ${D.extension.from}, con el crecimiento del PIB real del INDEC y el de la población según sus proyecciones del Censo 2022 (${fx(D.extension.pop_growth, 2)}% anual en promedio).` : ` Dotted: Argentina after ${D.extension.from}, with INDEC's real GDP growth and population growth from its 2022-census projections (${fx(D.extension.pop_growth, 2)}% a year on average).`) : "")
           + (D2 ? (ES ? ` Discontinuas: versión ${state.compare}.` : ` Dashed: ${state.compare} release.`) : "")
         : state.view === "rel"
           ? (ES ? `PIB per cápita de la Argentina como % del de cada país o región${state.base ? `, ${state.baseYear} = 100` : ""}. Las regiones son promedios ponderados por población de los países de la versión, solo en años con todos sus miembros.`

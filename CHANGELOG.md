@@ -13,6 +13,11 @@ section becomes its notes.
 
 ### Added
 
+- GDP: a per-capita view on the GDP card ("Per capita" next to "Quarterly, since 2004" and
+  "Since 1993"): real GDP in constant 2004 pesos per person, seasonally adjusted, original and
+  since 1993. Population is INDEC's 2022-census estimates and projections (1 July of each year,
+  interpolated to mid-quarter); before 2022 it follows the Maddison Project's population growth,
+  chained back from INDEC's 2022 level. Methodology: #gdp-per-capita.
 - Fiscal: US Treasury swap line with the BCRA (new card at the end of the page). The ceiling of the
   Exchange Stabilization Agreement, what is drawn at month-end and the pesos the ESF holds, read
   from every ESF monthly statement since September 2025 (`pipeline/sources/esf.py`, `data/tables/esf/statements.csv`), with a sourced timeline of the
@@ -51,6 +56,10 @@ section becomes its notes.
 
 ### Changed
 
+- Population after 2022 now comes from INDEC's 2022-census projections (about 0.2% a year)
+  instead of the Maddison release's last growth rate (0.52% a year), in the presidency table's
+  GDP per capita and the long-run card's extension. Milei's annualized GDP per capita growth goes
+  from 0.9% to 1.2%; Alberto Fernández's from 0.2% to 0.3%; earlier terms are unchanged.
 - Fiscal: Financial Balance: Cash, Accrual and Operational no longer shades presidential terms
   behind the lines. A "Presidential terms" toggle (off by default) draws a dotted line at each
   change of president, with the names in their party's color.

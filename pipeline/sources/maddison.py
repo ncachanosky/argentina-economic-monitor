@@ -12,8 +12,8 @@ card, data/tables/maddison/mpd<release>.json:
               level carried forward with INDEC's real GDP growth (constant 2004 prices, annual
               totals of the quarterly original series) less population growth. Since 2012 the
               2023 release's Argentine growth equals INDEC's real GDP growth over its own
-              population growth, so the extension follows the same rule; population is assumed
-              to grow as in the release's last year.
+              population growth, so the extension follows the same rule, with INDEC's 2022-census
+              population projections (pipeline/population.py).
   sources     the release's original sources by country (its citation policy asks for them
               when the data are shown in a chart)
 
@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import store
+from .. import population, store
 from ..registry import ROOT
 from . import FetchResult
 
@@ -61,17 +61,20 @@ def extension(d: pd.DataFrame) -> dict | None:
         return None
     n = q.groupby(q.index.year).count()
     ann = q.groupby(q.index.year).sum()[n == 4]
-    pop_g = float(a["pop"].iloc[-1] / a["pop"].iloc[-2]) if a["pop"].notna().iloc[-2:].all() else 1.0
-    level, years, vals = float(a["gdppc"].iloc[-1]), [], []
+    pop = population.annual()
+    level, years, vals, pgs = float(a["gdppc"].iloc[-1]), [], [], []
     for y in range(last + 1, int(ann.index.max()) + 1):
-        if y not in ann.index or y - 1 not in ann.index:
+        if y not in ann.index or y - 1 not in ann.index or y not in pop.index or y - 1 not in pop.index:
             break
+        pop_g = float(pop[y] / pop[y - 1])
         level *= float(ann[y] / ann[y - 1]) / pop_g
         years.append(y)
         vals.append(round(level, 0))
+        pgs.append(pop_g)
     if not years:
         return None
-    return {"from": last, "years": years, "values": vals, "pop_growth": round(100 * (pop_g - 1), 2),
+    avg = float(np.prod(pgs)) ** (1 / len(pgs))
+    return {"from": last, "years": years, "values": vals, "pop_growth": round(100 * (avg - 1), 2),
             "gdp_growth": [round(100 * float(ann[y] / ann[y - 1] - 1), 2) for y in years]}
 
 

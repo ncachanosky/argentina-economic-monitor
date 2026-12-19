@@ -23,6 +23,8 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import population
+
 ROWS = [
     # key, section, label, card, variant, measure, unit suffix, decimals, scale
     ("infl_start", "Prices", "Inflation inherited, 12 months to the base month", "cpi_long", "corrected", "pre12", "%", 1, 1),
@@ -43,7 +45,6 @@ ROWS = [
     ("vdem", "Institutions", "Liberal democracy (V-Dem), 0-1", "inst_vdem", "libdem", "se", "", 2, 1),
 ]
 FIRST_TERM = "1983-12-10"
-POP_EXT = 0.0052          # population growth after the Maddison release's last year (as in the long-run card)
 
 
 def _d(iso: str) -> date:
@@ -146,11 +147,12 @@ def gdp_pc(card: dict, p: dict, mpd: dict) -> dict | None:
         gdppc[y] = v
     ly = max(pop)
 
-    def popl(y: float) -> float:   # population, interpolated geometrically within years
-        y0 = int(y)
-        def at(k):
-            return pop[k] if k in pop else pop[ly] * (1 + POP_EXT) ** (k - ly)
-        return at(y0) * (at(y0 + 1) / at(y0)) ** (y - y0)
+    def popl(y: float) -> float:   # population at y (integer = 1 July), INDEC's 2022-census projections
+        v = population.at(y + 0.5)
+        if v is None:
+            y0 = int(y)
+            v = pop[y0] * (pop[y0 + 1] / pop[y0]) ** (y - y0) if y0 in pop and y0 + 1 in pop else pop[ly]
+        return v
 
     s = _series(card, "original")
     base, first, last = window(p, "Q")

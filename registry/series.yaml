@@ -479,6 +479,8 @@ inputs:
   - {id: 370.3_CAPACIDADDAD_0_0_9_83, source: datos_gob, frequency: M, measure: index, allow_gaps: true, label: "UTDT ICG: capacity to solve problems"}
   # Economic Freedom of the World (Fraser Institute), 0-10; 1970-2000 every five years.
   # Long run: Maddison Project GDP per capita (pipeline/sources/maddison.py; hand-kept release files).
+  # Population (pipeline/population.py): INDEC's 2022-census projections, before 2022 the Maddison release's growth.
+  - {id: "pop:ARG", source: population, frequency: Q, measure: index, stale_days: 400, label: "Population, Argentina, persons at mid-quarter (INDEC 2022-census projections; before 2022, Maddison Project growth)"}
   - {id: "maddison:ARG", source: maddison, frequency: Y, measure: flow, stale_days: 800, allow_gaps: true, label: "GDP per capita, Argentina (Maddison Project, latest release, extended with INDEC)"}
   # Revision tracker: first prints of GDP and EMAE growth (pipeline/sources/revisions.py).
   - {id: "revisions:gdp_first_qq", source: revisions, frequency: Q, measure: flow, stale_days: 300, label: "GDP q/q (SA), first print"}
@@ -1331,6 +1333,42 @@ indicators:
     recession_rule: {variant: sa}
     # Toggle: earlier versions of the SA series and how first prints were revised.
     revisions: {variant: sa}
+
+  - id: gdp_pc
+    topic: gdp
+    wide: true
+    kind: variants
+    title: Real GDP per Capita
+    short_title: GDP per capita
+    switch: {group: gdp_main, label: "Per capita"}
+    description: >-
+      Real GDP divided by population: constant 2004 pesos per person, at an
+      annual rate. Seasonally adjusted for quarter-to-quarter momentum, the
+      original series for year-on-year comparisons, and the chain-linked
+      series since 1993.
+    release: pib
+    source: derived
+    source_label: "INDEC (quarterly GDP; population estimates and projections, 2022 census); Maddison Project (population growth before 2022)"
+    frequency: Q
+    units: 2004 pesos per person, annual rate
+    note: >-
+      Population is INDEC's estimate for 1 July of each year (2022 census
+      projections), interpolated to the middle of each quarter. Before 2022
+      it follows the population growth of the Maddison Project's 2023 release
+      (UN-based), chained back from INDEC's 2022 level. INDEC's projections
+      grow about 0.2% a year, against 0.5% to 1% in the years before the
+      census, so per-capita growth since 2022 is close to total growth.
+    method_links: [{anchor: gdp-per-capita, label: "How population is measured"}]
+    default: {variant: sa, transform: level, start: "2016-01"}
+    headline: {variant: sa, transform: mom}
+    derive:
+      method: formula
+      anchor: p
+      vars: {g: 3.2_OGP_D_2004_T_17, o: 4.2_OGP_2004_T_17, l: "@gdp_long:original", p: "pop:ARG"}
+      variants:
+        sa:       {label: Seasonally adjusted,       expr: "1000000 * g / p"}
+        original: {label: Original,                  expr: "1000000 * o / p"}
+        long:     {label: "Original, since 1993", expr: "1000000 * l / p"}
 
   - id: gdp_revisions
     topic: gdp
@@ -8210,7 +8248,7 @@ indicators:
       time, from a few dozen countries before 1900 to about 170 after 1950;
       the percentile view can hold the sample fixed. Argentina after 2022:
       the 2023 release's level carried forward with INDEC's real GDP growth
-      and the release's last population growth (dotted).
+      less population growth from INDEC's 2022-census projections (dotted).
     method_links: [{anchor: maddison, label: "About the long-run data"}]
 
   - id: lr_presidencies
@@ -8239,7 +8277,8 @@ indicators:
       a year of annual data belongs to the president in office on 1 July. Inflation
       uses the CPI corrected for the INDEC intervention (2007-2015); real wages and
       the minimum wage are deflated by it. GDP per capita: INDEC's quarterly GDP
-      (four-quarter sums, so seasonality cancels) less population growth, from 1993;
+      (four-quarter sums, so seasonality cancels) less population growth (INDEC's
+      2022-census projections; before 2022, the Maddison Project's), from 1993;
       before, the Maddison Project's annual figures (†). Poverty leaves out INDEC's
       rates from 2007 to the first half of 2016, which are not comparable. * The series
       starts after the term began (measured from its first value); blank: no data, or
