@@ -251,3 +251,58 @@ def test_x13_removes_a_seasonal_pattern():
         sa = x13.adjust(s, _P(d))
     assert len(sa) == 120
     assert sa.pct_change().std() < 0.25 * s.pct_change().std()      # the monthly seasonal swings are gone
+
+
+BOP_FILE = "cin_III_2026.xlsx"        # INDEC's workbook, only the five sheets the readers use
+
+
+def test_indec_balance_of_payments():
+    out = P.bop_reader(P.INDEC_BOP)(raw(BOP_FILE))
+    assert set(out) == set(P.BOP_TRIM)
+    assert all(s.index.min() == pd.Timestamp("2006-01-01") and len(s) == 83 for s in out.values())   # no annual totals
+    q = {sid: s[pd.Timestamp("2026-07-01")] for sid, s in out.items()}
+    assert q["160.2_TL_CUENNTE_0_T_22"] == pytest.approx(790.321634, rel=1e-6)
+    # Rows with repeated labels ("Crédito", "3.1.1 Participaciones ...") add up to their own totals.
+    assert q["160.2_CTA_CORFOB_0_T_59"] - q["160.2_CTA_CORRFOB_0_T_59"] == pytest.approx(q["160.2_CTA_CORNES_0_T_46"])
+    assert q["160.2_CTA_CORIOS_0_T_52"] - q["160.2_CTA_CORIOS_0_T_51"] == pytest.approx(q["160.2_CTA_CORIOS_0_T_49"])
+    assert (q["160.2_CFIN_INTAL_0_T_57"] + q["160.2_CTA_FINUDA_0_T_59"] - q["160.2_CFIN_PASINTAL_0_T_57"]
+            - q["160.2_CFIN_INUDA_0_T_52"]) == pytest.approx(q["160.2_CTA_FINCTA_0_T_41"])
+    assert (q["160.2_CFIN_INTAL_AC_0_T_57"] + q["160.2_CTA_ACFINUDA_0_T_59"] - q["160.2_CFIN_PAINTAL_0_T_57"]
+            - q["160.2_CTA_PAFINUDA_0_T_59"]) == pytest.approx(q["160.2_CTA_FINERA_0_T_41"])
+
+
+def test_indec_investment_position():
+    out = P.bop_reader(P.INDEC_IIP)(raw(BOP_FILE))
+    assert set(out) == set(P.PII_CATEGORIA) | set(P.PII_SECTOR)
+    q = {sid: s[pd.Timestamp("2026-07-01")] for sid, s in out.items()}
+    net = q["144.2_PCIONETA_0_T_37"]
+    assert net == pytest.approx(24583.77, abs=0.01)
+    assert q["144.2_AVOSCALES_0_T_24"] - q["144.2_PVOSTRLES_0_T_20"] == pytest.approx(net)
+    assert sum(q[s] for s in ("144.4_BOCENTRAL_0_T_19", "144.4_SEDADESTOS_0_T_31", "144.4_GERNOGRAL_0_T_22",
+                              "144.4_OSSECTRES_0_T_14")) == pytest.approx(net)
+
+
+def test_indec_balance_of_payments_matches_datos_gob():
+    """Same rows as the datos.gob.ar copy: every series agrees with it up to 2026 Q1 (Q2 was revised since)."""
+    new, old = P.bop_reader(P.INDEC_BOP)(raw(BOP_FILE)), P.datos_csv(P.BOP_TRIM)(raw("bop_mbp6_trim.csv"))
+    for sid in P.BOP_TRIM:
+        diff = (new[sid] - old[sid]).loc[:"2026-01-01"].abs()
+        assert diff.median() < 0.01 and diff.max() < 3, sid       # small revisions to 2016-17
+
+
+def test_latest_balance_of_payments_file_is_picked(monkeypatch):
+    page = "".join(f'<a href="/ftp/cuadros/{f}">' for f in ("economia/cin_III_2026.xls", "economia/cin_I_2027.xls",
+                                                            "economia/cin_IV_2026.xls", "publicaciones/cin_IV_2028.xls"))
+    monkeypatch.setattr(P, "download", lambda url, retries=3: page.encode())
+    assert P.bop_file().endswith("/economia/cin_I_2027.xls")
+
+
+def test_balance_of_payments_falls_back_to_datos_gob(monkeypatch, tmp_path):
+    monkeypatch.setattr(P, "STATUS_FILE", tmp_path / "source_files.json")
+    def only_datos(url, retries=3):
+        if "indec.gob.ar" in url:
+            raise P.FileNotFound("gone")
+        return raw("bop_mbp6_trim.csv")
+    monkeypatch.setattr(P, "download", only_datos)
+    data, meta, served = P.fetch(list(P.BOP_TRIM))
+    assert served == set(P.BOP_TRIM) and data["date"].max() == pd.Timestamp("2026-04-01")

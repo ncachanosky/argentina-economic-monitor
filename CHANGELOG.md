@@ -81,11 +81,15 @@ section becomes its notes.
   monthly nowcast. A switch can now have several dimensions (`switch.dims` in the registry).
 
 ### Fixed
--- Labor: the EPH rates (activity, employment, unemployment, underemployment) now come from
+- Balance of payments and international investment position: both now come from INDEC's own
+  workbook (cin_QUARTER_YYYY.xls) on release day, ahead of datos.gob.ar, which stays as the
+  fallback. The third quarter of 2026 (current account surplus of US$790 million) was missing
+  after INDEC's December 22 release.
+- Labor: the EPH rates (activity, employment, unemployment, underemployment) now come from
   INDEC's own file (cuadros_eph_informe_MM_YY.xls) on release day, ahead of datos.gob.ar,
   which republishes them days late. The third quarter of 2026 (unemployment 8.3%) was
   missing after INDEC's December 18 release.
- Home page "New data" and the releases feed listed a card with a new month when only one of
+- Home page "New data" and the releases feed listed a card with a new month when only one of
   its inputs had one: on 11 December the budget table, the adjusted balance, interest on the
   debt and the CER adjustment were announced as November 2026 (the Secretaría de Finanzas lines
   had November) while their charts end in October, waiting for Hacienda's November accounts. A
