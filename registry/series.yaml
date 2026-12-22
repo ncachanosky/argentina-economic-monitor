@@ -4461,7 +4461,7 @@ indicators:
       quarter, the last four quarters, the year to date or a calendar year,
       against the same period a year earlier.
     source: derived
-    source_label: INDEC (Balance de pagos, BPM6), via datos.gob.ar
+    source_label: INDEC (Balance de pagos, BPM6)
     frequency: Q
     units: Millions of US dollars
     note: >-
@@ -4554,7 +4554,7 @@ indicators:
       secondary income (transfers), and the current-account balance,
       millions of US dollars, quarterly since 2006.
     source: derived
-    source_label: INDEC (Balance de pagos), via datos.gob.ar
+    source_label: INDEC (Balance de pagos)
     frequency: Q
     units: Millions of US dollars
     ranges: [5Y, 10Y, Max]
@@ -4639,7 +4639,7 @@ indicators:
       it went: the financial account by type of flow, and errors and
       omissions, millions of US dollars, quarterly since 2006.
     source: derived
-    source_label: INDEC (Balance de pagos), via datos.gob.ar
+    source_label: INDEC (Balance de pagos)
     frequency: Q
     units: Millions of US dollars
     ranges: [5Y, 10Y, Max]
@@ -4693,7 +4693,7 @@ indicators:
       minus what it pays on its foreign liabilities, millions of US dollars,
       quarterly since 2006.
     source: derived
-    source_label: INDEC (Balance de pagos), via datos.gob.ar
+    source_label: INDEC (Balance de pagos)
     frequency: Q
     units: Millions of US dollars
     ranges: [5Y, 10Y, Max]
@@ -4779,7 +4779,7 @@ indicators:
       What residents own abroad and owe to non-residents at the end of each
       quarter, millions of US dollars, against a quarter and a year earlier.
     source: derived
-    source_label: INDEC (Posición de inversión internacional), via datos.gob.ar
+    source_label: INDEC (Posición de inversión internacional)
     frequency: Q
     units: Millions of US dollars
     note: >-
@@ -4846,7 +4846,7 @@ indicators:
       country's net international investment position (the line), millions
       of US dollars, quarterly since 2016.
     source: derived
-    source_label: INDEC (Posición de inversión internacional), via datos.gob.ar
+    source_label: INDEC (Posición de inversión internacional)
     frequency: Q
     units: Millions of US dollars
     ranges: [5Y, Max]
@@ -4894,7 +4894,7 @@ indicators:
       Foreign assets of the private non-financial sector by type, millions
       of US dollars, quarterly since 2016.
     source: derived
-    source_label: INDEC (Posición de inversión internacional), via datos.gob.ar
+    source_label: INDEC (Posición de inversión internacional)
     frequency: Q
     units: Millions of US dollars
     ranges: [5Y, Max]
