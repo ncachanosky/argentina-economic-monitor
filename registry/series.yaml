@@ -373,7 +373,7 @@ inputs:
   - {id: 81.2_IICING_0_T_47, source: datos_gob, frequency: Q, measure: index, label: "Import quantity index (2004 = 100)"}
   - {id: 183.1_COBROS_EXPNES_0_M_27, source: datos_gob, frequency: M, measure: flow, label: "Balance cambiario: export receipts (goods)"}
   - {id: 183.1_PAGOS_IMPONES_0_M_26, source: datos_gob, frequency: M, measure: flow, label: "Balance cambiario: import payments (goods)"}
-  # Balance of payments (INDEC, BPM6) and international investment position, quarterly, millions of US dollars, via datos.gob.ar.
+  # Balance of payments (INDEC, BPM6) and international investment position, quarterly, millions of US dollars, from INDEC's workbook (datos.gob.ar as fallback).
   - {id: 160.2_TL_CUENNTE_0_T_22, source: datos_gob, frequency: Q, measure: flow, allow_gaps: true, label: "Current account"}
   - {id: 160.2_CTA_CORIOS_0_T_39, source: datos_gob, frequency: Q, measure: flow, allow_gaps: true, label: "Goods and services"}
   - {id: 160.2_CTA_CORNES_0_T_46, source: datos_gob, frequency: Q, measure: flow, allow_gaps: true, label: "Goods"}

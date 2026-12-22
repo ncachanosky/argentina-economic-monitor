@@ -1021,6 +1021,125 @@ IMIG_MENSUAL = {
     "452.2_TRANSPORTERTE_0_T_10_32": "transporte",
 }
 
+# ── balance of payments and international investment position ─────────────────
+
+BOP_PAGE = "https://www.indec.gob.ar/Nivel4/Tema/3/35/45"
+
+
+def bop_file() -> str:
+    """INDEC's integrated balance of payments, investment position and external debt workbook,
+    named after its latest quarter (cin_III_2026.xls): the latest one on the INDEC page."""
+    html = download(BOP_PAGE).decode("utf-8", "replace")
+    found = set(re.findall(r"/economia/(cin_(IV|I{1,3})_(\d{4})\.xlsx?)", html))
+    if not found:
+        raise FileNotFound(f"no cin_QUARTER_YYYY.xls link on {BOP_PAGE}")
+    quarters = ["I", "II", "III", "IV"]
+    return f"{INDEC}/economia/{max(found, key=lambda f: (int(f[2]), quarters.index(f[1])))[0]}"
+
+
+# Sheet -> {series id: labels to walk down, in order, to the series' row}. Labels such as
+# "Crédito (Exportaciones)" or "1. Inversión directa" repeat, so each starts from its heading.
+_GOODS, _SERVICES = r"^1\.a\.a\.? bienes", r"^1\.a\.b\.? servicios"
+_CREDIT, _DEBIT = r"^cr[ée]dito", r"^d[ée]bito"
+_ACQUIRED, _INCURRED = r"^adquisici[oó]n neta de activos", r"^emisi[oó]n neta de pasivos"
+_ASSETS, _LIABILITIES, _OTHERS = r"^a\. activos", r"^p\. pasivos", r"^s1z\. otros sectores"
+INDEC_BOP = {
+    "Cuadro 1": {
+        "160.2_TL_CUENNTE_0_T_22": [r"^1\. cuenta corriente"],
+        "160.2_CTA_CORIOS_0_T_39": [r"^1\.a\.? bienes y servicios"],
+        "160.2_CTA_CORNES_0_T_46": [_GOODS],
+        "160.2_CTA_CORFOB_0_T_59": [_GOODS, _CREDIT],
+        "160.2_CTA_CORRFOB_0_T_59": [_GOODS, _DEBIT],
+        "160.2_CTA_CORIOS_0_T_49": [_SERVICES],
+        "160.2_CTA_CORIOS_0_T_52": [_SERVICES, _CREDIT],
+        "160.2_CTA_CORIOS_0_T_51": [_SERVICES, _DEBIT],
+        "160.2_CTA_CORIOS_0_T_41": [r"^1\.b\.? ingreso primario"],
+        "160.2_CTA_CORDOS_0_T_49": [r"^1\.b\.1\.? remuneraci[oó]n de empleados"],
+        "160.2_CTA_CORION_0_T_58": [r"^1\.b\.2\.? renta de la inversi[oó]n"],
+        "160.2_CCTE_INCTA_0_T_51": [r"^1\.b\.2\.1\.? inversi[oó]n directa"],
+        "160.2_IESOS_PERA_0_T_53": [r"^1\.b\.2\.2\.? inversi[oó]n de cartera"],
+        "160.2_CTA_CORION_0_T_57": [r"^1\.b\.2\.3\.? otra inversi[oó]n"],
+        "160.2_CTA_CORIOS_0_T_37": [r"^1\.c\.? ingreso secundario"],
+        "160.2_TL_CUENTAL_0_T_20": [r"^2\. cuenta de capital"],
+        "160.2_TL_CUENERA_0_T_23": [r"^3\. cuenta financiera"],
+        "160.2_CTA_FINCTA_0_T_41": [r"^3\.1\.? inversi[oó]n directa"],
+        "160.2_CTA_FINERA_0_T_41": [r"^3\.2\.? inversi[oó]n de cartera"],
+        "160.2_CTA_FINROS_0_T_36": [r"^3\.3\.? instrumentos financieros derivados"],
+        "160.2_CTA_FINION_0_T_38": [r"^3\.4\.? otra inversi[oó]n"],
+        "160.2_AVOS_RERVA_0_T_15": [r"^3\.5\.? activos de reserva"],
+        "160.2_ERES_OMTOS_0_T_23": [r"^errores y omisiones netos"],
+    },
+    "Cuadro 6": {
+        "160.2_CFIN_INTAL_0_T_57": [_ACQUIRED, r"^3\.1\.1\.? participaciones de capital"],
+        "160.2_CTA_FINUDA_0_T_59": [_ACQUIRED, r"^3\.1\.2\.? instrumentos de deuda"],
+        "160.2_CFIN_PASINTAL_0_T_57": [_INCURRED, r"^3\.1\.1\.? participaciones de capital"],
+        "160.2_CFIN_INUDA_0_T_52": [_INCURRED, r"^3\.1\.2\.? instrumentos de deuda"],
+    },
+    "Cuadro 7": {
+        "160.2_CFIN_INTAL_AC_0_T_57": [_ACQUIRED, r"^3\.2\.1\.? participaciones de capital"],
+        "160.2_CTA_ACFINUDA_0_T_59": [_ACQUIRED, r"^3\.2\.2\.? t[ií]tulos de deuda"],
+        "160.2_CFIN_PAINTAL_0_T_57": [_INCURRED, r"^3\.2\.1\.? participaciones de capital"],
+        "160.2_CTA_PAFINUDA_0_T_59": [_INCURRED, r"^3\.2\.2\.? t[ií]tulos de deuda"],
+    },
+}
+INDEC_IIP = {
+    "Cuadro 15": {
+        "144.2_PCIONETA_0_T_37": [r"^b90\. posici[oó]n de inversi[oó]n internacional neta"],
+        "144.2_AVOSCALES_0_T_24": [_ASSETS],
+        "144.2_IRSIONCTA_0_T_17": [_ASSETS, r"^1\. inversi[oó]n directa"],
+        "144.2_IRSIONERA_0_T_17": [_ASSETS, r"^2\. inversi[oó]n de cartera"],
+        "144.2_OINVERRAL_0_T_25": [_ASSETS, r"^4\. otra inversi[oó]n"],
+        "144.2_MDADEPRAL_0_T_27": [_ASSETS, r"^4\.2\.? moneda y dep[oó]sitos"],
+        "144.2_AVOSRELES_0_T_29": [_ASSETS, r"^5\. activos de reserva"],
+        "144.2_PVOSTRLES_0_T_20": [_LIABILITIES],
+        "144.2_PVOSINLES_0_T_38": [_LIABILITIES, r"^1\. inversi[oó]n directa"],
+        "144.2_PVOSINLESC_0_T_38": [_LIABILITIES, r"^2\. inversi[oó]n de cartera"],
+        "144.2_PVOSDELES_0_T_42": [_LIABILITIES, r"^3\. derivados financieros"],
+        "144.2_PVOSOTION_0_T_22": [_LIABILITIES, r"^4\. otra inversi[oó]n"],
+    },
+    "Cuadro 16": {
+        "144.4_BOCENTRAL_0_T_19": [r"^b90\.", r"^s121\. banco central"],
+        "144.4_SEDADESTOS_0_T_31": [r"^b90\.", r"^s122\. sociedades captadoras"],
+        "144.4_GERNOGRAL_0_T_22": [r"^b90\.", r"^s13\. gobierno general"],
+        "144.4_OSSECTRES_0_T_14": [r"^b90\.", _OTHERS],
+        "144.4_AVOSOTLESIN_0_T_30": [_ASSETS, _OTHERS],
+        "144.4_AVOSOTRAL_0_T_46": [_ASSETS, _OTHERS, r"^1\. inversi[oó]n directa"],
+        "144.4_AVOSOTLES_0_T_48": [_ASSETS, _OTHERS, r"^2\. inversi[oó]n de cartera"],
+        "144.4_AVOSOTUAL_0_T_54": [_ASSETS, _OTHERS, r"^4\. otra inversi[oó]n"],
+    },
+}
+_YEAR_QUARTER = re.compile(r"((?:19|20)\d{2}) ?t([1-4])\b")      # "2026T3*"; annual "TOTAL" columns don't match
+
+
+def _ids_in(tables: dict[str, dict]) -> list[str]:
+    return [sid for rows in tables.values() for sid in rows]
+
+
+def bop_reader(tables: dict[str, dict[str, list[str]]]):
+    """Reader for sheets of the cin_QUARTER_YYYY.xls workbook: labels in column 0, one column per
+    quarter, millions of US dollars."""
+    def read(raw: bytes) -> dict[str, pd.Series]:
+        x = pd.ExcelFile(io.BytesIO(raw))
+        sheets = {norm(sh): sh for sh in x.sheet_names}
+        out = {}
+        for name, rows in tables.items():
+            if norm(name) not in sheets:
+                raise LayoutChanged(f"no sheet {name!r}; sheets: {x.sheet_names}")
+            df = x.parse(sheets[norm(name)], header=None)
+            if not any("millones de d" in norm(v) for v in df.iloc[:5, 0]):
+                raise LayoutChanged(f"{name}: units are no longer 'En millones de dólares'", preview(df))
+            h = find_row(df, _YEAR_QUARTER.pattern)
+            quarters = {j: m for j in range(1, df.shape[1]) if (m := _YEAR_QUARTER.match(norm(df.iat[h, j])))}
+            idx = pd.DatetimeIndex([pd.Timestamp(int(m.group(1)), 3 * int(m.group(2)) - 2, 1) for m in quarters.values()])
+            for sid, path in rows.items():
+                r = h
+                for label in path:
+                    r = find_row(df.iloc[r + 1:], label, col=0)
+                out[sid] = pd.Series(num(df.iloc[r, list(quarters)]).values, index=idx, dtype=float).dropna().sort_index()
+        return out
+    return read
+
+
 # ── providers ────────────────────────────────────────────────────────────────
 # mode "full": the file has the whole history. "recent": only the latest months, merged
 # onto the stored history (the newer file wins where they overlap).
@@ -1104,12 +1223,18 @@ PROVIDERS = [
     # More datos.gob.ar datasets read as whole files instead of through the API.
     {"name": "datos.gob.ar consumer confidence (UTDT) (CSV)", "url": f"{DATOS}/380/distribution/380.3/download/indice-confianza-consumidor-valores-mensuales.csv",
      "read": datos_csv(ICC_MENSUAL), "mode": "full", "ids": list(ICC_MENSUAL)},
+    # INDEC's own workbook, on release day. Two providers, so that a layout change in one group of
+    # tables leaves the other alone; datos.gob.ar's copies below are the fallback.
+    {"name": "INDEC balance of payments (cin_QUARTER_YYYY.xls)", "url": bop_file, "page": BOP_PAGE,
+     "read": bop_reader(INDEC_BOP), "mode": "full", "ids": _ids_in(INDEC_BOP)},
+    {"name": "INDEC international investment position (cin_QUARTER_YYYY.xls)", "url": bop_file, "page": BOP_PAGE,
+     "read": bop_reader(INDEC_IIP), "mode": "full", "ids": _ids_in(INDEC_IIP)},
     {"name": "datos.gob.ar international investment position by category (CSV)", "url": f"{DATOS}/144/distribution/144.2/download/posicion-inversion-internacional-neta-por-categoria-trimestral.csv",
-     "read": datos_csv(PII_CATEGORIA), "mode": "full", "ids": list(PII_CATEGORIA)},
+     "read": datos_csv(PII_CATEGORIA), "mode": "full", "ids": list(PII_CATEGORIA), "fallback": True},
     {"name": "datos.gob.ar international investment position by sector (CSV)", "url": f"{DATOS}/144/distribution/144.4/download/posicion-inversion-internacional-neta-por-sector-trimestral.csv",
-     "read": datos_csv(PII_SECTOR), "mode": "full", "ids": list(PII_SECTOR)},
+     "read": datos_csv(PII_SECTOR), "mode": "full", "ids": list(PII_SECTOR), "fallback": True},
     {"name": "datos.gob.ar balance of payments (BPM6) (CSV)", "url": f"{DATOS}/160/distribution/160.2/download/estimacion-palance-pagos-mbp6-trimestral.csv",
-     "read": datos_csv(BOP_TRIM), "mode": "full", "ids": list(BOP_TRIM)},
+     "read": datos_csv(BOP_TRIM), "mode": "full", "ids": list(BOP_TRIM), "fallback": True},
     {"name": "datos.gob.ar national public sector revenue and spending (IMIG) (CSV)", "url": f"{DATOS}/452/distribution/452.3/download/imig-mensual.csv",
      "read": datos_csv(IMIG_MENSUAL), "mode": "full", "ids": list(IMIG_MENSUAL)},
     # datos.gob.ar's full CSV downloads: the fallback for the INDEC trade files above (series
