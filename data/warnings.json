@@ -1,1 +1,7 @@
-{}
+{
+  "update:gdp_pc:release": {
+    "first_seen": "2027-01-01T01:37+00:00",
+    "msg": "no upcoming 'pib' release in registry/releases.yaml: INDEC's next calendar is not out or does not list it (pipeline/sources/indec_calendar.py); add the dates by hand if needed",
+    "scope": "update"
+  }
+}
